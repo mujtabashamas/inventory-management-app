@@ -29,7 +29,7 @@ const HeroSection = () => {
             <div className='flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-6'>
               <Link
                 href='/free-trial'
-                className='bg-blue-600 hover:bg-blue-700 text-white font-semibold py-4 px-8 rounded-xl text-lg transition-all duration-200 text-center shadow-lg hover:shadow-xl transform hover:scale-105'
+                className='bg-brand-yellow text-gray-600 font-semibold py-4 px-8 rounded-xl text-lg transition-all duration-200 text-center shadow-lg hover:shadow-xl transform hover:scale-105'
               >
                 Start Free Trial
               </Link>

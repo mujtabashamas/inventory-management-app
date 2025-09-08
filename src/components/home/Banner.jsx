@@ -56,7 +56,7 @@ const Banner = () => {
             </p>
 
             <div className='flex flex-col sm:flex-row justify-center gap-6'>
-              <button className='bg-gradient-to-r bg-brand-yellow text-slate-700 hover:bg-brand-yellow hover:to-white font-bold py-4 px-8 rounded-xl text-lg transition-all duration-300 transform hover:-translate-y-1 shadow-lg hover:shadow-xl border border-white/20'>
+              <button className='bg-gradient-to-r bg-brand-yellow text-slate-700 hover:bg-brand-yellow hover:bg-brand-yellow font-bold py-4 px-8 rounded-xl text-lg transition-all duration-300 transform hover:-translate-y-1 shadow-lg hover:shadow-xl border border-white/20'>
                 Start Free Trial
               </button>
               <button className='bg-white/10 backdrop-blur-sm border-2 border-white/30 text-white hover:bg-white/20 font-semibold py-4 px-8 rounded-xl text-lg transition-all duration-300 transform hover:-translate-y-1 hover:border-white/50'>

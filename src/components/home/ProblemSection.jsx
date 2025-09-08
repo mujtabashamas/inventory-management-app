@@ -212,25 +212,25 @@ const ProblemSection = () => {
           </div>
           <div className='grid grid-cols-2 md:grid-cols-4 gap-8 relative z-10'>
             <div className='text-center group'>
-              <div className='text-4xl md:text-5xl font-bold mb-3 bg-gradient-to-r from-yellow-400 to-yellow-300 bg-clip-text text-transparent group-hover:scale-110 transition-transform duration-300'>42%</div>
+              <div className='text-4xl md:text-5xl font-bold mb-3 bg-gradient-to-r bg-white bg-clip-text text-transparent group-hover:scale-110 transition-transform duration-300'>42%</div>
               <p className='text-yellow-100/80 text-sm leading-relaxed font-medium'>
                 of maintenance delays are due to inventory issues
               </p>
             </div>
             <div className='text-center group'>
-              <div className='text-4xl md:text-5xl font-bold mb-3 bg-gradient-to-r from-yellow-400 to-yellow-300 bg-clip-text text-transparent group-hover:scale-110 transition-transform duration-300'>27%</div>
+              <div className='text-4xl md:text-5xl font-bold mb-3 bg-gradient-to-r bg-white bg-clip-text text-transparent group-hover:scale-110 transition-transform duration-300'>27%</div>
               <p className='text-yellow-100/80 text-sm leading-relaxed font-medium'>
                 average overstock in traditional MRO systems
               </p>
             </div>
             <div className='text-center group'>
-              <div className='text-4xl md:text-5xl font-bold mb-3 bg-gradient-to-r from-yellow-400 to-yellow-300 bg-clip-text text-transparent group-hover:scale-110 transition-transform duration-300'>15%</div>
+              <div className='text-4xl md:text-5xl font-bold mb-3 bg-gradient-to-r bg-white bg-clip-text text-transparent group-hover:scale-110 transition-transform duration-300'>15%</div>
               <p className='text-yellow-100/80 text-sm leading-relaxed font-medium'>
                 of items in MRO inventory are obsolete
               </p>
             </div>
             <div className='text-center group'>
-              <div className='text-4xl md:text-5xl font-bold mb-3 bg-gradient-to-r from-yellow-400 to-yellow-300 bg-clip-text text-transparent group-hover:scale-110 transition-transform duration-300'>$220B</div>
+              <div className='text-4xl md:text-5xl font-bold mb-3 bg-gradient-to-r bg-white bg-clip-text text-transparent group-hover:scale-110 transition-transform duration-300'>$220B</div>
               <p className='text-yellow-100/80 text-sm leading-relaxed font-medium'>
                 wasted annually on inefficient MRO management
               </p>
