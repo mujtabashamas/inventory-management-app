@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Primary */
+  --color-brand-blue: #1E3A5F;    /* Dark Blue – trust, stability */
+  --color-brand-gray: #7A7A7A;    /* Industrial Gray – neutrality */
+  --color-brand-yellow: #FFD84D;  /* Safety Yellow – energy */
+
+  /* Secondary */
+  --color-brand-lightgray: #E6E6E6; /* Light Gray – backgrounds/UI */
+  --color-brand-teal: #008C8C;      /* Teal Accent – highlights/CTAs */
+
+  /* System neutrals (optional for UI balance) */
+  --color-surface: #ffffff;      /* background */
+  --color-surface-dark: #0f172a; /* dark mode background */
+  --color-text: #111827;         /* text base */
+  --color-text-light: #f9fafb;   /* text inverse */
+}
+
+@media (prefers-color-scheme: dark) {
+  /* :root { */
+    /* --background: #0a0a0a;
+    --foreground: #ededed; */
+  /* } */
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+html.dark {
+  --background: #0f172a;   /* your dark surface */
+  --foreground: #f9fafb;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Custom styles for header transitions */
+.transition-all {
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 300ms;
+}
+
+/* Extend Tailwind with custom colors */
+@layer utilities {
+  .bg-brand-blue {
+    background-color: #1E3A5F;
+  }
+  .text-brand-blue {
+    color: #1E3A5F;
+  }
+  .border-brand-blue {
+    border-color: #1E3A5F;
+  }
+  .bg-brand-gray {
+    background-color: #7A7A7A;
+  }
+  .text-brand-gray {
+    color: #7A7A7A;
+  }
+  .bg-brand-yellow {
+    background-color: #FFD84D;
+  }
+  .text-brand-yellow {
+    color: #FFD84D;
+  }
+  .bg-brand-lightgray {
+    background-color: #E6E6E6;
+  }
+  .text-brand-lightgray {
+    color: #E6E6E6;
+  }
+  .bg-brand-teal {
+    background-color: #008C8C;
+  }
+  .text-brand-teal {
+    color: #008C8C;
+  }
+  .hover\:bg-brand-teal:hover {
+    background-color: #006666;
+  }
+}
