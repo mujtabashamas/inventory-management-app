@@ -29,65 +29,65 @@ const FeatureHighlights = () => {
       ],
       illustration: (
         <div className='relative w-full h-full'>
-          <div className='absolute inset-0 bg-gradient-to-br from-blue-500/20 via-purple-500/10 to-blue-600/20 rounded-2xl transform rotate-2 blur-sm'></div>
-          <div className='absolute inset-0 bg-white rounded-2xl p-6 shadow-xl border border-gray-200/50 backdrop-blur-sm'>
+          <div className='absolute inset-0 bg-primary-blue/10 rounded-2xl transform rotate-2 blur-sm'></div>
+          <div className='absolute inset-0 bg-white rounded-2xl p-6 shadow-xl border border-light-gray backdrop-blur-sm'>
             <div className='flex justify-between items-center mb-6'>
-              <h4 className='font-bold text-slate-800 text-lg'>
+              <h4 className='font-bold text-charcoal text-lg'>
                 User Management
               </h4>
               <div className='flex space-x-1'>
-                <div className='w-3 h-3 bg-green-400 rounded-full shadow-sm'></div>
-                <div className='w-3 h-3 bg-yellow-400 rounded-full shadow-sm'></div>
-                <div className='w-3 h-3 bg-red-400 rounded-full shadow-sm'></div>
+                <div className='w-3 h-3 bg-success rounded-full shadow-sm'></div>
+                <div className='w-3 h-3 bg-safety-yellow rounded-full shadow-sm'></div>
+                <div className='w-3 h-3 bg-error rounded-full shadow-sm'></div>
               </div>
             </div>
 
             <div className='space-y-4'>
-              <div className='flex items-center p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-100/50'>
-                <div className='w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-full flex items-center justify-center text-white font-bold mr-3 shadow-md'>
+              <div className='flex items-center p-3 bg-info-light rounded-lg border border-primary-blue'>
+                <div className='w-10 h-10 bg-primary-blue rounded-full flex items-center justify-center text-white font-bold mr-3 shadow-md'>
                   A
                 </div>
                 <div>
-                  <p className='text-sm font-medium text-slate-800'>
+                  <p className='text-sm font-medium text-charcoal'>
                     Admin User
                   </p>
-                  <p className='text-xs text-slate-500'>Full system access</p>
+                  <p className='text-xs text-secondary-gray'>Full system access</p>
                 </div>
-                <div className='ml-auto bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full'>
+                <div className='ml-auto bg-success-light text-success-dark text-xs px-2 py-1 rounded-full border border-success'>
                   Active
                 </div>
               </div>
 
               <div className='grid grid-cols-2 gap-3'>
-                <div className='bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-3 rounded-lg border border-blue-100/50 hover:shadow-sm transition-shadow'>
-                  <p className='text-xs text-blue-700 font-medium mb-1'>
+                <div className='bg-info-light p-3 rounded-lg border border-secondary-blue hover:shadow-sm transition-shadow'>
+                  <p className='text-xs text-primary-blue font-medium mb-1'>
                     Inventory Manager
                   </p>
-                  <p className='text-xs text-slate-600'>
+                  <p className='text-xs text-secondary-gray'>
                     View, edit, manage inventory
                   </p>
                 </div>
-                <div className='bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-3 rounded-lg border border-blue-100/50 hover:shadow-sm transition-shadow'>
-                  <p className='text-xs text-blue-700 font-medium mb-1'>
+                <div className='bg-info-light p-3 rounded-lg border border-secondary-blue hover:shadow-sm transition-shadow'>
+                  <p className='text-xs text-primary-blue font-medium mb-1'>
                     View Only
                   </p>
-                  <p className='text-xs text-slate-600'>
+                  <p className='text-xs text-secondary-gray'>
                     View but not modify data
                   </p>
                 </div>
-                <div className='bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-3 rounded-lg border border-blue-100/50 hover:shadow-sm transition-shadow'>
-                  <p className='text-xs text-blue-700 font-medium mb-1'>
+                <div className='bg-info-light p-3 rounded-lg border border-secondary-blue hover:shadow-sm transition-shadow'>
+                  <p className='text-xs text-primary-blue font-medium mb-1'>
                     Auditor
                   </p>
-                  <p className='text-xs text-slate-600'>
+                  <p className='text-xs text-secondary-gray'>
                     Access to reports and logs
                   </p>
                 </div>
-                <div className='bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-3 rounded-lg border border-blue-100/50 hover:shadow-sm transition-shadow'>
-                  <p className='text-xs text-blue-700 font-medium mb-1'>
+                <div className='bg-info-light p-3 rounded-lg border border-secondary-blue hover:shadow-sm transition-shadow'>
+                  <p className='text-xs text-primary-blue font-medium mb-1'>
                     Technician
                   </p>
-                  <p className='text-xs text-slate-600'>
+                  <p className='text-xs text-secondary-gray'>
                     Check out items, update status
                   </p>
                 </div>
@@ -124,42 +124,42 @@ const FeatureHighlights = () => {
       ],
       illustration: (
         <div className='relative w-full h-full'>
-          <div className='absolute inset-0 bg-gradient-to-br from-emerald-500/20 via-blue-500/15 to-cyan-600/20 rounded-2xl transform -rotate-1 blur-sm'></div>
-          <div className='absolute inset-0 bg-white rounded-2xl p-6 shadow-xl border border-gray-200/50 backdrop-blur-sm'>
+          <div className='absolute inset-0 bg-teal-accent/20 rounded-2xl transform -rotate-1 blur-sm'></div>
+          <div className='absolute inset-0 bg-white rounded-2xl p-6 shadow-xl border border-light-gray backdrop-blur-sm'>
             <div className='flex justify-between items-center mb-6'>
-              <h4 className='font-bold text-slate-800 text-lg'>
+              <h4 className='font-bold text-charcoal text-lg'>
                 Inventory Dashboard
               </h4>
-              <div className='bg-gradient-to-r from-emerald-100 to-green-100 text-emerald-700 text-xs px-3 py-1 rounded-full border border-emerald-200'>
+              <div className='bg-success-light text-success-dark text-xs px-3 py-1 rounded-full border border-success'>
                 Live
               </div>
             </div>
 
             <div className='grid grid-cols-2 gap-4 mb-6'>
-              <div className='bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-lg text-center border border-blue-200/50 hover:shadow-md transition-shadow'>
-                <p className='text-2xl font-bold text-blue-700'>4,281</p>
-                <p className='text-xs text-slate-600 mt-1'>Total Items</p>
+              <div className='bg-info-light p-4 rounded-lg text-center border border-primary-blue hover:shadow-md transition-shadow'>
+                <p className='text-2xl font-bold text-primary-blue'>4,281</p>
+                <p className='text-xs text-secondary-gray mt-1'>Total Items</p>
               </div>
-              <div className='bg-gradient-to-br from-amber-50 to-orange-100 p-4 rounded-lg text-center border border-amber-200/50 hover:shadow-md transition-shadow'>
-                <p className='text-2xl font-bold text-amber-700'>42</p>
-                <p className='text-xs text-slate-600 mt-1'>Low Stock</p>
+              <div className='bg-warning-light p-4 rounded-lg text-center border border-safety-yellow hover:shadow-md transition-shadow'>
+                <p className='text-2xl font-bold text-warning-dark'>42</p>
+                <p className='text-xs text-secondary-gray mt-1'>Low Stock</p>
               </div>
-              <div className='bg-gradient-to-br from-green-50 to-emerald-100 p-4 rounded-lg text-center border border-green-200/50 hover:shadow-md transition-shadow'>
-                <p className='text-2xl font-bold text-green-700'>17</p>
-                <p className='text-xs text-slate-600 mt-1'>
+              <div className='bg-success-light p-4 rounded-lg text-center border border-success hover:shadow-md transition-shadow'>
+                <p className='text-2xl font-bold text-success-dark'>17</p>
+                <p className='text-xs text-secondary-gray mt-1'>
                   Today's Transactions
                 </p>
               </div>
-              <div className='bg-gradient-to-br from-cyan-50 to-blue-100 p-4 rounded-lg text-center border border-cyan-200/50 hover:shadow-md transition-shadow'>
-                <p className='text-2xl font-bold text-cyan-700'>$248K</p>
-                <p className='text-xs text-slate-600 mt-1'>Total Value</p>
+              <div className='bg-info-light p-4 rounded-lg text-center border border-teal-accent hover:shadow-md transition-shadow'>
+                <p className='text-2xl font-bold text-teal-accent'>$248K</p>
+                <p className='text-xs text-secondary-gray mt-1'>Total Value</p>
               </div>
             </div>
 
-            <div className='bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 rounded-lg p-4 flex items-center border border-blue-200/50'>
-              <div className='bg-white p-2 rounded-lg mr-3 shadow-sm border border-gray-100'>
+            <div className='bg-info-light rounded-lg p-4 flex items-center border border-primary-blue'>
+              <div className='bg-white p-2 rounded-lg mr-3 shadow-sm border border-light-gray'>
                 <svg
-                  className='w-6 h-6 text-blue-600'
+                  className='w-6 h-6 text-primary-blue'
                   fill='none'
                   stroke='currentColor'
                   viewBox='0 0 24 24'
@@ -173,10 +173,10 @@ const FeatureHighlights = () => {
                 </svg>
               </div>
               <div>
-                <p className='text-sm font-medium text-slate-800'>
+                <p className='text-sm font-medium text-charcoal'>
                   Scan to check inventory
                 </p>
-                <p className='text-xs text-slate-500'>
+                <p className='text-xs text-secondary-gray'>
                   Use your mobile device to scan QR codes
                 </p>
               </div>
@@ -212,59 +212,59 @@ const FeatureHighlights = () => {
       ],
       illustration: (
         <div className='relative w-full h-full'>
-          <div className='absolute inset-0 bg-gradient-to-br from-violet-500/20 via-blue-500/15 to-indigo-600/20 rounded-2xl transform rotate-2 blur-sm'></div>
-          <div className='absolute inset-0 bg-white rounded-2xl p-6 shadow-xl border border-gray-200/50 backdrop-blur-sm'>
+          <div className='absolute inset-0 bg-secondary-blue/20 rounded-2xl transform rotate-2 blur-sm'></div>
+          <div className='absolute inset-0 bg-white rounded-2xl p-6 shadow-xl border border-light-gray backdrop-blur-sm'>
             <div className='flex justify-between items-center mb-6'>
-              <h4 className='font-bold text-slate-800 text-lg'>
+              <h4 className='font-bold text-charcoal text-lg'>
                 Inventory Analytics
               </h4>
               <div className='flex space-x-2'>
-                <button className='text-xs bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-1 rounded shadow-sm'>
+                <button className='text-xs bg-primary-blue text-white px-3 py-1 rounded shadow-sm'>
                   Monthly
                 </button>
-                <button className='text-xs bg-gray-100 text-slate-600 px-3 py-1 rounded hover:bg-gray-200 transition-colors'>
+                <button className='text-xs bg-light-gray text-secondary-gray px-3 py-1 rounded hover:bg-container-secondary transition-colors'>
                   Quarterly
                 </button>
-                <button className='text-xs bg-gray-100 text-slate-600 px-3 py-1 rounded hover:bg-gray-200 transition-colors'>
+                <button className='text-xs bg-light-gray text-secondary-gray px-3 py-1 rounded hover:bg-container-secondary transition-colors'>
                   Yearly
                 </button>
               </div>
             </div>
 
-            <div className='bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 rounded-lg p-4 mb-4 border border-blue-200/50'>
+            <div className='bg-info-light rounded-lg p-4 mb-4 border border-primary-blue'>
               <div className='flex justify-between items-center mb-2'>
-                <span className='text-sm text-slate-600'>
+                <span className='text-sm text-secondary-gray'>
                   Inventory Turnover
                 </span>
-                <span className='text-sm font-medium text-green-600'>
+                <span className='text-sm font-medium text-success'>
                   +12.4%
                 </span>
               </div>
-              <div className='w-full bg-gray-200 rounded-full h-2'>
+              <div className='w-full bg-light-gray rounded-full h-2'>
                 <div
-                  className='bg-gradient-to-r from-blue-500 to-indigo-600 h-2 rounded-full'
+                  className='bg-primary-blue h-2 rounded-full'
                   style={{ width: '65%' }}
                 ></div>
               </div>
             </div>
 
             <div className='grid grid-cols-3 gap-4 mb-4'>
-              <div className='text-center p-3 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200/50 hover:shadow-md transition-shadow'>
-                <p className='text-xl font-bold text-blue-700'>78%</p>
-                <p className='text-xs text-slate-600 mt-1'>Stock Accuracy</p>
+              <div className='text-center p-3 bg-info-light rounded-lg border border-primary-blue hover:shadow-md transition-shadow'>
+                <p className='text-xl font-bold text-primary-blue'>78%</p>
+                <p className='text-xs text-secondary-gray mt-1'>Stock Accuracy</p>
               </div>
-              <div className='text-center p-3 bg-gradient-to-br from-indigo-50 to-purple-100 rounded-lg border border-indigo-200/50 hover:shadow-md transition-shadow'>
-                <p className='text-xl font-bold text-indigo-700'>24%</p>
-                <p className='text-xs text-slate-600 mt-1'>Cost Reduction</p>
+              <div className='text-center p-3 bg-info-light rounded-lg border border-secondary-blue hover:shadow-md transition-shadow'>
+                <p className='text-xl font-bold text-secondary-blue'>24%</p>
+                <p className='text-xs text-secondary-gray mt-1'>Cost Reduction</p>
               </div>
-              <div className='text-center p-3 bg-gradient-to-br from-green-50 to-emerald-100 rounded-lg border border-green-200/50 hover:shadow-md transition-shadow'>
-                <p className='text-xl font-bold text-green-700'>92%</p>
-                <p className='text-xs text-slate-600 mt-1'>Availability</p>
+              <div className='text-center p-3 bg-success-light rounded-lg border border-success hover:shadow-md transition-shadow'>
+                <p className='text-xl font-bold text-success-dark'>92%</p>
+                <p className='text-xs text-secondary-gray mt-1'>Availability</p>
               </div>
             </div>
 
             <div className='flex justify-between items-center'>
-              <button className='text-sm text-blue-600 font-medium flex items-center hover:text-blue-700 transition-colors'>
+              <button className='text-sm text-primary-blue font-medium flex items-center hover:text-secondary-blue transition-colors'>
                 <svg
                   className='w-4 h-4 mr-1'
                   fill='none'
@@ -280,7 +280,7 @@ const FeatureHighlights = () => {
                 </svg>
                 Export Report
               </button>
-              <button className='text-sm text-blue-600 font-medium hover:text-blue-700 transition-colors'>
+              <button className='text-sm text-primary-blue font-medium hover:text-secondary-blue transition-colors'>
                 View Full Report →
               </button>
             </div>
@@ -315,40 +315,40 @@ const FeatureHighlights = () => {
       ],
       illustration: (
         <div className='relative w-full h-full'>
-          <div className='absolute inset-0 bg-gradient-to-br from-green-500/20 via-blue-500/15 to-emerald-600/20 rounded-2xl transform -rotate-2 blur-sm'></div>
-          <div className='absolute inset-0 bg-white rounded-2xl p-6 shadow-xl border border-gray-200/50 backdrop-blur-sm'>
+          <div className='absolute inset-0 bg-success/20 rounded-2xl transform -rotate-2 blur-sm'></div>
+          <div className='absolute inset-0 bg-white rounded-2xl p-6 shadow-xl border border-light-gray backdrop-blur-sm'>
             <div className='flex justify-between items-center mb-6'>
-              <h4 className='font-bold text-slate-800 text-lg'>
+              <h4 className='font-bold text-charcoal text-lg'>
                 Current Plan
               </h4>
-              <span className='bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 text-xs px-3 py-1 rounded-full border border-green-200'>
+              <span className='bg-success-light text-success-dark text-xs px-3 py-1 rounded-full border border-success'>
                 Active
               </span>
             </div>
 
-            <div className='bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 rounded-xl p-5 mb-6 border border-blue-200/50'>
+            <div className='bg-info-light rounded-xl p-5 mb-6 border border-primary-blue'>
               <div className='flex justify-between items-start mb-3'>
                 <div>
-                  <h5 className='font-bold text-blue-700'>
+                  <h5 className='font-bold text-primary-blue'>
                     Professional Plan
                   </h5>
-                  <p className='text-sm text-slate-600'>Billed annually</p>
+                  <p className='text-sm text-secondary-gray'>Billed annually</p>
                 </div>
                 <div className='text-right'>
-                  <p className='text-2xl font-bold text-blue-700'>
+                  <p className='text-2xl font-bold text-primary-blue'>
                     $399<span className='text-sm'>/mo</span>
                   </p>
                 </div>
               </div>
 
-              <div className='bg-white rounded-lg p-3 shadow-sm border border-gray-100'>
+              <div className='bg-white rounded-lg p-3 shadow-sm border border-light-gray'>
                 <div className='flex justify-between items-center mb-2'>
-                  <span className='text-sm text-slate-600'>Users</span>
-                  <span className='text-sm font-medium text-slate-700'>10/15</span>
+                  <span className='text-sm text-secondary-gray'>Users</span>
+                  <span className='text-sm font-medium text-charcoal'>10/15</span>
                 </div>
-                <div className='w-full bg-gray-200 rounded-full h-2'>
+                <div className='w-full bg-light-gray rounded-full h-2'>
                   <div
-                    className='bg-gradient-to-r from-blue-500 to-indigo-600 h-2 rounded-full'
+                    className='bg-primary-blue h-2 rounded-full'
                     style={{ width: '67%' }}
                   ></div>
                 </div>
@@ -356,18 +356,18 @@ const FeatureHighlights = () => {
             </div>
 
             <div className='grid grid-cols-2 gap-4'>
-              <button className='bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 px-4 rounded-lg text-sm font-medium hover:from-blue-700 hover:to-blue-800 transition-all shadow-md hover:shadow-lg'>
+              <button className='bg-primary-blue text-white py-3 px-4 rounded-lg text-sm font-medium hover:bg-secondary-blue transition-all shadow-md hover:shadow-lg'>
                 Upgrade Plan
               </button>
-              <button className='bg-white border border-gray-300 text-slate-700 py-3 px-4 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors hover:border-gray-400'>
+              <button className='bg-white border border-light-gray text-charcoal py-3 px-4 rounded-lg text-sm font-medium hover:bg-container-secondary transition-colors hover:border-secondary-blue'>
                 Billing Details
               </button>
             </div>
 
-            <div className='mt-6 pt-4 border-t border-gray-200'>
-              <p className='text-xs text-slate-500 flex items-center'>
+            <div className='mt-6 pt-4 border-t border-light-gray'>
+              <p className='text-xs text-secondary-gray flex items-center'>
                 <svg
-                  className='w-4 h-4 text-green-500 mr-1'
+                  className='w-4 h-4 text-success mr-1'
                   fill='none'
                   stroke='currentColor'
                   viewBox='0 0 24 24'
@@ -389,18 +389,18 @@ const FeatureHighlights = () => {
   ];
 
   return (
-    <section className='py-20 bg-gradient-to-b from-gray-50 via-white to-gray-50'>
+    <section className='py-20 bg-page'>
       <div className='container mx-auto px-4'>
         <div className='text-center max-w-3xl mx-auto mb-16'>
           <div className='mb-4'>
-            <span className='inline-block px-4 py-2 bg-blue-100 text-blue-800 text-sm font-semibold rounded-full'>
+            <span className='inline-block px-4 py-2 bg-info-light text-info-dark text-sm font-semibold rounded-full border border-primary-blue'>
               Platform Features
             </span>
           </div>
-          <h2 className='text-4xl md:text-5xl font-bold text-slate-900 mb-6'>
+          <h2 className='text-4xl md:text-5xl font-bold text-charcoal mb-6'>
             Everything You Need to Run Smarter
           </h2>
-          <p className='text-xl text-slate-600 leading-relaxed'>
+          <p className='text-xl text-secondary-gray leading-relaxed'>
             INVENTORY provides a comprehensive suite of tools designed specifically
             for MRO inventory management success.
           </p>
@@ -423,24 +423,24 @@ const FeatureHighlights = () => {
               {/* Feature Details */}
               <div className='lg:w-1/2'>
                 <div className='flex items-center mb-6'>
-                  <div className='p-3 bg-gradient-to-br from-blue-100 to-blue-200 text-blue-700 rounded-xl mr-4 shadow-sm'>
+                  <div className='p-3 bg-info-light text-primary-blue rounded-xl mr-4 shadow-sm border border-primary-blue'>
                     {feature.icon}
                   </div>
-                  <h3 className='text-3xl md:text-4xl font-bold bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent'>
+                  <h3 className='text-3xl md:text-4xl font-bold text-charcoal'>
                     {feature.title}
                   </h3>
                 </div>
 
-                <p className='text-lg text-slate-600 mb-8 leading-relaxed'>
+                <p className='text-lg text-secondary-gray mb-8 leading-relaxed'>
                   {feature.description}
                 </p>
 
                 <ul className='space-y-4 mb-10'>
                   {feature.features.map((item, itemIndex) => (
                     <li key={itemIndex} className='flex items-center group'>
-                      <div className='w-8 h-8 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center mr-4 group-hover:scale-110 transition-transform duration-200'>
+                      <div className='w-8 h-8 bg-info-light rounded-full flex items-center justify-center mr-4 group-hover:scale-110 transition-transform duration-200 border border-primary-blue'>
                         <svg
-                          className='w-4 h-4 text-blue-600'
+                          className='w-4 h-4 text-primary-blue'
                           fill='none'
                           stroke='currentColor'
                           viewBox='0 0 24 24'
@@ -453,12 +453,12 @@ const FeatureHighlights = () => {
                           />
                         </svg>
                       </div>
-                      <span className='text-slate-700 text-lg'>{item}</span>
+                      <span className='text-charcoal text-lg'>{item}</span>
                     </li>
                   ))}
                 </ul>
 
-                <button className='bg-gradient-to-r bg-brand-yellow  text-grey-600 px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-lg hover:scale-105 transition-all duration-300 shadow-md'>
+                <button className='bg-safety-yellow text-charcoal px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-lg hover:scale-105 transition-all duration-300 shadow-md border border-safety-yellow hover:bg-warning-light'>
                   Learn More
                 </button>
               </div>

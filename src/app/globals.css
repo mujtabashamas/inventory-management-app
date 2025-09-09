@@ -107,6 +107,7 @@ body {
   .bg-success-light { background-color: #E0F7F7; }
   .text-success { color: #008C8C; }
   .text-success-dark { color: #004D4D; }
+  .border-success { border-color: #008C8C; }
   
   .bg-warning { background-color: #F7C948; }
   .bg-warning-light { background-color: #FFF6DA; }
@@ -118,6 +119,7 @@ body {
   .bg-error-light { background-color: #FDEDEE; }
   .text-error { color: #E63946; }
   .text-error-dark { color: #8C1C1C; }
+  .border-error { border-color: #E63946; }
   
   .bg-info { background-color: #2C4A7A; }
   .bg-info-light { background-color: #E6F0FA; }
