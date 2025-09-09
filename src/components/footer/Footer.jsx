@@ -15,7 +15,7 @@ const Footer = () => {
                   {/* Logo image instead of VendorCo text */}
                   <div className='h-10 w-10 mr-2 flex items-center justify-center'>
                     <Image
-                      src='logo/logo.svg' // replace with your logo file in /public
+                      src='images/logo.png' // replace with your logo file in /public
                       alt=''
                       width={40}
                       height={40}

@@ -199,7 +199,7 @@ export default function Header() {
           <div className='flex items-center'>
             <div className='h-10 w-10 mr-2 flex items-center justify-center'>
               <Image
-                src='logo/logo.svg'
+                src='images/logo.png'
                 alt=''
                 width={40}
                 height={40}
