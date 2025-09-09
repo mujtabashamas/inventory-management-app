@@ -1,45 +1,55 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f9fafb;
+  --foreground: #333333;
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-
-  /* Primary */
-  --color-brand-blue: #1E3A5F;    /* Dark Blue – trust, stability */
-  --color-brand-gray: #7A7A7A;    /* Industrial Gray – neutrality */
-  --color-brand-yellow: #FFD84D;  /* Safety Yellow – energy */
-
-  /* Secondary */
-  --color-brand-lightgray: #E6E6E6; /* Light Gray – backgrounds/UI */
-  --color-brand-teal: #008C8C;      /* Teal Accent – highlights/CTAs */
-
-  /* System neutrals (optional for UI balance) */
-  --color-surface: #ffffff;      /* background */
-  --color-surface-dark: #0f172a; /* dark mode background */
-  --color-text: #111827;         /* text base */
-  --color-text-light: #f9fafb;   /* text inverse */
+  /* INVENTORY Brand Colors */
+  --color-primary-blue: #1E3A5F;      /* Primary Dark Blue - Brand anchor, primary buttons, headers */
+  --color-secondary-blue: #2C4A7A;    /* Secondary Blue - Hover states, secondary buttons, cards */
+  --color-teal-accent: #008C8C;       /* Teal Accent - Links, highlights, active states */
+  --color-safety-yellow: #F7C948;     /* Safety Yellow (Muted) - Alerts, warning highlights, KPIs */
+  --color-charcoal: #333333;          /* Charcoal Gray - Main text color */
+  --color-light-gray: #E6E6E6;        /* Light Gray - Backgrounds, borders, neutral cards */
+  
+  /* Background Colors */
+  --color-page-bg: #F9FAFB;           /* Page Background - soft off-white */
+  --color-container-primary: #FFFFFF;  /* Primary Container/Card - White with subtle shadow */
+  --color-container-secondary: #E6E6E6; /* Secondary Container - Light Gray */
+  --color-nav-bg: #1E3A5F;            /* Navigation Sidebar/Header - Dark Blue */
+  
+  /* Text Colors */
+  --color-text-primary: #333333;      /* Primary Text - Charcoal Gray */
+  --color-text-secondary: #7A7A7A;    /* Secondary Text - Industrial Gray */
+  --color-text-inverse: #FFFFFF;      /* Inverse Text - White */
+  --color-text-link: #008C8C;         /* Link Text - Teal */
+  --color-text-link-hover: #00B2B2;   /* Link Text Hover - Lighter Teal */
+  
+  /* State Colors */
+  --color-success: #008C8C;           /* Success - Teal */
+  --color-success-bg: #E0F7F7;       /* Success Background */
+  --color-success-text: #004D4D;     /* Success Text */
+  
+  --color-warning: #F7C948;          /* Warning - Safety Yellow */
+  --color-warning-bg: #FFF6DA;       /* Warning Background */
+  --color-warning-text: #7A6000;     /* Warning Text */
+  
+  --color-error: #E63946;            /* Error - Red */
+  --color-error-bg: #FDEDEE;         /* Error Background */
+  --color-error-text: #8C1C1C;       /* Error Text */
+  
+  --color-info: #2C4A7A;            /* Info - Secondary Blue */
+  --color-info-bg: #E6F0FA;         /* Info Background */
+  --color-info-text: #1E3A5F;       /* Info Text */
 }
 
 @media (prefers-color-scheme: dark) {
-  /* :root { */
-    /* --background: #0a0a0a;
-    --foreground: #ededed; */
-  /* } */
-}
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-html.dark {
-  --background: #0f172a;   /* your dark surface */
-  --foreground: #f9fafb;
+  :root {
+    --background: #0f172a;
+    --foreground: #f9fafb;
+  }
 }
 
 body {
@@ -55,42 +65,99 @@ body {
   transition-duration: 300ms;
 }
 
-/* Extend Tailwind with custom colors */
+/* INVENTORY Custom Utility Classes */
 @layer utilities {
-  .bg-brand-blue {
+  /* Primary Colors */
+  .bg-primary-blue { background-color: #1E3A5F; }
+  .text-primary-blue { color: #1E3A5F; }
+  .border-primary-blue { border-color: #1E3A5F; }
+  
+  .bg-secondary-blue { background-color: #2C4A7A; }
+  .text-secondary-blue { color: #2C4A7A; }
+  .border-secondary-blue { border-color: #2C4A7A; }
+  
+  .bg-teal-accent { background-color: #008C8C; }
+  .text-teal-accent { color: #008C8C; }
+  .border-teal-accent { border-color: #008C8C; }
+  
+  .bg-safety-yellow { background-color: #F7C948; }
+  .text-safety-yellow { color: #F7C948; }
+  .border-safety-yellow { border-color: #F7C948; }
+  
+  /* Text Colors */
+  .text-charcoal { color: #333333; }
+  .text-secondary-gray { color: #7A7A7A; }
+  .text-light-gray { color: #E6E6E6; }
+  
+  /* Background Colors */
+  .bg-page { background-color: #F9FAFB; }
+  .bg-container-primary { background-color: #FFFFFF; }
+  .bg-container-secondary { background-color: #E6E6E6; }
+  .bg-nav { background-color: #1E3A5F; }
+  .bg-light-gray { background-color: #E6E6E6; }
+  .border-light-gray { border-color: #E6E6E6; }
+  
+  /* Hover States */
+  .hover\:bg-secondary-blue:hover { background-color: #2C4A7A; }
+  .hover\:bg-teal-light:hover { background-color: #00B2B2; }
+  .hover\:text-teal-light:hover { color: #00B2B2; }
+  
+  /* State Colors */
+  .bg-success { background-color: #008C8C; }
+  .bg-success-light { background-color: #E0F7F7; }
+  .text-success { color: #008C8C; }
+  .text-success-dark { color: #004D4D; }
+  
+  .bg-warning { background-color: #F7C948; }
+  .bg-warning-light { background-color: #FFF6DA; }
+  .bg-warning-dark { background-color: #7A6000; }
+  .text-warning { color: #F7C948; }
+  .text-warning-dark { color: #7A6000; }
+  
+  .bg-error { background-color: #E63946; }
+  .bg-error-light { background-color: #FDEDEE; }
+  .text-error { color: #E63946; }
+  .text-error-dark { color: #8C1C1C; }
+  
+  .bg-info { background-color: #2C4A7A; }
+  .bg-info-light { background-color: #E6F0FA; }
+  .text-info { color: #2C4A7A; }
+  .text-info-dark { color: #1E3A5F; }
+  
+  /* Button Styles */
+  .btn-primary {
     background-color: #1E3A5F;
+    color: #FFFFFF;
+    border: 1px solid #1E3A5F;
   }
-  .text-brand-blue {
+  .btn-primary:hover {
+    background-color: #2C4A7A;
+    border-color: #2C4A7A;
+  }
+  
+  .btn-secondary {
+    background-color: #FFFFFF;
     color: #1E3A5F;
+    border: 1px solid #1E3A5F;
   }
-  .border-brand-blue {
-    border-color: #1E3A5F;
+  .btn-secondary:hover {
+    background-color: #1E3A5F;
+    color: #FFFFFF;
   }
-  .bg-brand-gray {
-    background-color: #7A7A7A;
-  }
-  .text-brand-gray {
-    color: #7A7A7A;
-  }
-  .bg-brand-yellow {
-    background-color: #FFD84D;
-  }
-  .text-brand-yellow {
-    color: #FFD84D;
-  }
-  .bg-brand-lightgray {
-    background-color: #E6E6E6;
-  }
-  .text-brand-lightgray {
-    color: #E6E6E6;
-  }
-  .bg-brand-teal {
+  
+  .btn-accent {
     background-color: #008C8C;
+    color: #FFFFFF;
+    border: 1px solid #008C8C;
   }
-  .text-brand-teal {
-    color: #008C8C;
+  .btn-accent:hover {
+    background-color: #00AFAF;
+    border-color: #00AFAF;
   }
-  .hover\:bg-brand-teal:hover {
-    background-color: #006666;
+  
+  .btn-warning {
+    background-color: #F7C948;
+    color: #333333;
+    border: 1px solid #F7C948;
   }
 }

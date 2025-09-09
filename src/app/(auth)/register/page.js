@@ -82,16 +82,16 @@ export default function RegisterPage() {
     <div>
       {/* Logo/Brand */}
       <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 bg-clip-text text-transparent">
+        <h1 className="text-3xl font-bold text-primary-blue">
           INVENTORY
         </h1>
-        <p className="text-gray-600 mt-2">Create your account</p>
+        <p className="text-secondary-gray mt-2">Create your account</p>
       </div>
 
       {/* Error Message */}
       {error && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-          <p className="text-red-600 text-sm">{error}</p>
+        <div className="mb-6 p-4 bg-error-light border border-error rounded-lg">
+          <p className="text-error-dark text-sm">{error}</p>
         </div>
       )}
 
@@ -99,7 +99,7 @@ export default function RegisterPage() {
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="firstName" className="block text-sm font-medium text-charcoal mb-2">
               First Name
             </label>
             <input
@@ -109,12 +109,12 @@ export default function RegisterPage() {
               value={formData.firstName}
               onChange={handleChange}
               required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+              className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
               placeholder="Enter first name"
             />
           </div>
           <div>
-            <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="lastName" className="block text-sm font-medium text-charcoal mb-2">
               Last Name
             </label>
             <input
@@ -124,14 +124,14 @@ export default function RegisterPage() {
               value={formData.lastName}
               onChange={handleChange}
               required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+              className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
               placeholder="Enter last name"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="email" className="block text-sm font-medium text-charcoal mb-2">
             Email Address
           </label>
           <input
@@ -141,13 +141,13 @@ export default function RegisterPage() {
             value={formData.email}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
             placeholder="Enter your email"
           />
         </div>
 
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="password" className="block text-sm font-medium text-charcoal mb-2">
             Password
           </label>
           <input
@@ -157,14 +157,14 @@ export default function RegisterPage() {
             value={formData.password}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
             placeholder="Create a password"
           />
-          <p className="text-xs text-gray-500 mt-1">Must be at least 8 characters long</p>
+          <p className="text-xs text-secondary-gray mt-1">Must be at least 8 characters long</p>
         </div>
 
         <div>
-          <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="confirmPassword" className="block text-sm font-medium text-charcoal mb-2">
             Confirm Password
           </label>
           <input
@@ -174,7 +174,7 @@ export default function RegisterPage() {
             value={formData.confirmPassword}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
             placeholder="Confirm your password"
           />
         </div>
@@ -187,15 +187,15 @@ export default function RegisterPage() {
             checked={formData.terms}
             onChange={handleChange}
             required
-            className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+            className="h-4 w-4 text-teal-accent focus:ring-teal-accent border-light-gray rounded"
           />
-          <label htmlFor="terms" className="ml-2 block text-sm text-gray-600">
+          <label htmlFor="terms" className="ml-2 block text-sm text-secondary-gray">
             I agree to the{' '}
-            <Link href="/terms" className="text-blue-600 hover:text-blue-500 font-medium">
+            <Link href="/terms" className="text-teal-accent hover:text-teal-light font-medium">
               Terms of Service
             </Link>
             {' '}and{' '}
-            <Link href="/privacy" className="text-blue-600 hover:text-blue-500 font-medium">
+            <Link href="/privacy" className="text-teal-accent hover:text-teal-light font-medium">
               Privacy Policy
             </Link>
           </label>
@@ -204,7 +204,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 text-white py-3 px-4 rounded-lg font-semibold hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 disabled:opacity-50"
+          className="btn-primary w-full py-3 px-4 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2 transition-all duration-200 disabled:opacity-50"
         >
           {loading ? (
             <div className="flex items-center justify-center">
@@ -219,9 +219,9 @@ export default function RegisterPage() {
 
       {/* Sign in link */}
       <div className="mt-6 text-center">
-        <p className="text-gray-600">
+        <p className="text-secondary-gray">
           Already have an account?{' '}
-          <Link href="/login" className="text-blue-600 hover:text-blue-500 font-medium">
+          <Link href="/login" className="text-teal-accent hover:text-teal-light font-medium">
             Sign in
           </Link>
         </p>

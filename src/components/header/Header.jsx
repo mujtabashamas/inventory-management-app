@@ -87,7 +87,7 @@ const MENU = [
     title: 'About',
     about: {
       blurb:
-        'VendorCo is a leading inventory management solution that helps businesses streamline their operations and grow.',
+        'INVENTORY is a leading inventory management solution that helps businesses streamline their operations and grow.',
       links: [
         ['#', 'Our Story'],
         ['#', 'Leadership Team'],
@@ -105,13 +105,13 @@ const MegaPanel = ({ item }) => {
       <div className='grid grid-cols-2 gap-8 p-6'>
         {item.cols.map((col, i) => (
           <div key={i}>
-            <h3 className='font-bold text-brand-blue mb-3'>{col.heading}</h3>
+            <h3 className='font-bold text-primary-blue mb-3'>{col.heading}</h3>
             <ul className='space-y-2'>
               {col.links.map(([href, label]) => (
                 <li key={label}>
                   <a
                     href={href}
-                    className='text-gray-700 hover:text-brand-teal'
+                    className='text-charcoal hover:text-teal-accent'
                   >
                     {label}
                   </a>
@@ -126,16 +126,16 @@ const MegaPanel = ({ item }) => {
   if (item.pricing) {
     return (
       <div className='p-6 max-w-md'>
-        <h3 className='font-bold text-brand-blue mb-3'>Choose Your Plan</h3>
+        <h3 className='font-bold text-primary-blue mb-3'>Choose Your Plan</h3>
         <div className='grid grid-cols-2 gap-4'>
           {item.pricing.plans.map((p) => (
-            <div key={p.name} className='bg-brand-lightgray p-4 rounded-lg'>
+            <div key={p.name} className='bg-container-secondary p-4 rounded-lg'>
               <h4 className='font-semibold'>{p.name}</h4>
-              <p className='text-2xl font-bold text-brand-teal mt-2'>
+              <p className='text-2xl font-bold text-teal-accent mt-2'>
                 {p.price}
                 <span className='text-sm'>{p.cycle}</span>
               </p>
-              <button className='bg-brand-teal text-white mt-3 py-1 px-3 rounded text-sm w-full'>
+              <button className='btn-accent mt-3 py-1 px-3 rounded text-sm w-full'>
                 Get Started
               </button>
             </div>
@@ -144,7 +144,7 @@ const MegaPanel = ({ item }) => {
         <div className='mt-4 text-center'>
           <a
             href={item.pricing.cta[0]}
-            className='text-brand-teal text-sm font-medium'
+            className='text-teal-accent text-sm font-medium'
           >
             {item.pricing.cta[1]}
           </a>
@@ -155,14 +155,14 @@ const MegaPanel = ({ item }) => {
   if (item.about) {
     return (
       <div className='p-6 max-w-md'>
-        <h3 className='font-bold text-brand-blue mb-3'>Our Company</h3>
-        <p className='text-gray-700 mb-4'>{item.about.blurb}</p>
+        <h3 className='font-bold text-primary-blue mb-3'>Our Company</h3>
+        <p className='text-charcoal mb-4'>{item.about.blurb}</p>
         <div className='space-y-2'>
           {item.about.links.map(([href, label]) => (
             <a
               key={label}
               href={href}
-              className='text-gray-700 hover:text-brand-teal block py-1'
+              className='text-charcoal hover:text-teal-accent block py-1'
             >
               {label}
             </a>
@@ -189,8 +189,8 @@ export default function Header() {
     <header
       className={`fixed w-full z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-gray-900 text-white shadow-md py-2'
-          : 'bg-transparent py-4'
+          ? 'bg-nav text-white shadow-md py-2'
+          : 'bg-nav text-white shadow-sm py-4'
       }`}
     >
       <div className='container mx-auto px-4 flex justify-between items-center'>
@@ -220,7 +220,7 @@ export default function Header() {
               onMouseLeave={() => setActiveMenu(null)}
             >
               <button
-                className={`font-medium px-4 py-2 transition-colors text-white hover:text-brand-yellow`}
+                className={`font-medium px-4 py-2 transition-colors text-white hover:text-safety-yellow`}
               >
                 {item.title}
               </button>
@@ -241,12 +241,12 @@ export default function Header() {
               </svg>
 
               {activeMenu === i && (
-                <div className='absolute left-0 mt-2 w-[600px] bg-white rounded-lg shadow-xl border border-gray-200 overflow-hidden'>
+                <div className='absolute left-0 mt-2 w-[600px] bg-container-primary rounded-lg shadow-xl border border-light-gray overflow-hidden'>
                   <MegaPanel item={item} />
-                  <div className='bg-brand-lightgray px-6 py-3 flex justify-end'>
+                  <div className='bg-container-secondary px-6 py-3 flex justify-end'>
                     <a
                       href='#'
-                      className='text-brand-teal font-medium flex items-center'
+                      className='text-teal-accent font-medium flex items-center'
                     >
                       View all {item.title} <span className='ml-1'>→</span>
                     </a>
@@ -261,13 +261,13 @@ export default function Header() {
         <div className='hidden md:flex items-center space-x-4'>
           <Link
             href='/login'
-            className={`font-medium transition-colors text-white hover:text-brand-yellow`}
+            className={`font-medium transition-colors text-white hover:text-safety-yellow`}
           >
             Log in
           </Link>
           <Link
             href='/demo'
-            className='bg-brand-yellow font-semibold text-gray-600 hover:text-white px-4 py-2 rounded-md hover:bg-yellow-600 transition-colors'
+            className='bg-safety-yellow font-semibold text-charcoal hover:bg-warning-dark hover:text-white px-4 py-2 rounded-md transition-colors'
           >
             Request a Demo
           </Link>
@@ -297,7 +297,7 @@ export default function Header() {
 
       {/* Mobile menu */}
       {isMenuOpen && (
-        <div className='md:hidden bg-white shadow-lg absolute top-full left-0 right-0'>
+        <div className='md:hidden bg-container-primary shadow-lg absolute top-full left-0 right-0'>
           <div className='container mx-auto px-4 py-4 flex flex-col space-y-4'>
             {MENU.map((item, i) => {
               const mobileLinks =
@@ -308,7 +308,7 @@ export default function Header() {
               return (
                 <div key={item.title}>
                   <button
-                    className='font-medium text-gray-700 w-full text-left py-2 flex justify-between items-center'
+                    className='font-medium text-charcoal w-full text-left py-2 flex justify-between items-center'
                     onClick={() => setActiveMenu(activeMenu === i ? null : i)}
                   >
                     {item.title}
@@ -329,13 +329,13 @@ export default function Header() {
                     </svg>
                   </button>
                   {activeMenu === i && (
-                    <div className='pl-4 mt-2 border-l-2 border-brand-lightgray'>
+                    <div className='pl-4 mt-2 border-l-2 border-container-secondary'>
                       <div className='py-2 space-y-3'>
                         {mobileLinks.map(([href, label]) => (
                           <a
                             key={`${item.title}-${label}`}
                             href={href}
-                            className='block text-gray-600 hover:text-brand-teal'
+                            className='block text-secondary-gray hover:text-teal-accent'
                           >
                             {label}
                           </a>
@@ -346,16 +346,16 @@ export default function Header() {
                 </div>
               );
             })}
-            <div className='pt-4 border-t border-gray-200 flex flex-col space-y-3'>
+            <div className='pt-4 border-t border-light-gray flex flex-col space-y-3'>
               <Link
                 href='/login'
-                className='font-medium text-gray-700 hover:text-brand-teal py-2'
+                className='font-medium text-charcoal hover:text-teal-accent py-2'
               >
                 Log in
               </Link>
               <Link
                 href='/demo'
-                className='bg-brand-yellow text-white px-4 py-2 rounded-md font-medium hover:bg-yellow-600 text-center'
+                className='btn-warning px-4 py-2 rounded-md font-medium text-center'
               >
                 Request a Demo
               </Link>

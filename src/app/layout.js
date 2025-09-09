@@ -13,7 +13,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body
-        className="antialiased font-sans"
+        className="antialiased font-sans bg-page text-charcoal"
       >
         <AuthProvider>
           {/* Sticky header */}

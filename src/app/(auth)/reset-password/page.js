@@ -81,29 +81,29 @@ function ResetPasswordContent() {
       <div>
         {/* Logo/Brand */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 bg-clip-text text-transparent">
+          <h1 className="text-3xl font-bold text-primary-blue">
             INVENTORY
           </h1>
-          <p className="text-gray-600 mt-2">Password reset successful</p>
+          <p className="text-secondary-gray mt-2">Password reset successful</p>
         </div>
 
         {/* Success Message */}
         <div className="text-center">
-          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100 mb-6">
-            <svg className="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-success-light mb-6">
+            <svg className="h-8 w-8 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
           
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Password updated!</h2>
+          <h2 className="text-xl font-semibold text-charcoal mb-4">Password updated!</h2>
           
-          <p className="text-gray-600 mb-8">
+          <p className="text-secondary-gray mb-8">
             Your password has been successfully updated. You can now sign in with your new password.
           </p>
 
           <Link
             href="/login"
-            className="inline-block w-full bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 text-white py-3 px-4 rounded-lg font-semibold hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 text-center"
+            className="btn-primary inline-block w-full py-3 px-4 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2 transition-all duration-200 text-center"
           >
             Sign In
           </Link>
@@ -117,29 +117,29 @@ function ResetPasswordContent() {
       <div>
         {/* Logo/Brand */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 bg-clip-text text-transparent">
+          <h1 className="text-3xl font-bold text-primary-blue">
             INVENTORY
           </h1>
-          <p className="text-gray-600 mt-2">Invalid reset link</p>
+          <p className="text-secondary-gray mt-2">Invalid reset link</p>
         </div>
 
         {/* Error Message */}
         <div className="text-center">
-          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 mb-6">
-            <svg className="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-error-light mb-6">
+            <svg className="h-8 w-8 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </div>
           
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Invalid or expired link</h2>
+          <h2 className="text-xl font-semibold text-charcoal mb-4">Invalid or expired link</h2>
           
-          <p className="text-gray-600 mb-8">
+          <p className="text-secondary-gray mb-8">
             This password reset link is invalid or has expired. Please request a new one.
           </p>
 
           <Link
             href="/forgot-password"
-            className="inline-block w-full bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 text-white py-3 px-4 rounded-lg font-semibold hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 text-center"
+            className="btn-primary inline-block w-full py-3 px-4 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2 transition-all duration-200 text-center"
           >
             Request New Reset Link
           </Link>
@@ -152,23 +152,23 @@ function ResetPasswordContent() {
     <div>
       {/* Logo/Brand */}
       <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 bg-clip-text text-transparent">
+        <h1 className="text-3xl font-bold text-primary-blue">
           INVENTORY
         </h1>
-        <p className="text-gray-600 mt-2">Create new password</p>
+        <p className="text-secondary-gray mt-2">Create new password</p>
       </div>
 
       {/* Error Message */}
       {error && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-          <p className="text-red-600 text-sm">{error}</p>
+        <div className="mb-6 p-4 bg-error-light border border-error rounded-lg">
+          <p className="text-error-dark text-sm">{error}</p>
         </div>
       )}
 
       {/* Reset Password Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="password" className="block text-sm font-medium text-charcoal mb-2">
             New Password
           </label>
           <input
@@ -178,14 +178,14 @@ function ResetPasswordContent() {
             value={formData.password}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
             placeholder="Enter new password"
           />
-          <p className="text-xs text-gray-500 mt-1">Must be at least 8 characters long</p>
+          <p className="text-xs text-secondary-gray mt-1">Must be at least 8 characters long</p>
         </div>
 
         <div>
-          <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="confirmPassword" className="block text-sm font-medium text-charcoal mb-2">
             Confirm New Password
           </label>
           <input
@@ -195,7 +195,7 @@ function ResetPasswordContent() {
             value={formData.confirmPassword}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
             placeholder="Confirm new password"
           />
         </div>
@@ -203,7 +203,7 @@ function ResetPasswordContent() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 text-white py-3 px-4 rounded-lg font-semibold hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 disabled:opacity-50"
+          className="btn-primary w-full py-3 px-4 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2 transition-all duration-200 disabled:opacity-50"
         >
           {loading ? (
             <div className="flex items-center justify-center">
@@ -220,7 +220,7 @@ function ResetPasswordContent() {
       <div className="mt-6 text-center">
         <Link
           href="/login"
-          className="text-blue-600 hover:text-blue-500 font-medium text-sm"
+          className="text-teal-accent hover:text-teal-light font-medium text-sm"
         >
           ← Back to Sign In
         </Link>
@@ -234,14 +234,14 @@ export default function ResetPasswordPage() {
     <Suspense fallback={
       <div>
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 bg-clip-text text-transparent">
+          <h1 className="text-3xl font-bold text-primary-blue">
             INVENTORY
           </h1>
-          <p className="text-gray-600 mt-2">Loading...</p>
+          <p className="text-secondary-gray mt-2">Loading...</p>
         </div>
         <div className="text-center">
-          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-blue-100 mb-6">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-info-light mb-6">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-blue"></div>
           </div>
         </div>
       </div>

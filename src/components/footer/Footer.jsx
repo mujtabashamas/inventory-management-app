@@ -4,7 +4,7 @@ import Image from 'next/image';
 
 const Footer = () => {
   return (
-    <footer className='bg-gray-900 text-white'>
+    <footer className='bg-nav text-white'>
       <div className='container mx-auto px-4 py-12'>
         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8'>
           {/* Company Info */}
@@ -24,18 +24,18 @@ const Footer = () => {
                   </div>
 
                   {/* Brand name */}
-                  <span className={`font-bold text-xl text-white`}>INVENTORY</span>
+                  <span className='font-bold text-xl text-white'>INVENTORY</span>
                 </div>
               </Link>
             </div>
-            <p className='text-gray-400 mb-4'>
+            <p className='text-white/80 mb-4'>
               Streamline your MRO inventory management with our powerful
               platform.
             </p>
             <div className='flex space-x-4'>
               <a
                 href='#'
-                className='text-gray-400 hover:text-white transition-colors'
+                className='text-white/70 hover:text-safety-yellow transition-colors'
               >
                 <svg
                   className='w-5 h-5'
@@ -48,7 +48,7 @@ const Footer = () => {
               </a>
               <a
                 href='#'
-                className='text-gray-400 hover:text-white transition-colors'
+                className='text-white/70 hover:text-safety-yellow transition-colors'
               >
                 <svg
                   className='w-5 h-5'
@@ -61,7 +61,7 @@ const Footer = () => {
               </a>
               <a
                 href='#'
-                className='text-gray-400 hover:text-white transition-colors'
+                className='text-white/70 hover:text-safety-yellow transition-colors'
               >
                 <svg
                   className='w-5 h-5'
@@ -81,12 +81,12 @@ const Footer = () => {
 
           {/* Quick Links */}
           <div>
-            <h3 className='text-lg font-semibold mb-4'>Solutions</h3>
+            <h3 className='text-lg font-semibold mb-4 text-white'>Solutions</h3>
             <ul className='space-y-2'>
               <li>
                 <Link
                   href='/features'
-                  className='text-gray-400 hover:text-white transition-colors'
+                  className='text-white/80 hover:text-teal-accent transition-colors'
                 >
                   Features
                 </Link>
@@ -94,7 +94,7 @@ const Footer = () => {
               <li>
                 <Link
                   href='/pricing'
-                  className='text-gray-400 hover:text-white transition-colors'
+                  className='text-white/80 hover:text-teal-accent transition-colors'
                 >
                   Pricing
                 </Link>
@@ -102,7 +102,7 @@ const Footer = () => {
               <li>
                 <Link
                   href='/industries'
-                  className='text-gray-400 hover:text-white transition-colors'
+                  className='text-white/80 hover:text-teal-accent transition-colors'
                 >
                   Industries
                 </Link>
@@ -110,7 +110,7 @@ const Footer = () => {
               <li>
                 <Link
                   href='/case-studies'
-                  className='text-gray-400 hover:text-white transition-colors'
+                  className='text-white/80 hover:text-teal-accent transition-colors'
                 >
                   Case Studies
                 </Link>
@@ -120,12 +120,12 @@ const Footer = () => {
 
           {/* Resources */}
           <div>
-            <h3 className='text-lg font-semibold mb-4'>Resources</h3>
+            <h3 className='text-lg font-semibold mb-4 text-white'>Resources</h3>
             <ul className='space-y-2'>
               <li>
                 <Link
                   href='/docs'
-                  className='text-gray-400 hover:text-white transition-colors'
+                  className='text-white/80 hover:text-teal-accent transition-colors'
                 >
                   Documentation
                 </Link>
@@ -133,7 +133,7 @@ const Footer = () => {
               <li>
                 <Link
                   href='/blog'
-                  className='text-gray-400 hover:text-white transition-colors'
+                  className='text-white/80 hover:text-teal-accent transition-colors'
                 >
                   Blog
                 </Link>
@@ -141,7 +141,7 @@ const Footer = () => {
               <li>
                 <Link
                   href='/webinars'
-                  className='text-gray-400 hover:text-white transition-colors'
+                  className='text-white/80 hover:text-teal-accent transition-colors'
                 >
                   Webinars
                 </Link>
@@ -149,7 +149,7 @@ const Footer = () => {
               <li>
                 <Link
                   href='/guides'
-                  className='text-gray-400 hover:text-white transition-colors'
+                  className='text-white/80 hover:text-teal-accent transition-colors'
                 >
                   Guides
                 </Link>
@@ -159,12 +159,12 @@ const Footer = () => {
 
           {/* Support */}
           <div>
-            <h3 className='text-lg font-semibold mb-4'>Support</h3>
+            <h3 className='text-lg font-semibold mb-4 text-white'>Support</h3>
             <ul className='space-y-2'>
               <li>
                 <Link
                   href='/contact'
-                  className='text-gray-400 hover:text-white transition-colors'
+                  className='text-white/80 hover:text-teal-accent transition-colors'
                 >
                   Contact Us
                 </Link>
@@ -172,7 +172,7 @@ const Footer = () => {
               <li>
                 <Link
                   href='/help'
-                  className='text-gray-400 hover:text-white transition-colors'
+                  className='text-white/80 hover:text-teal-accent transition-colors'
                 >
                   Help Center
                 </Link>
@@ -180,7 +180,7 @@ const Footer = () => {
               <li>
                 <Link
                   href='/privacy'
-                  className='text-gray-400 hover:text-white transition-colors'
+                  className='text-white/80 hover:text-teal-accent transition-colors'
                 >
                   Privacy Policy
                 </Link>
@@ -188,7 +188,7 @@ const Footer = () => {
               <li>
                 <Link
                   href='/terms'
-                  className='text-gray-400 hover:text-white transition-colors'
+                  className='text-white/80 hover:text-teal-accent transition-colors'
                 >
                   Terms of Service
                 </Link>
@@ -198,33 +198,33 @@ const Footer = () => {
         </div>
 
         {/* Contact Info */}
-        <div className='border-t border-gray-800 mt-8 pt-8'>
+        <div className='border-t border-secondary-blue/30 mt-8 pt-8'>
           <div className='flex flex-col md:flex-row justify-between items-center'>
             <div className='mb-4 md:mb-0'>
-              <h4 className='font-semibold mb-2'>Get in touch</h4>
+              <h4 className='font-semibold mb-2 text-white'>Get in touch</h4>
               <div className='flex flex-col sm:flex-row sm:space-x-6'>
                 <a
-                  href='mailto:user@example.com'
-                  className='text-gray-400 hover:text-white transition-colors'
+                  href='mailto:support@example.com'
+                  className='text-white/80 hover:text-teal-accent transition-colors'
                 >
                   support@example.com
                 </a>
                 <a
                   href='#'
-                  className='text-gray-400 hover:text-white transition-colors'
+                  className='text-white/80 hover:text-teal-accent transition-colors'
                 >
                   Live Chat
                 </a>
                 <a
                   href='tel:+18001234567'
-                  className='text-gray-400 hover:text-white transition-colors'
+                  className='text-white/80 hover:text-teal-accent transition-colors'
                 >
                   +1 (800) 123-4567
                 </a>
               </div>
             </div>
-            <div className='bg-brand-teal hover:bg-teal-700 rounded-md px-4 py-2 transition-colors'>
-              <Link href='/request-demo' className='text-white font-medium'>
+            <div className='bg-safety-yellow hover:bg-warning-dark rounded-md px-4 py-2 transition-colors'>
+              <Link href='/request-demo' className='text-charcoal hover:text-white font-medium'>
                 Request a Demo
               </Link>
             </div>
@@ -232,7 +232,7 @@ const Footer = () => {
         </div>
 
         {/* Copyright */}
-        <div className='border-t border-gray-800 mt-8 pt-8 text-center text-gray-500 text-sm'>
+        <div className='border-t border-secondary-blue/30 mt-8 pt-8 text-center text-white/60 text-sm'>
           <p>© {new Date().getFullYear()} INVENTORY. All rights reserved.</p>
         </div>
       </div>

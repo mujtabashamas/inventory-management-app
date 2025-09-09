@@ -57,23 +57,23 @@ export default function LoginPage() {
     <div>
       {/* Logo/Brand */}
       <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 bg-clip-text text-transparent">
+        <h1 className="text-3xl font-bold text-primary-blue">
           INVENTORY
         </h1>
-        <p className="text-gray-600 mt-2">Sign in to your account</p>
+        <p className="text-secondary-gray mt-2">Sign in to your account</p>
       </div>
 
       {/* Error Message */}
       {error && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-          <p className="text-red-600 text-sm">{error}</p>
+        <div className="mb-6 p-4 bg-error-light border border-error rounded-lg">
+          <p className="text-error-dark text-sm">{error}</p>
         </div>
       )}
 
       {/* Login Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="email" className="block text-sm font-medium text-charcoal mb-2">
             Email Address
           </label>
           <input
@@ -83,13 +83,13 @@ export default function LoginPage() {
             value={formData.email}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
             placeholder="Enter your email"
           />
         </div>
 
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="password" className="block text-sm font-medium text-charcoal mb-2">
             Password
           </label>
           <input
@@ -99,7 +99,7 @@ export default function LoginPage() {
             value={formData.password}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
             placeholder="Enter your password"
           />
         </div>
@@ -110,15 +110,15 @@ export default function LoginPage() {
               id="remember"
               name="remember"
               type="checkbox"
-              className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+              className="h-4 w-4 text-teal-accent focus:ring-teal-accent border-light-gray rounded"
             />
-            <label htmlFor="remember" className="ml-2 block text-sm text-gray-600">
+            <label htmlFor="remember" className="ml-2 block text-sm text-secondary-gray">
               Remember me
             </label>
           </div>
           <Link
             href="/forgot-password"
-            className="text-sm text-blue-600 hover:text-blue-500 font-medium"
+            className="text-sm text-teal-accent hover:text-teal-light font-medium"
           >
             Forgot password?
           </Link>
@@ -127,7 +127,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 text-white py-3 px-4 rounded-lg font-semibold hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 disabled:opacity-50"
+          className="btn-primary w-full py-3 px-4 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2 transition-all duration-200 disabled:opacity-50"
         >
           {loading ? (
             <div className="flex items-center justify-center">
@@ -142,9 +142,9 @@ export default function LoginPage() {
 
       {/* Sign up link */}
       <div className="mt-6 text-center">
-        <p className="text-gray-600">
+        <p className="text-secondary-gray">
           Don't have an account?{' '}
-          <Link href="/register" className="text-blue-600 hover:text-blue-500 font-medium">
+          <Link href="/register" className="text-teal-accent hover:text-teal-light font-medium">
             Sign up
           </Link>
         </p>

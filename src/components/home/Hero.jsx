@@ -2,13 +2,13 @@ import Link from 'next/link';
 
 const HeroSection = () => {
   return (
-    <section className='relative -mt-20 pt-20 bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 text-white overflow-hidden'>
+    <section className='relative -mt-20 pt-20 bg-gradient-to-br from-primary-blue via-secondary-blue to-primary-blue text-white overflow-hidden'>
       {/* Subtle background pattern */}
       <div
         className='absolute inset-0 opacity-5'
         style={{
           backgroundImage:
-            'radial-gradient(circle at 2px 2px, rgba(255, 255, 255, 0.15) 1px, transparent 0)',
+            'radial-gradient(circle at 2px 2px, rgba(0, 140, 140, 0.15) 1px, transparent 0)',
           backgroundSize: '50px 50px',
         }}
       />
@@ -20,7 +20,7 @@ const HeroSection = () => {
             <h1 className='text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-8 text-white'>
               Simpless, Smart, and Scalable MRO Inventory Management.
             </h1>
-            <p className='text-xl md:text-2xl text-gray-300 mb-12 leading-relaxed max-w-2xl'>
+            <p className='text-xl md:text-2xl text-white/80 mb-12 leading-relaxed max-w-2xl'>
               Reduce downtime, cut costs, and gain control of your spare parts —
               all in one platform.
             </p>
@@ -29,7 +29,7 @@ const HeroSection = () => {
             <div className='flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-6'>
               <Link
                 href='/free-trial'
-                className='bg-brand-yellow text-gray-600 font-semibold py-4 px-8 rounded-xl text-lg transition-all duration-200 text-center shadow-lg hover:shadow-xl transform hover:scale-105'
+                className='bg-safety-yellow text-charcoal hover:bg-warning-dark hover:text-white font-semibold py-4 px-8 rounded-xl text-lg transition-all duration-200 text-center shadow-lg hover:shadow-xl transform hover:scale-105'
               >
                 Start Free Trial
               </Link>
@@ -42,10 +42,10 @@ const HeroSection = () => {
             </div>
 
             {/* Trust indicators */}
-            <div className='mt-16 flex items-center space-x-2 text-gray-400'>
+            <div className='mt-16 flex items-center space-x-2 text-white/60'>
               <div className='flex items-center'>
                 <svg
-                  className='w-5 h-5 mr-2 text-yellow-400'
+                  className='w-5 h-5 mr-2 text-safety-yellow'
                   fill='currentColor'
                   viewBox='0 0 20 20'
                 >
@@ -58,44 +58,44 @@ const HeroSection = () => {
 
           {/* Dashboard Visual */}
           <div className='lg:w-1/2 relative'>
-            <div className='relative bg-white rounded-2xl shadow-2xl p-6 transform rotate-1 hover:rotate-0 transition-transform duration-300'>
-              <div className='bg-gray-50 rounded-xl overflow-hidden border border-gray-200'>
+            <div className='relative bg-container-primary rounded-2xl shadow-2xl p-6 transform rotate-1 hover:rotate-0 transition-transform duration-300'>
+              <div className='bg-container-secondary rounded-xl overflow-hidden border border-light-gray'>
                 {/* Dashboard Header */}
-                <div className='bg-brand-blue text-white p-4 flex justify-between items-center'>
+                <div className='bg-primary-blue text-white p-4 flex justify-between items-center'>
                   <h3 className='font-bold'>Inventory Dashboard</h3>
                   <div className='flex space-x-2'>
-                    <div className='w-3 h-3 bg-green-400 rounded-full' />
-                    <div className='w-3 h-3 bg-yellow-400 rounded-full' />
-                    <div className='w-3 h-3 bg-red-400 rounded-full' />
+                    <div className='w-3 h-3 bg-success rounded-full' />
+                    <div className='w-3 h-3 bg-safety-yellow rounded-full' />
+                    <div className='w-3 h-3 bg-error rounded-full' />
                   </div>
                 </div>
 
                 {/* KPI Cards */}
                 <div className='grid grid-cols-2 gap-4 p-4'>
-                  <div className='bg-white p-3 rounded-lg shadow-sm border border-gray-200'>
-                    <p className='text-xs text-gray-500'>Total Items</p>
-                    <p className='text-xl font-bold text-brand-blue'>4,281</p>
+                  <div className='bg-container-primary p-3 rounded-lg shadow-sm border border-light-gray'>
+                    <p className='text-xs text-secondary-gray'>Total Items</p>
+                    <p className='text-xl font-bold text-primary-blue'>4,281</p>
                   </div>
-                  <div className='bg-white p-3 rounded-lg shadow-sm border border-gray-200'>
-                    <p className='text-xs text-gray-500'>Low Stock</p>
-                    <p className='text-xl font-bold text-brand-yellow'>42</p>
+                  <div className='bg-container-primary p-3 rounded-lg shadow-sm border border-light-gray'>
+                    <p className='text-xs text-secondary-gray'>Low Stock</p>
+                    <p className='text-xl font-bold text-safety-yellow'>42</p>
                   </div>
-                  <div className='bg-white p-3 rounded-lg shadow-sm border border-gray-200'>
-                    <p className='text-xs text-gray-500'>Orders Today</p>
-                    <p className='text-xl font-bold text-brand-teal'>17</p>
+                  <div className='bg-container-primary p-3 rounded-lg shadow-sm border border-light-gray'>
+                    <p className='text-xs text-secondary-gray'>Orders Today</p>
+                    <p className='text-xl font-bold text-teal-accent'>17</p>
                   </div>
-                  <div className='bg-white p-3 rounded-lg shadow-sm border border-gray-200'>
-                    <p className='text-xs text-gray-500'>Value</p>
-                    <p className='text-xl font-bold text-green-600'>$248K</p>
+                  <div className='bg-container-primary p-3 rounded-lg shadow-sm border border-light-gray'>
+                    <p className='text-xs text-secondary-gray'>Value</p>
+                    <p className='text-xl font-bold text-success'>$248K</p>
                   </div>
                 </div>
 
                 {/* QR Scanning Section */}
-                <div className='p-4 bg-brand-lightgray flex items-center'>
-                  <div className='bg-white p-2 rounded-lg shadow-sm mr-3'>
-                    <div className='w-12 h-12 border-2 border-dashed border-gray-300 flex items-center justify-center'>
+                <div className='p-4 bg-container-secondary flex items-center'>
+                  <div className='bg-container-primary p-2 rounded-lg shadow-sm mr-3'>
+                    <div className='w-12 h-12 border-2 border-dashed border-light-gray flex items-center justify-center'>
                       <svg
-                        className='w-6 h-6 text-gray-400'
+                        className='w-6 h-6 text-secondary-gray'
                         fill='none'
                         stroke='currentColor'
                         viewBox='0 0 24 24'
@@ -110,10 +110,10 @@ const HeroSection = () => {
                     </div>
                   </div>
                   <div>
-                    <p className='text-sm font-medium text-gray-700'>
+                    <p className='text-sm font-medium text-charcoal'>
                       Scan to check inventory
                     </p>
-                    <p className='text-xs text-gray-500'>
+                    <p className='text-xs text-secondary-gray'>
                       Use your mobile device to scan QR codes
                     </p>
                   </div>
@@ -123,7 +123,7 @@ const HeroSection = () => {
                 <div className='p-4'>
                   <table className='w-full text-sm'>
                     <thead>
-                      <tr className='text-left text-gray-500 border-b'>
+                      <tr className='text-left text-secondary-gray border-b border-light-gray'>
                         <th className='pb-2'>Item ID</th>
                         <th className='pb-2'>Description</th>
                         <th className='pb-2'>Stock</th>
@@ -131,32 +131,32 @@ const HeroSection = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      <tr className='border-b text-gray-800'>
+                      <tr className='border-b border-light-gray text-charcoal'>
                         <td className='py-2 font-mono'>M-4821</td>
                         <td className='py-2'>Bearing Assembly</td>
                         <td className='py-2'>42</td>
                         <td className='py-2'>
-                          <span className='bg-green-100 text-green-800 text-xs px-2 py-1 rounded'>
+                          <span className='bg-success-light text-success-dark text-xs px-2 py-1 rounded'>
                             In Stock
                           </span>
                         </td>
                       </tr>
-                      <tr className='border-b text-gray-800'>
+                      <tr className='border-b border-light-gray text-charcoal'>
                         <td className='py-2 font-mono'>V-9923</td>
                         <td className='py-2'>Control Valve</td>
                         <td className='py-2'>3</td>
                         <td className='py-2'>
-                          <span className='bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded'>
+                          <span className='bg-warning-light text-warning-dark text-xs px-2 py-1 rounded'>
                             Low Stock
                           </span>
                         </td>
                       </tr>
-                      <tr className='border-b text-gray-800'>
+                      <tr className='border-b border-light-gray text-charcoal'>
                         <td className='py-2 font-mono'>P-3387</td>
                         <td className='py-2'>Hydraulic Pump</td>
                         <td className='py-2'>12</td>
                         <td className='py-2'>
-                          <span className='bg-green-100 text-green-800 text-xs px-2 py-1 rounded'>
+                          <span className='bg-success-light text-success-dark text-xs px-2 py-1 rounded'>
                             In Stock
                           </span>
                         </td>
@@ -167,8 +167,8 @@ const HeroSection = () => {
               </div>
 
               {/* Decorative elements */}
-              <div className='absolute -top-4 -right-4 w-24 h-24 bg-brand-yellow rounded-full opacity-20' />
-              <div className='absolute -bottom-4 -left-4 w-16 h-16 bg-brand-teal rounded-full opacity-20' />
+              <div className='absolute -top-4 -right-4 w-24 h-24 bg-safety-yellow rounded-full opacity-20' />
+              <div className='absolute -bottom-4 -left-4 w-16 h-16 bg-teal-accent rounded-full opacity-20' />
             </div>
           </div>
         </div>
@@ -179,7 +179,7 @@ const HeroSection = () => {
         <svg
           viewBox='0 0 1200 120'
           preserveAspectRatio='none'
-          className='block w-[calc(100%+1.3px)] h-16 text-white'
+          className='block w-[calc(100%+1.3px)] h-16 text-container-primary'
         >
           <path
             d='M0,64 C120,96 240,32 360,32 C480,32 600,96 720,96 C840,96 960,32 1080,32 C1140,32 1200,48 1200,48 L1200,120 L0,120 Z'
