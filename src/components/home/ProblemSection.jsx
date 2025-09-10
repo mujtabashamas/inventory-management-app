@@ -1,9 +1,6 @@
 const ProblemSection = () => {
   return (
-    <section className='py-20 bg-page relative overflow-hidden'>
-      {/* Enhanced Background elements */}
-      <div className='absolute top-10 left-0 w-72 h-72 bg-primary-blue/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2'></div>
-      <div className='absolute bottom-10 right-0 w-96 h-96 bg-primary-blue/20 rounded-full blur-3xl translate-x-1/2 translate-y-1/2'></div>
+    <section className='-mt-16 pt-16 pb-20 bg-page'>
       
       <div className='container mx-auto px-4 relative z-10'>
         <div className='text-center max-w-4xl mx-auto mb-20'>
@@ -21,10 +18,6 @@ const ProblemSection = () => {
           {/* Enhanced Card 1 - Manual Tracking */}
           <div className='relative group'>
             <div className='relative bg-white backdrop-blur-sm rounded-2xl shadow-lg border border-light-gray p-8 hover:shadow-xl hover:border-error/20 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
-              {/* Floating particles effect */}
-              <div className='absolute top-4 right-4 w-2 h-2 bg-error/20 rounded-full animate-pulse'></div>
-              <div className='absolute top-8 right-8 w-1 h-1 bg-error/30 rounded-full animate-pulse delay-75'></div>
-              <div className='absolute top-12 right-6 w-1.5 h-1.5 bg-error/10 rounded-full animate-pulse delay-150'></div>
               
               <div className='relative z-10'>
                 <div className='w-20 h-20 rounded-2xl bg-error-light border-2 border-error/20 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-lg group-hover:shadow-error/20'>
@@ -74,10 +67,6 @@ const ProblemSection = () => {
           {/* Enhanced Card 2 - Stockouts */}
           <div className='relative group'>
             <div className='relative bg-white backdrop-blur-sm rounded-2xl shadow-lg border border-light-gray p-8 hover:shadow-xl hover:border-warning/20 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
-              {/* Floating particles effect */}
-              <div className='absolute top-6 left-4 w-2 h-2 bg-warning/20 rounded-full animate-pulse delay-100'></div>
-              <div className='absolute top-10 left-8 w-1 h-1 bg-warning/30 rounded-full animate-pulse delay-200'></div>
-              <div className='absolute top-14 left-6 w-1.5 h-1.5 bg-warning/10 rounded-full animate-pulse'></div>
               
               <div className='relative z-10'>
                 <div className='w-20 h-20 rounded-2xl bg-warning-light border-2 border-warning/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-500 shadow-lg group-hover:shadow-warning/20'>
@@ -127,10 +116,6 @@ const ProblemSection = () => {
           {/* Enhanced Card 3 - Overstock */}
           <div className='relative group'>
             <div className='relative bg-white backdrop-blur-sm rounded-2xl shadow-lg border border-light-gray p-8 hover:shadow-xl hover:border-info/20 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
-              {/* Floating particles effect */}
-              <div className='absolute top-4 right-6 w-2 h-2 bg-info/20 rounded-full animate-pulse delay-75'></div>
-              <div className='absolute top-8 right-10 w-1 h-1 bg-info/30 rounded-full animate-pulse delay-150'></div>
-              <div className='absolute top-12 right-4 w-1.5 h-1.5 bg-info/10 rounded-full animate-pulse delay-300'></div>
               
               <div className='relative z-10'>
                 <div className='w-20 h-20 rounded-2xl bg-info-light border-2 border-info/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-2 transition-all duration-500 shadow-lg group-hover:shadow-info/20'>
@@ -181,10 +166,6 @@ const ProblemSection = () => {
           {/* Enhanced Card 4 - Poor Data Quality */}
           <div className='relative group'>
             <div className='relative bg-white backdrop-blur-sm rounded-2xl shadow-lg border border-light-gray p-8 hover:shadow-xl hover:border-secondary-blue/20 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
-              {/* Floating particles effect */}
-              <div className='absolute top-6 left-6 w-2 h-2 bg-secondary-blue/20 rounded-full animate-pulse delay-200'></div>
-              <div className='absolute top-10 left-4 w-1 h-1 bg-secondary-blue/30 rounded-full animate-pulse delay-100'></div>
-              <div className='absolute top-14 left-8 w-1.5 h-1.5 bg-secondary-blue/10 rounded-full animate-pulse delay-75'></div>
               
               <div className='relative z-10'>
                 <div className='w-20 h-20 rounded-2xl bg-light-gray border-2 border-secondary-blue/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:-rotate-2 transition-all duration-500 shadow-lg group-hover:shadow-secondary-blue/20'>
@@ -234,9 +215,6 @@ const ProblemSection = () => {
 
         {/* Enhanced Stats Section */}
         <div className='bg-primary-blue rounded-3xl shadow-2xl p-12 text-white border border-secondary-blue backdrop-blur-sm relative overflow-hidden'>
-          {/* Decorative elements */}
-          <div className='absolute -top-10 -right-10 w-32 h-32 bg-safety-yellow/20 rounded-full blur-2xl'></div>
-          <div className='absolute -bottom-8 -left-8 w-24 h-24 bg-safety-yellow/10 rounded-full blur-xl'></div>
           
           <div className='text-center mb-12 relative z-10'>
             <h3 className='text-2xl md:text-3xl font-bold mb-4 text-white'>The Cost of Inefficiency</h3>

@@ -8,12 +8,7 @@ const Banner = () => {
   ];
 
   return (
-    <section className='py-16 relative overflow-hidden'>
-      {/* Enhanced Background elements */}
-      <div className='absolute inset-0 bg-page'></div>
-      <div className='absolute -top-24 -right-24 w-64 h-64 bg-primary-blue/10 rounded-full blur-3xl'></div>
-      <div className='absolute -bottom-24 -left-24 w-64 h-64 bg-primary-blue/10 rounded-full blur-3xl'></div>
-      <div className='absolute top-1/2 left-1/2 w-32 h-32 bg-primary-blue/5 rounded-full blur-2xl -translate-x-1/2 -translate-y-1/2'></div>
+    <section className='pt-0 pb-16 bg-page'>
 
       <div className='container mx-auto px-4 relative'>
         <div className='bg-primary-blue rounded-3xl p-8 md:p-12 text-center text-white shadow-2xl overflow-hidden border border-secondary-blue'>

@@ -183,7 +183,7 @@ export default function TestimonialsGridCarousel() {
   // If not enough items: simple static grid
   if (!hasCarousel) {
     return (
-      <section className='py-20 bg-page relative overflow-hidden'>
+      <section className='-mt-4 pt-4 pb-20 bg-page relative overflow-hidden'>
         {/* Enhanced background elements */}
         <div className='absolute top-10 left-0 w-72 h-72 bg-primary-blue/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2'></div>
         <div className='absolute bottom-10 right-0 w-96 h-96 bg-primary-blue/10 rounded-full blur-3xl translate-x-1/2 translate-y-1/2'></div>
@@ -256,7 +256,7 @@ export default function TestimonialsGridCarousel() {
 
   // Carousel (3 visible, slide by 1)
   return (
-    <section className='py-20 bg-page relative overflow-hidden'>
+    <section className='-mt-4 pt-4 pb-20 bg-page relative overflow-hidden'>
       {/* Enhanced background elements */}
       <div className='absolute top-10 left-0 w-72 h-72 bg-primary-blue/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2'></div>
       <div className='absolute bottom-10 right-0 w-96 h-96 bg-primary-blue/10 rounded-full blur-3xl translate-x-1/2 translate-y-1/2'></div>
