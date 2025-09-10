@@ -389,7 +389,7 @@ const FeatureHighlights = () => {
   ];
 
   return (
-    <section className='py-20 bg-page'>
+    <section className='-mt-4 pt-4 pb-20 bg-page'>
       <div className='container mx-auto px-4'>
         <div className='text-center max-w-3xl mx-auto mb-16'>
           <div className='mb-4'>
