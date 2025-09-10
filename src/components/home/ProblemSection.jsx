@@ -20,17 +20,14 @@ const ProblemSection = () => {
         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16'>
           {/* Enhanced Card 1 - Manual Tracking */}
           <div className='relative group'>
-            <div className='absolute inset-0 bg-gradient-to-br from-primary-blue/20 via-primary-blue/10 to-transparent rounded-2xl transform rotate-2 blur-sm group-hover:blur-md transition-all duration-300'></div>
-            <div className='absolute inset-0 bg-gradient-to-tr from-error/5 via-transparent to-error/10 rounded-2xl transform -rotate-1'></div>
-            <div className='relative bg-white/95 backdrop-blur-xl rounded-2xl shadow-xl border border-white/20 p-8 hover:shadow-2xl hover:border-error/20 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
+            <div className='relative bg-white backdrop-blur-sm rounded-2xl shadow-lg border border-light-gray p-8 hover:shadow-xl hover:border-error/20 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
               {/* Floating particles effect */}
               <div className='absolute top-4 right-4 w-2 h-2 bg-error/20 rounded-full animate-pulse'></div>
               <div className='absolute top-8 right-8 w-1 h-1 bg-error/30 rounded-full animate-pulse delay-75'></div>
               <div className='absolute top-12 right-6 w-1.5 h-1.5 bg-error/10 rounded-full animate-pulse delay-150'></div>
               
               <div className='relative z-10'>
-                <div className='w-20 h-20 rounded-2xl bg-gradient-to-br from-error-light via-white to-error-light/50 border-2 border-error/20 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-lg group-hover:shadow-error/20'>
-                  <div className='absolute inset-0 rounded-2xl bg-gradient-to-br from-error/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500'></div>
+                <div className='w-20 h-20 rounded-2xl bg-error-light border-2 border-error/20 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-lg group-hover:shadow-error/20'>
                   <svg
                     className='w-10 h-10 text-error relative z-10 transition-all duration-300'
                     fill='none'
@@ -47,7 +44,7 @@ const ProblemSection = () => {
                   </svg>
                 </div>
                 <div className='mb-6'>
-                  <span className='inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-error-light to-error-light/80 text-error-dark border border-error/30 mb-4 shadow-md backdrop-blur-sm'>
+                  <span className='inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold bg-error-light text-error-dark border border-error/30 mb-4'>
                     <svg className='w-3 h-3 mr-2' fill='currentColor' viewBox='0 0 20 20'>
                       <path fillRule='evenodd' d='M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z' clipRule='evenodd' />
                     </svg>
@@ -60,9 +57,9 @@ const ProblemSection = () => {
                 <p className='text-secondary-gray leading-relaxed mb-6 text-sm'>
                   Spreadsheets and clipboards lead to human error, data inconsistencies, and time-consuming reconciliation processes that drain productivity.
                 </p>
-                <div className='bg-gradient-to-r from-error-light via-error-light/90 to-error-light border border-error/30 rounded-xl p-4 shadow-inner backdrop-blur-sm'>
+                <div className='bg-error-light border border-error/30 rounded-xl p-4'>
                   <div className='flex items-center text-error-dark text-sm font-semibold'>
-                    <div className='w-8 h-8 rounded-full bg-error/20 flex items-center justify-center mr-3 shadow-sm'>
+                    <div className='w-8 h-8 rounded-full bg-error/20 flex items-center justify-center mr-3'>
                       <svg className='w-4 h-4' fill='currentColor' viewBox='0 0 20 20'>
                         <path fillRule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z' clipRule='evenodd' />
                       </svg>
@@ -76,17 +73,14 @@ const ProblemSection = () => {
 
           {/* Enhanced Card 2 - Stockouts */}
           <div className='relative group'>
-            <div className='absolute inset-0 bg-gradient-to-bl from-primary-blue/20 via-primary-blue/10 to-transparent rounded-2xl transform -rotate-1 blur-sm group-hover:blur-md transition-all duration-300'></div>
-            <div className='absolute inset-0 bg-gradient-to-tl from-warning/5 via-transparent to-warning/10 rounded-2xl transform rotate-1'></div>
-            <div className='relative bg-white/95 backdrop-blur-xl rounded-2xl shadow-xl border border-white/20 p-8 hover:shadow-2xl hover:border-warning/20 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
+            <div className='relative bg-white backdrop-blur-sm rounded-2xl shadow-lg border border-light-gray p-8 hover:shadow-xl hover:border-warning/20 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
               {/* Floating particles effect */}
               <div className='absolute top-6 left-4 w-2 h-2 bg-warning/20 rounded-full animate-pulse delay-100'></div>
               <div className='absolute top-10 left-8 w-1 h-1 bg-warning/30 rounded-full animate-pulse delay-200'></div>
               <div className='absolute top-14 left-6 w-1.5 h-1.5 bg-warning/10 rounded-full animate-pulse'></div>
               
               <div className='relative z-10'>
-                <div className='w-20 h-20 rounded-2xl bg-gradient-to-br from-warning-light via-white to-safety-yellow/30 border-2 border-warning/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-500 shadow-lg group-hover:shadow-warning/20'>
-                  <div className='absolute inset-0 rounded-2xl bg-gradient-to-br from-warning/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500'></div>
+                <div className='w-20 h-20 rounded-2xl bg-warning-light border-2 border-warning/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-500 shadow-lg group-hover:shadow-warning/20'>
                   <svg
                     className='w-10 h-10 text-warning relative z-10 transition-all duration-300'
                     fill='none'
@@ -103,7 +97,7 @@ const ProblemSection = () => {
                   </svg>
                 </div>
                 <div className='mb-6'>
-                  <span className='inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-error-light to-error-light/80 text-error-dark border border-error/30 mb-4 shadow-md backdrop-blur-sm'>
+                  <span className='inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold bg-error-light text-error-dark border border-error/30 mb-4'>
                     <svg className='w-3 h-3 mr-2' fill='currentColor' viewBox='0 0 20 20'>
                       <path fillRule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z' clipRule='evenodd' />
                     </svg>
@@ -116,9 +110,9 @@ const ProblemSection = () => {
                 <p className='text-secondary-gray leading-relaxed mb-6 text-sm'>
                   When critical parts aren't available, entire production lines halt, maintenance schedules collapse, and revenue bleeds away by the hour.
                 </p>
-                <div className='bg-gradient-to-r from-warning-light via-warning-light/90 to-warning-light border border-safety-yellow/50 rounded-xl p-4 shadow-inner backdrop-blur-sm'>
+                <div className='bg-warning-light border border-safety-yellow/50 rounded-xl p-4'>
                   <div className='flex items-center text-warning-dark text-sm font-semibold'>
-                    <div className='w-8 h-8 rounded-full bg-warning/20 flex items-center justify-center mr-3 shadow-sm'>
+                    <div className='w-8 h-8 rounded-full bg-warning/20 flex items-center justify-center mr-3'>
                       <svg className='w-4 h-4' fill='currentColor' viewBox='0 0 20 20'>
                         <path fillRule='evenodd' d='M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z' clipRule='evenodd' />
                       </svg>
@@ -132,17 +126,14 @@ const ProblemSection = () => {
 
           {/* Enhanced Card 3 - Overstock */}
           <div className='relative group'>
-            <div className='absolute inset-0 bg-gradient-to-tr from-primary-blue/20 via-primary-blue/10 to-transparent rounded-2xl transform rotate-2 blur-sm group-hover:blur-md transition-all duration-300'></div>
-            <div className='absolute inset-0 bg-gradient-to-bl from-info/5 via-transparent to-info/10 rounded-2xl transform -rotate-2'></div>
-            <div className='relative bg-white/95 backdrop-blur-xl rounded-2xl shadow-xl border border-white/20 p-8 hover:shadow-2xl hover:border-info/20 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
+            <div className='relative bg-white backdrop-blur-sm rounded-2xl shadow-lg border border-light-gray p-8 hover:shadow-xl hover:border-info/20 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
               {/* Floating particles effect */}
               <div className='absolute top-4 right-6 w-2 h-2 bg-info/20 rounded-full animate-pulse delay-75'></div>
               <div className='absolute top-8 right-10 w-1 h-1 bg-info/30 rounded-full animate-pulse delay-150'></div>
               <div className='absolute top-12 right-4 w-1.5 h-1.5 bg-info/10 rounded-full animate-pulse delay-300'></div>
               
               <div className='relative z-10'>
-                <div className='w-20 h-20 rounded-2xl bg-gradient-to-br from-info-light via-white to-secondary-blue/30 border-2 border-info/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-2 transition-all duration-500 shadow-lg group-hover:shadow-info/20'>
-                  <div className='absolute inset-0 rounded-2xl bg-gradient-to-br from-info/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500'></div>
+                <div className='w-20 h-20 rounded-2xl bg-info-light border-2 border-info/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-2 transition-all duration-500 shadow-lg group-hover:shadow-info/20'>
                   <svg
                     className='w-10 h-10 text-info relative z-10 transition-all duration-300'
                     fill='none'
@@ -159,7 +150,7 @@ const ProblemSection = () => {
                   </svg>
                 </div>
                 <div className='mb-6'>
-                  <span className='inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-warning-light to-warning-light/80 text-warning-dark border border-safety-yellow/50 mb-4 shadow-md backdrop-blur-sm'>
+                  <span className='inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold bg-warning-light text-warning-dark border border-safety-yellow/50 mb-4'>
                     <svg className='w-3 h-3 mr-2' fill='currentColor' viewBox='0 0 20 20'>
                       <path d='M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z' />
                       <path fillRule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z' clipRule='evenodd' />
@@ -173,9 +164,9 @@ const ProblemSection = () => {
                 <p className='text-secondary-gray leading-relaxed mb-6 text-sm'>
                   Overstocking ties up precious working capital in dusty shelves while warehouse costs compound and parts become obsolete properly.
                 </p>
-                <div className='bg-gradient-to-r from-info-light via-info-light/90 to-info-light border border-secondary-blue/50 rounded-xl p-4 shadow-inner backdrop-blur-sm'>
+                <div className='bg-info-light border border-secondary-blue/50 rounded-xl p-4'>
                   <div className='flex items-center text-info-dark text-sm font-semibold'>
-                    <div className='w-8 h-8 rounded-full bg-info/20 flex items-center justify-center mr-3 shadow-sm'>
+                    <div className='w-8 h-8 rounded-full bg-info/20 flex items-center justify-center mr-3'>
                       <svg className='w-4 h-4' fill='currentColor' viewBox='0 0 20 20'>
                         <path fillRule='evenodd' d='M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z' clipRule='evenodd' />
                       </svg>
@@ -189,17 +180,14 @@ const ProblemSection = () => {
 
           {/* Enhanced Card 4 - Poor Data Quality */}
           <div className='relative group'>
-            <div className='absolute inset-0 bg-gradient-to-tl from-primary-blue/20 via-primary-blue/10 to-transparent rounded-2xl transform -rotate-2 blur-sm group-hover:blur-md transition-all duration-300'></div>
-            <div className='absolute inset-0 bg-gradient-to-br from-secondary-blue/5 via-transparent to-secondary-blue/10 rounded-2xl transform rotate-1'></div>
-            <div className='relative bg-white/95 backdrop-blur-xl rounded-2xl shadow-xl border border-white/20 p-8 hover:shadow-2xl hover:border-secondary-blue/20 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
+            <div className='relative bg-white backdrop-blur-sm rounded-2xl shadow-lg border border-light-gray p-8 hover:shadow-xl hover:border-secondary-blue/20 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
               {/* Floating particles effect */}
               <div className='absolute top-6 left-6 w-2 h-2 bg-secondary-blue/20 rounded-full animate-pulse delay-200'></div>
               <div className='absolute top-10 left-4 w-1 h-1 bg-secondary-blue/30 rounded-full animate-pulse delay-100'></div>
               <div className='absolute top-14 left-8 w-1.5 h-1.5 bg-secondary-blue/10 rounded-full animate-pulse delay-75'></div>
               
               <div className='relative z-10'>
-                <div className='w-20 h-20 rounded-2xl bg-gradient-to-br from-light-gray via-white to-secondary-blue/20 border-2 border-secondary-blue/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:-rotate-2 transition-all duration-500 shadow-lg group-hover:shadow-secondary-blue/20'>
-                  <div className='absolute inset-0 rounded-2xl bg-gradient-to-br from-secondary-blue/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500'></div>
+                <div className='w-20 h-20 rounded-2xl bg-light-gray border-2 border-secondary-blue/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:-rotate-2 transition-all duration-500 shadow-lg group-hover:shadow-secondary-blue/20'>
                   <svg
                     className='w-10 h-10 text-secondary-blue relative z-10 transition-all duration-300'
                     fill='none'
@@ -216,7 +204,7 @@ const ProblemSection = () => {
                   </svg>
                 </div>
                 <div className='mb-6'>
-                  <span className='inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-info-light to-info-light/80 text-info-dark border border-secondary-blue/50 mb-4 shadow-md backdrop-blur-sm'>
+                  <span className='inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold bg-info-light text-info-dark border border-secondary-blue/50 mb-4'>
                     <svg className='w-3 h-3 mr-2' fill='currentColor' viewBox='0 0 20 20'>
                       <path fillRule='evenodd' d='M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z' clipRule='evenodd' />
                     </svg>
@@ -229,9 +217,9 @@ const ProblemSection = () => {
                 <p className='text-secondary-gray leading-relaxed mb-6 text-sm'>
                   Incomplete, outdated, or inaccurate information makes forecasting impossible and turns strategic planning into expensive guesswork.
                 </p>
-                <div className='bg-gradient-to-r from-light-gray via-white to-light-gray border border-secondary-blue/40 rounded-xl p-4 shadow-inner backdrop-blur-sm'>
+                <div className='bg-light-gray border border-secondary-blue/40 rounded-xl p-4'>
                   <div className='flex items-center text-charcoal text-sm font-semibold'>
-                    <div className='w-8 h-8 rounded-full bg-secondary-blue/20 flex items-center justify-center mr-3 shadow-sm'>
+                    <div className='w-8 h-8 rounded-full bg-secondary-blue/20 flex items-center justify-center mr-3'>
                       <svg className='w-4 h-4' fill='currentColor' viewBox='0 0 20 20'>
                         <path fillRule='evenodd' d='M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 0l-2 2a1 1 0 101.414 1.414L8 10.414l1.293 1.293a1 1 0 001.414 0l4-4z' clipRule='evenodd' />
                       </svg>

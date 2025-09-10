@@ -70,24 +70,39 @@ const TESTIMONIALS = [
   },
 ];
 
-const VISIBLE = 3; // always 3 in a row
+const VISIBLE = 3; // 3 on desktop, 1 on mobile
+const VISIBLE_MOBILE = 1; // 1 card on mobile
 const GUTTER = 24; // px gap between cards
 const TRANSITION_MS = 450;
 
 export default function TestimonialsGridCarousel() {
   const items = TESTIMONIALS;
-  const hasCarousel = items.length > VISIBLE;
+  const [isMobile, setIsMobile] = useState(false);
+  
+  // Check if screen is mobile
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 1024); // lg breakpoint
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+  
+  const visibleCards = isMobile ? VISIBLE_MOBILE : VISIBLE;
+  const hasCarousel = items.length > visibleCards;
 
   // Build head/tail clones for seamless loop
   const looped = useMemo(() => {
     if (!hasCarousel) return items;
-    const head = items.slice(-VISIBLE);
-    const tail = items.slice(0, VISIBLE);
+    const head = items.slice(-visibleCards);
+    const tail = items.slice(0, visibleCards);
     return [...head, ...items, ...tail];
-  }, [items, hasCarousel]);
+  }, [items, hasCarousel, visibleCards]);
 
   // index in looped array; start at first real item
-  const [index, setIndex] = useState(hasCarousel ? VISIBLE : 0);
+  const [index, setIndex] = useState(hasCarousel ? visibleCards : 0);
   const [animating, setAnimating] = useState(false);
   const [cardW, setCardW] = useState(0);
 
@@ -95,18 +110,26 @@ export default function TestimonialsGridCarousel() {
   const trackRef = useRef(null);
   const transitionRef = useRef(null);
 
-  // measure viewport to compute exact card width = viewportWidth / 3
+  // measure viewport to compute exact card width
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
 
     const ro = new ResizeObserver(() => {
       const w = viewport.clientWidth;
-      setCardW(Math.floor(w / VISIBLE));
+      if (isMobile) {
+        // On mobile, use full viewport width to ensure only one card is visible
+        const cardWidth = Math.floor(w);
+        setCardW(cardWidth);
+      } else {
+        // Desktop: divide by visible cards
+        const cardWidth = Math.floor(w / visibleCards);
+        setCardW(cardWidth);
+      }
     });
     ro.observe(viewport);
     return () => ro.disconnect();
-  }, []);
+  }, [visibleCards, isMobile]);
 
   // Handle seamless edges after transition
   useEffect(() => {
@@ -114,16 +137,16 @@ export default function TestimonialsGridCarousel() {
     const handleEnd = () => {
       setAnimating(false);
       // jump (no animation) if we hit clones
-      if (index >= items.length + VISIBLE) {
+      if (index >= items.length + visibleCards) {
         setIndex((prev) => prev - items.length); // past tail -> jump back by 1 loop
-      } else if (index < VISIBLE) {
+      } else if (index < visibleCards) {
         setIndex((prev) => prev + items.length); // before head -> jump forward
       }
     };
     const node = trackRef.current;
     node?.addEventListener('transitionend', handleEnd);
     return () => node?.removeEventListener('transitionend', handleEnd);
-  }, [index, items.length, hasCarousel]);
+  }, [index, items.length, hasCarousel, visibleCards]);
 
   // movement helpers
   const stepNext = () => {
@@ -153,9 +176,11 @@ export default function TestimonialsGridCarousel() {
   };
 
   // Compute transform (card width + gutter)
-  const translateX = -(index * (cardW + GUTTER));
+  const translateX = isMobile 
+    ? -(index * cardW) // No gutter on mobile
+    : -(index * (cardW + GUTTER)); // With gutter on desktop
 
-  // If not enough items: simple static 3-col grid
+  // If not enough items: simple static grid
   if (!hasCarousel) {
     return (
       <section className='py-20 bg-page relative overflow-hidden'>
@@ -181,43 +206,43 @@ export default function TestimonialsGridCarousel() {
               inventory management and achieved remarkable results
             </p>
           </div>
-          <div className='grid grid-cols-3 gap-8 mb-16'>
+          <div className='grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16'>
             {items.map((t, i) => (
               <Card key={i} t={t} />
             ))}
           </div>
           
-          {/* Enhanced Success Metrics Section */}
-          <div className='bg-primary-blue rounded-3xl shadow-2xl p-12 text-white border border-primary-blue backdrop-blur-sm relative overflow-hidden'>
+        {/* Enhanced Success Metrics Section */}
+          <div className='bg-primary-blue rounded-3xl shadow-2xl p-6 sm:p-8 lg:p-12 text-white border border-primary-blue backdrop-blur-sm relative overflow-hidden'>
             {/* Decorative elements */}
             <div className='absolute -top-10 -right-10 w-32 h-32 bg-success/20 rounded-full blur-2xl'></div>
             <div className='absolute -bottom-8 -left-8 w-24 h-24 bg-success/20 rounded-full blur-xl'></div>
             
-            <div className='text-center mb-12 relative z-10'>
-              <h3 className='text-2xl md:text-3xl font-bold mb-4 text-white'>Customer Success Metrics</h3>
+            <div className='text-center mb-8 sm:mb-12 relative z-10'>
+              <h3 className='text-xl sm:text-2xl md:text-3xl font-bold mb-4 text-white'>Customer Success Metrics</h3>
               <div className='w-24 h-1 bg-success mx-auto rounded-full shadow-lg'></div>
             </div>
-            <div className='grid grid-cols-2 md:grid-cols-4 gap-8 relative z-10'>
+            <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 relative z-10'>
               <div className='text-center group'>
-                <div className='text-4xl md:text-5xl font-bold mb-3 text-success group-hover:scale-110 transition-transform duration-300'>98%</div>
+                <div className='text-3xl sm:text-4xl md:text-5xl font-bold mb-3 text-success group-hover:scale-110 transition-transform duration-300'>98%</div>
                 <p className='text-white/80 text-sm leading-relaxed font-medium'>
                   customer satisfaction rate
                 </p>
               </div>
               <div className='text-center group'>
-                <div className='text-4xl md:text-5xl font-bold mb-3 text-success group-hover:scale-110 transition-transform duration-300'>4.8</div>
+                <div className='text-3xl sm:text-4xl md:text-5xl font-bold mb-3 text-success group-hover:scale-110 transition-transform duration-300'>4.8</div>
                 <p className='text-white/80 text-sm leading-relaxed font-medium'>
                   average rating from users
                 </p>
               </div>
               <div className='text-center group'>
-                <div className='text-4xl md:text-5xl font-bold mb-3 text-success group-hover:scale-110 transition-transform duration-300'>500+</div>
+                <div className='text-3xl sm:text-4xl md:text-5xl font-bold mb-3 text-success group-hover:scale-110 transition-transform duration-300'>500+</div>
                 <p className='text-white/80 text-sm leading-relaxed font-medium'>
                   companies trust our platform
                 </p>
               </div>
               <div className='text-center group'>
-                <div className='text-4xl md:text-5xl font-bold mb-3 text-success group-hover:scale-110 transition-transform duration-300'>6M+</div>
+                <div className='text-3xl sm:text-4xl md:text-5xl font-bold mb-3 text-success group-hover:scale-110 transition-transform duration-300'>6M+</div>
                 <p className='text-white/80 text-sm leading-relaxed font-medium'>
                   inventory transactions processed
                 </p>
@@ -255,46 +280,56 @@ export default function TestimonialsGridCarousel() {
           </p>
         </div>
 
-        {/* Enhanced viewport */}
-        <div
-          ref={viewportRef}
-          className='relative overflow-hidden rounded-3xl shadow-lg'
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
-          onKeyDown={onKeyDown}
-          tabIndex={0}
-          aria-roledescription='carousel'
-          aria-label='Customer testimonials'
-        >
-          {/* track */}
-          <div
-            ref={trackRef}
-            className='flex items-stretch'
-            style={{
-              transform: `translateX(${translateX}px)`,
-              transition: animating
-                ? `transform ${TRANSITION_MS}ms ease`
-                : 'none',
-              columnGap: `${GUTTER}px`,
-              padding: 0,
-            }}
-          >
-            {looped.map((t, i) => (
-              <div
-                key={`${i}-${t.author}`}
-                className='shrink-0'
-                style={{ width: cardW ? `${cardW}px` : undefined }}
-              >
-                <Card t={t} />
-              </div>
-            ))}
-          </div>
-
-          {/* Enhanced arrows */}
+        {/* Testimonial Carousel with External Navigation */}
+        <div className='relative'>
+          {/* Navigation Buttons - Outside the cards - Desktop */}
           <button
             type='button'
             onClick={stepPrev}
-            className='hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 items-center justify-center w-12 h-12 rounded-full bg-white backdrop-blur-sm border border-light-gray shadow-lg hover:shadow-xl hover:bg-container-secondary transition-all duration-300 hover:scale-110'
+            className='hidden lg:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-16 items-center justify-center w-14 h-14 rounded-full bg-white backdrop-blur-sm border border-light-gray shadow-lg hover:shadow-xl hover:bg-container-secondary transition-all duration-300 hover:scale-110 z-10'
+            aria-label='Previous'
+          >
+            <svg
+              className='w-6 h-6 text-secondary-gray'
+              fill='none'
+              stroke='currentColor'
+              viewBox='0 0 24 24'
+              strokeWidth='2'
+            >
+              <path
+                strokeLinecap='round'
+                strokeLinejoin='round'
+                d='M15 19l-7-7 7-7'
+              />
+            </svg>
+          </button>
+          
+          <button
+            type='button'
+            onClick={stepNext}
+            className='hidden lg:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-16 items-center justify-center w-14 h-14 rounded-full bg-white backdrop-blur-sm border border-light-gray shadow-lg hover:shadow-xl hover:bg-container-secondary transition-all duration-300 hover:scale-110 z-10'
+            aria-label='Next'
+          >
+            <svg
+              className='w-6 h-6 text-secondary-gray'
+              fill='none'
+              stroke='currentColor'
+              viewBox='0 0 24 24'
+              strokeWidth='2'
+            >
+              <path
+                strokeLinecap='round'
+                strokeLinejoin='round'
+                d='M9 5l7 7-7 7'
+              />
+            </svg>
+          </button>
+
+          {/* Mobile Navigation Buttons - Outside the cards */}
+          <button
+            type='button'
+            onClick={stepPrev}
+            className='lg:hidden absolute left-2 top-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 rounded-full bg-white/95 backdrop-blur-sm border border-light-gray shadow-lg hover:shadow-xl hover:bg-white transition-all duration-300 z-20'
             aria-label='Previous'
           >
             <svg
@@ -311,10 +346,11 @@ export default function TestimonialsGridCarousel() {
               />
             </svg>
           </button>
+          
           <button
             type='button'
             onClick={stepNext}
-            className='hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 items-center justify-center w-12 h-12 rounded-full bg-white backdrop-blur-sm border border-light-gray shadow-lg hover:shadow-xl hover:bg-container-secondary transition-all duration-300 hover:scale-110'
+            className='lg:hidden absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 rounded-full bg-white/95 backdrop-blur-sm border border-light-gray shadow-lg hover:shadow-xl hover:bg-white transition-all duration-300 z-20'
             aria-label='Next'
           >
             <svg
@@ -331,8 +367,83 @@ export default function TestimonialsGridCarousel() {
               />
             </svg>
           </button>
+
+          {/* Enhanced viewport */}
+          <div
+            ref={viewportRef}
+            className='overflow-hidden rounded-3xl shadow-lg mx-auto'
+            style={{ 
+              maxWidth: isMobile ? '85%' : '100%'
+            }}
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+            onKeyDown={onKeyDown}
+            tabIndex={0}
+            aria-roledescription='carousel'
+            aria-label='Customer testimonials'
+          >
+            {/* track */}
+            <div
+              ref={trackRef}
+              className='flex items-stretch'
+              style={{
+                transform: `translateX(${translateX}px)`,
+                transition: animating
+                  ? `transform ${TRANSITION_MS}ms ease`
+                  : 'none',
+                columnGap: isMobile ? '0px' : `${GUTTER}px`,
+                padding: 0,
+              }}
+            >
+              {looped.map((t, i) => (
+                <div
+                  key={`${i}-${t.author}`}
+                  className='shrink-0'
+                  style={{ width: cardW ? `${cardW}px` : undefined }}
+                >
+                  <Card t={t} />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
         
+        {/* Enhanced Success Metrics Section */}
+        {/* <div className='bg-primary-blue rounded-3xl shadow-2xl p-6 sm:p-8 lg:p-12 text-white border border-primary-blue backdrop-blur-sm relative overflow-hidden mt-16'>
+          <div className='absolute -top-10 -right-10 w-32 h-32 bg-success/20 rounded-full blur-2xl'></div>
+          <div className='absolute -bottom-8 -left-8 w-24 h-24 bg-success/20 rounded-full blur-xl'></div>
+          
+          <div className='text-center mb-8 sm:mb-12 relative z-10'>
+            <h3 className='text-xl sm:text-2xl md:text-3xl font-bold mb-4 text-white'>Customer Success Metrics</h3>
+            <div className='w-24 h-1 bg-success mx-auto rounded-full shadow-lg'></div>
+          </div>
+          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 relative z-10'>
+            <div className='text-center group'>
+              <div className='text-3xl sm:text-4xl md:text-5xl font-bold mb-3 text-success group-hover:scale-110 transition-transform duration-300'>98%</div>
+              <p className='text-white/80 text-sm leading-relaxed font-medium'>
+                customer satisfaction rate
+              </p>
+            </div>
+            <div className='text-center group'>
+              <div className='text-3xl sm:text-4xl md:text-5xl font-bold mb-3 text-success group-hover:scale-110 transition-transform duration-300'>4.8</div>
+              <p className='text-white/80 text-sm leading-relaxed font-medium'>
+                average rating from users
+              </p>
+            </div>
+            <div className='text-center group'>
+              <div className='text-3xl sm:text-4xl md:text-5xl font-bold mb-3 text-success group-hover:scale-110 transition-transform duration-300'>500+</div>
+              <p className='text-white/80 text-sm leading-relaxed font-medium'>
+                companies trust our platform
+              </p>
+            </div>
+            <div className='text-center group'>
+              <div className='text-3xl sm:text-4xl md:text-5xl font-bold mb-3 text-success group-hover:scale-110 transition-transform duration-300'>6M+</div>
+              <p className='text-white/80 text-sm leading-relaxed font-medium'>
+                inventory transactions processed
+              </p>
+            </div>
+          </div>
+        </div> */}
        
       </div>
     </section>
@@ -341,12 +452,12 @@ export default function TestimonialsGridCarousel() {
 
 function Card({ t }) {
   return (
-    <div className='h-full bg-white backdrop-blur-sm rounded-2xl p-8 border border-light-gray hover:border-primary-blue/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 group'>
+    <div className='h-full bg-white backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-light-gray hover:border-primary-blue/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 group'>
       {/* Enhanced Quote icon */}
       <div className='mb-6'>
-        <div className='w-14 h-14 rounded-2xl bg-primary-blue flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300'>
+        <div className='w-12 sm:w-14 h-12 sm:h-14 rounded-2xl bg-primary-blue flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300'>
           <svg
-            className='w-7 h-7 text-white'
+            className='w-6 sm:w-7 h-6 sm:h-7 text-white'
             fill='currentColor'
             viewBox='0 0 24 24'
           >
@@ -356,31 +467,31 @@ function Card({ t }) {
       </div>
 
       {/* Enhanced Quote */}
-      <blockquote className='text-charcoal mb-8 leading-relaxed text-lg font-medium relative'>
-        <div className='absolute -left-2 top-0 w-1 h-16 bg-primary-blue rounded-full'></div>
+      <blockquote className='text-charcoal mb-6 sm:mb-8 leading-relaxed text-base sm:text-lg font-medium relative'>
+        <div className='absolute -left-2 top-0 w-1 h-12 sm:h-16 bg-primary-blue rounded-full'></div>
         <div className='pl-4'>
           "{t.quote}"
         </div>
       </blockquote>
 
       {/* Enhanced Author Section */}
-      <div className='flex items-center pt-6 border-t border-light-gray'>
-        <div className='relative mr-4'>
-          <div className='w-14 h-14 bg-primary-blue rounded-full flex items-center justify-center text-white font-bold text-xl shadow-lg group-hover:scale-105 transition-transform duration-300'>
+      <div className='flex items-center pt-4 sm:pt-6 border-t border-light-gray'>
+        <div className='relative mr-3 sm:mr-4'>
+          <div className='w-12 sm:w-14 h-12 sm:h-14 bg-primary-blue rounded-full flex items-center justify-center text-white font-bold text-lg sm:text-xl shadow-lg group-hover:scale-105 transition-transform duration-300'>
             {t.avatar}
           </div>
           {/* Status indicator */}
-          <div className='absolute -top-1 -right-1 w-4 h-4 bg-success rounded-full border-2 border-white shadow-sm'></div>
+          <div className='absolute -top-1 -right-1 w-3 sm:w-4 h-3 sm:h-4 bg-success rounded-full border-2 border-white shadow-sm'></div>
         </div>
-        <div className='flex-1'>
-          <div className='font-bold text-charcoal text-lg mb-1'>{t.author}</div>
-          <div className='text-sm text-secondary-gray mb-1 font-medium'>{t.position}</div>
-          <div className='text-sm font-semibold text-primary-blue bg-info-light px-2 py-1 rounded-lg inline-block border border-primary-blue'>{t.company}</div>
+        <div className='flex-1 min-w-0'>
+          <div className='font-bold text-charcoal text-base sm:text-lg mb-1 truncate'>{t.author}</div>
+          <div className='text-sm text-secondary-gray mb-1 font-medium truncate'>{t.position}</div>
+          <div className='text-xs sm:text-sm font-semibold text-primary-blue bg-info-light px-2 py-1 rounded-lg inline-block border border-primary-blue truncate max-w-full'>{t.company}</div>
         </div>
       </div>
 
       {/* Rating stars */}
-      <div className='flex items-center justify-center mt-6 pt-4 border-t border-container-secondary'>
+      <div className='flex items-center justify-center mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-container-secondary'>
         <div className='flex space-x-1'>
           {[...Array(5)].map((_, i) => (
             <svg

@@ -58,7 +58,7 @@ const FeatureHighlights = () => {
                 </div>
               </div>
 
-              <div className='grid grid-cols-2 gap-3'>
+              <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
                 <div className='bg-info-light p-3 rounded-lg border border-secondary-blue hover:shadow-sm transition-shadow'>
                   <p className='text-xs text-primary-blue font-medium mb-1'>
                     Inventory Manager
@@ -248,7 +248,7 @@ const FeatureHighlights = () => {
               </div>
             </div>
 
-            <div className='grid grid-cols-3 gap-4 mb-4'>
+            <div className='grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4'>
               <div className='text-center p-3 bg-info-light rounded-lg border border-primary-blue hover:shadow-md transition-shadow'>
                 <p className='text-xl font-bold text-primary-blue'>78%</p>
                 <p className='text-xs text-secondary-gray mt-1'>Stock Accuracy</p>
@@ -355,7 +355,7 @@ const FeatureHighlights = () => {
               </div>
             </div>
 
-            <div className='grid grid-cols-2 gap-4'>
+            <div className='grid grid-cols-1 gap-4'>
               <button className='bg-primary-blue text-white py-3 px-4 rounded-lg text-sm font-medium hover:bg-secondary-blue transition-all shadow-md hover:shadow-lg'>
                 Upgrade Plan
               </button>
@@ -416,7 +416,7 @@ const FeatureHighlights = () => {
               } items-center gap-12`}
             >
               {/* Feature Illustration */}
-              <div className='lg:w-1/2 h-96 md:h-[500px]'>
+              <div className='w-full lg:w-1/2 h-[500px] sm:h-96 md:h-[500px]'>
                 {feature.illustration}
               </div>
 
@@ -438,9 +438,9 @@ const FeatureHighlights = () => {
                 <ul className='space-y-4 mb-10'>
                   {feature.features.map((item, itemIndex) => (
                     <li key={itemIndex} className='flex items-center group'>
-                      <div className='w-8 h-8 bg-info-light rounded-full flex items-center justify-center mr-4 group-hover:scale-110 transition-transform duration-200 border border-primary-blue'>
+                      <div className='w-8 h-8 bg-primary-blue rounded-full flex items-center justify-center mr-4 group-hover:scale-110 transition-transform duration-200 shadow-sm'>
                         <svg
-                          className='w-4 h-4 text-primary-blue'
+                          className='w-4 h-4 text-white'
                           fill='none'
                           stroke='currentColor'
                           viewBox='0 0 24 24'
@@ -458,7 +458,8 @@ const FeatureHighlights = () => {
                   ))}
                 </ul>
 
-                <button className='bg-safety-yellow text-charcoal px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-lg hover:scale-105 transition-all duration-300 shadow-md border border-safety-yellow hover:bg-warning-light'>
+                <button 
+                className='bg-safety-yellow text-charcoal px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-lg hover:scale-105 transition-all duration-300 shadow-md border border-safety-yellow hover:bg-warning-light'>
                   Learn More
                 </button>
               </div>

@@ -87,13 +87,18 @@ const PricingSection = () => {
           <div className='inline-flex items-center justify-center bg-white backdrop-blur-sm border border-light-gray p-1.5 rounded-xl mb-12 shadow-sm'>
             <button
               onClick={() => setBillingCycle('annual')}
-              className={`px-6 py-3 text-sm font-medium rounded-lg transition-all duration-200 ${
+              className={`px-6 py-3 text-sm font-medium rounded-lg transition-all duration-200 relative ${
                 billingCycle === 'annual'
                   ? 'bg-primary-blue text-white shadow-md'
                   : 'text-secondary-gray hover:text-charcoal hover:bg-container-secondary'
               }`}
             >
-              Annual Billing
+              <span className='block'>Annual Billing</span>
+              <span className={`block text-xs mt-1 font-semibold ${
+                billingCycle === 'annual' ? 'text-success-light' : 'text-success'
+              }`}>
+                Save 20%
+              </span>
             </button>
             <button
               onClick={() => setBillingCycle('monthly')}
@@ -103,26 +108,14 @@ const PricingSection = () => {
                   : 'text-secondary-gray hover:text-charcoal hover:bg-container-secondary'
               }`}
             >
-              Monthly Billing
+              <span className='block'>Monthly Billing</span>
+              <span className={`block text-xs mt-1 font-semibold ${
+                billingCycle === 'monthly' ? 'text-success-light' : 'text-success'
+              }`}>
+                
+              </span>
             </button>
           </div>
-
-          {billingCycle === 'annual' && (
-            <div className='bg-success-light border border-success text-success-dark text-sm font-medium px-5 py-3 rounded-xl inline-flex items-center shadow-sm backdrop-blur-sm'>
-              <svg
-                className='w-4 h-4 mr-2'
-                fill='currentColor'
-                viewBox='0 0 20 20'
-              >
-                <path
-                  fillRule='evenodd'
-                  d='M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z'
-                  clipRule='evenodd'
-                />
-              </svg>
-              Save 20% with annual billing
-            </div>
-          )}
         </div>
 
         {/* Enhanced Pricing Cards */}
@@ -178,7 +171,7 @@ const PricingSection = () => {
                   <ul className='mb-10 space-y-4'>
                     {plan.features.map((feature, index) => (
                       <li key={index} className='flex items-start'>
-                        <div className='w-5 h-5 rounded-full bg-success flex items-center justify-center mr-3 mt-0.5 flex-shrink-0'>
+                        <div className='w-5 h-5 rounded-full bg-primary-blue flex items-center justify-center mr-3 mt-0.5 flex-shrink-0 shadow-sm'>
                           <svg
                             className='w-3 h-3 text-white'
                             fill='none'
