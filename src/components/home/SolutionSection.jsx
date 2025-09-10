@@ -27,17 +27,14 @@ const SolutionSection = () => {
         <div className='grid grid-cols-1 md:grid-cols-2 gap-8 mb-16'>
           {/* Enhanced Card 1 - Automation */}
           <div className='relative group'>
-            <div className='absolute inset-0 bg-gradient-to-br from-success/20 via-success/10 to-transparent rounded-2xl transform rotate-1 blur-sm group-hover:blur-md transition-all duration-300'></div>
-            <div className='absolute inset-0 bg-gradient-to-tl from-primary-blue/5 via-transparent to-primary-blue/10 rounded-2xl transform -rotate-1'></div>
-            <div className='relative bg-white/95 backdrop-blur-xl rounded-2xl shadow-xl border border-white/20 p-8 hover:shadow-2xl hover:border-success/30 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
+            <div className='relative bg-white backdrop-blur-sm rounded-2xl shadow-lg border border-light-gray p-8 hover:shadow-xl hover:border-success/30 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
               {/* Success particles effect */}
               <div className='absolute top-4 right-4 w-2 h-2 bg-success/30 rounded-full animate-pulse'></div>
               <div className='absolute top-8 right-8 w-1 h-1 bg-success/40 rounded-full animate-pulse delay-75'></div>
               <div className='absolute top-12 right-6 w-1.5 h-1.5 bg-success/20 rounded-full animate-pulse delay-150'></div>
               
               <div className='relative z-10'>
-                <div className='w-20 h-20 rounded-2xl bg-gradient-to-br from-success-light via-white to-success/30 border-2 border-success/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-lg group-hover:shadow-success/30'>
-                  <div className='absolute inset-0 rounded-2xl bg-gradient-to-br from-success/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500'></div>
+                <div className='w-20 h-20 rounded-2xl bg-success-light border-2 border-success/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-lg group-hover:shadow-success/30'>
                   <svg
                     className='w-10 h-10 text-success relative z-10 transition-all duration-300'
                     fill='none'
@@ -54,7 +51,7 @@ const SolutionSection = () => {
                   </svg>
                 </div>
                 <div className='mb-6'>
-                  <span className='inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-success-light to-success-light/80 text-success-dark border border-success/40 mb-4 shadow-md backdrop-blur-sm'>
+                  <span className='inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold bg-success-light text-success-dark border border-success/40 mb-4'>
                     <svg className='w-3 h-3 mr-2' fill='currentColor' viewBox='0 0 20 20'>
                       <path fillRule='evenodd' d='M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z' clipRule='evenodd' />
                     </svg>
@@ -76,9 +73,9 @@ const SolutionSection = () => {
                     'Offline-first functionality',
                   ].map((t) => (
                     <li key={t} className='flex items-center group/item'>
-                      <div className='w-6 h-6 rounded-full bg-success/20 flex items-center justify-center mr-3 group-hover/item:bg-success/30 transition-colors duration-200'>
+                      <div className='w-6 h-6 rounded-full bg-primary-blue flex items-center justify-center mr-3 group-hover/item:bg-secondary-blue transition-colors duration-200 shadow-sm'>
                         <svg
-                          className='w-3 h-3 text-success'
+                          className='w-3 h-3 text-white'
                           fill='none'
                           stroke='currentColor'
                           viewBox='0 0 24 24'
@@ -95,9 +92,9 @@ const SolutionSection = () => {
                     </li>
                   ))}
                 </ul>
-                <div className='bg-gradient-to-r from-success-light via-success-light/90 to-success-light border border-success/40 rounded-xl p-4 shadow-inner backdrop-blur-sm'>
+                <div className='bg-success-light border border-success/40 rounded-xl p-4'>
                   <div className='flex items-center text-success-dark text-sm font-semibold'>
-                    <div className='w-8 h-8 rounded-full bg-success/20 flex items-center justify-center mr-3 shadow-sm'>
+                    <div className='w-8 h-8 rounded-full bg-success/20 flex items-center justify-center mr-3'>
                       <svg className='w-4 h-4' fill='currentColor' viewBox='0 0 20 20'>
                         <path fillRule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z' clipRule='evenodd' />
                       </svg>
@@ -111,17 +108,14 @@ const SolutionSection = () => {
 
           {/* Enhanced Card 2 - Analytics */}
           <div className='relative group'>
-            <div className='absolute inset-0 bg-gradient-to-bl from-success/20 via-success/10 to-transparent rounded-2xl transform -rotate-1 blur-sm group-hover:blur-md transition-all duration-300'></div>
-            <div className='absolute inset-0 bg-gradient-to-tr from-primary-blue/5 via-transparent to-primary-blue/10 rounded-2xl transform rotate-2'></div>
-            <div className='relative bg-white/95 backdrop-blur-xl rounded-2xl shadow-xl border border-white/20 p-8 hover:shadow-2xl hover:border-success/30 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
+            <div className='relative bg-white backdrop-blur-sm rounded-2xl shadow-lg border border-light-gray p-8 hover:shadow-xl hover:border-success/30 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
               {/* Success particles effect */}
               <div className='absolute top-6 left-4 w-2 h-2 bg-success/30 rounded-full animate-pulse delay-100'></div>
               <div className='absolute top-10 left-8 w-1 h-1 bg-success/40 rounded-full animate-pulse delay-200'></div>
               <div className='absolute top-14 left-6 w-1.5 h-1.5 bg-success/20 rounded-full animate-pulse'></div>
               
               <div className='relative z-10'>
-                <div className='w-20 h-20 rounded-2xl bg-gradient-to-br from-success-light via-white to-success/30 border-2 border-success/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-500 shadow-lg group-hover:shadow-success/30'>
-                  <div className='absolute inset-0 rounded-2xl bg-gradient-to-br from-success/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500'></div>
+                <div className='w-20 h-20 rounded-2xl bg-success-light border-2 border-success/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-500 shadow-lg group-hover:shadow-success/30'>
                   <svg
                     className='w-10 h-10 text-success relative z-10 transition-all duration-300'
                     fill='none'
@@ -138,7 +132,7 @@ const SolutionSection = () => {
                   </svg>
                 </div>
                 <div className='mb-6'>
-                  <span className='inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-success-light to-success-light/80 text-success-dark border border-success/40 mb-4 shadow-md backdrop-blur-sm'>
+                  <span className='inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold bg-success-light text-success-dark border border-success/40 mb-4'>
                     <svg className='w-3 h-3 mr-2' fill='currentColor' viewBox='0 0 20 20'>
                       <path fillRule='evenodd' d='M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 0l-2 2a1 1 0 101.414 1.414L8 10.414l1.293 1.293a1 1 0 001.414 0l4-4z' clipRule='evenodd' />
                     </svg>
@@ -159,9 +153,9 @@ const SolutionSection = () => {
                     'Easy export capabilities',
                   ].map((t) => (
                     <li key={t} className='flex items-center group/item'>
-                      <div className='w-6 h-6 rounded-full bg-success/20 flex items-center justify-center mr-3 group-hover/item:bg-success/30 transition-colors duration-200'>
+                      <div className='w-6 h-6 rounded-full bg-primary-blue flex items-center justify-center mr-3 group-hover/item:bg-secondary-blue transition-colors duration-200 shadow-sm'>
                         <svg
-                          className='w-3 h-3 text-success'
+                          className='w-3 h-3 text-white'
                           fill='none'
                           stroke='currentColor'
                           viewBox='0 0 24 24'
@@ -178,9 +172,9 @@ const SolutionSection = () => {
                     </li>
                   ))}
                 </ul>
-                <div className='bg-gradient-to-r from-success-light via-success-light/90 to-success-light border border-success/40 rounded-xl p-4 shadow-inner backdrop-blur-sm'>
+                <div className='bg-success-light border border-success/40 rounded-xl p-4'>
                   <div className='flex items-center text-success-dark text-sm font-semibold'>
-                    <div className='w-8 h-8 rounded-full bg-success/20 flex items-center justify-center mr-3 shadow-sm'>
+                    <div className='w-8 h-8 rounded-full bg-success/20 flex items-center justify-center mr-3'>
                       <svg className='w-4 h-4' fill='currentColor' viewBox='0 0 20 20'>
                         <path fillRule='evenodd' d='M6 6V5a3 3 0 013-3h2a3 3 0 013 3v1h2a2 2 0 012 2v3.57A22.952 22.952 0 0110 13a22.95 22.95 0 01-8-1.43V8a2 2 0 012-2h2zm2-1a1 1 0 011-1h2a1 1 0 011 1v1H8V5zm1 5a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z' clipRule='evenodd' />
                       </svg>
@@ -194,17 +188,14 @@ const SolutionSection = () => {
 
           {/* Enhanced Card 3 - Gamification */}
           <div className='relative group'>
-            <div className='absolute inset-0 bg-gradient-to-tr from-success/20 via-success/10 to-transparent rounded-2xl transform rotate-1 blur-sm group-hover:blur-md transition-all duration-300'></div>
-            <div className='absolute inset-0 bg-gradient-to-bl from-primary-blue/5 via-transparent to-primary-blue/10 rounded-2xl transform -rotate-2'></div>
-            <div className='relative bg-white/95 backdrop-blur-xl rounded-2xl shadow-xl border border-white/20 p-8 hover:shadow-2xl hover:border-success/30 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
+            <div className='relative bg-white backdrop-blur-sm rounded-2xl shadow-lg border border-light-gray p-8 hover:shadow-xl hover:border-success/30 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
               {/* Success particles effect */}
               <div className='absolute top-4 right-6 w-2 h-2 bg-success/30 rounded-full animate-pulse delay-75'></div>
               <div className='absolute top-8 right-10 w-1 h-1 bg-success/40 rounded-full animate-pulse delay-150'></div>
               <div className='absolute top-12 right-4 w-1.5 h-1.5 bg-success/20 rounded-full animate-pulse delay-300'></div>
               
               <div className='relative z-10'>
-                <div className='w-20 h-20 rounded-2xl bg-gradient-to-br from-success-light via-white to-success/30 border-2 border-success/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-2 transition-all duration-500 shadow-lg group-hover:shadow-success/30'>
-                  <div className='absolute inset-0 rounded-2xl bg-gradient-to-br from-success/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500'></div>
+                <div className='w-20 h-20 rounded-2xl bg-success-light border-2 border-success/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-2 transition-all duration-500 shadow-lg group-hover:shadow-success/30'>
                   <svg
                     className='w-10 h-10 text-success relative z-10 transition-all duration-300'
                     fill='none'
@@ -221,7 +212,7 @@ const SolutionSection = () => {
                   </svg>
                 </div>
                 <div className='mb-6'>
-                  <span className='inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-success-light to-success-light/80 text-success-dark border border-success/40 mb-4 shadow-md backdrop-blur-sm'>
+                  <span className='inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold bg-success-light text-success-dark border border-success/40 mb-4'>
                     <svg className='w-3 h-3 mr-2' fill='currentColor' viewBox='0 0 20 20'>
                       <path fillRule='evenodd' d='M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 01.967.744L14.146 7.2 17.5 9.134a1 1 0 010 1.732L14.146 12.8l-1.179 4.456a1 1 0 01-1.934 0L9.854 12.8 6.5 10.866a1 1 0 010-1.732L9.854 7.2l1.179-4.456A1 1 0 0112 2z' clipRule='evenodd' />
                     </svg>
@@ -243,9 +234,9 @@ const SolutionSection = () => {
                     'Leaderboards',
                   ].map((t) => (
                     <li key={t} className='flex items-center group/item'>
-                      <div className='w-6 h-6 rounded-full bg-success/20 flex items-center justify-center mr-3 group-hover/item:bg-success/30 transition-colors duration-200'>
+                      <div className='w-6 h-6 rounded-full bg-primary-blue flex items-center justify-center mr-3 group-hover/item:bg-secondary-blue transition-colors duration-200 shadow-sm'>
                         <svg
-                          className='w-3 h-3 text-success'
+                          className='w-3 h-3 text-white'
                           fill='none'
                           stroke='currentColor'
                           viewBox='0 0 24 24'
@@ -262,9 +253,9 @@ const SolutionSection = () => {
                     </li>
                   ))}
                 </ul>
-                <div className='bg-gradient-to-r from-success-light via-success-light/90 to-success-light border border-success/40 rounded-xl p-4 shadow-inner backdrop-blur-sm'>
+                <div className='bg-success-light border border-success/40 rounded-xl p-4'>
                   <div className='flex items-center text-success-dark text-sm font-semibold'>
-                    <div className='w-8 h-8 rounded-full bg-success/20 flex items-center justify-center mr-3 shadow-sm'>
+                    <div className='w-8 h-8 rounded-full bg-success/20 flex items-center justify-center mr-3'>
                       <svg className='w-4 h-4' fill='currentColor' viewBox='0 0 20 20'>
                         <path d='M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' />
                       </svg>
@@ -278,17 +269,14 @@ const SolutionSection = () => {
 
           {/* Enhanced Card 4 - Scalability */}
           <div className='relative group'>
-            <div className='absolute inset-0 bg-gradient-to-tl from-secondary-blue/20 via-secondary-blue/10 to-transparent rounded-2xl transform -rotate-1 blur-sm group-hover:blur-md transition-all duration-300'></div>
-            <div className='absolute inset-0 bg-gradient-to-br from-info/5 via-transparent to-info/10 rounded-2xl transform rotate-2'></div>
-            <div className='relative bg-white/95 backdrop-blur-xl rounded-2xl shadow-xl border border-white/20 p-8 hover:shadow-2xl hover:border-secondary-blue/30 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
+            <div className='relative bg-white backdrop-blur-sm rounded-2xl shadow-lg border border-light-gray p-8 hover:shadow-xl hover:border-secondary-blue/30 transition-all duration-500 group hover:-translate-y-2 overflow-hidden'>
               {/* Info particles effect */}
               <div className='absolute top-6 left-6 w-2 h-2 bg-secondary-blue/30 rounded-full animate-pulse delay-200'></div>
               <div className='absolute top-10 left-4 w-1 h-1 bg-secondary-blue/40 rounded-full animate-pulse delay-100'></div>
               <div className='absolute top-14 left-8 w-1.5 h-1.5 bg-secondary-blue/20 rounded-full animate-pulse delay-75'></div>
               
               <div className='relative z-10'>
-                <div className='w-20 h-20 rounded-2xl bg-gradient-to-br from-info-light via-white to-secondary-blue/30 border-2 border-secondary-blue/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:-rotate-2 transition-all duration-500 shadow-lg group-hover:shadow-secondary-blue/30'>
-                  <div className='absolute inset-0 rounded-2xl bg-gradient-to-br from-secondary-blue/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500'></div>
+                <div className='w-20 h-20 rounded-2xl bg-info-light border-2 border-secondary-blue/30 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:-rotate-2 transition-all duration-500 shadow-lg group-hover:shadow-secondary-blue/30'>
                   <svg
                     className='w-10 h-10 text-secondary-blue relative z-10 transition-all duration-300'
                     fill='none'
@@ -305,7 +293,7 @@ const SolutionSection = () => {
                   </svg>
                 </div>
                 <div className='mb-6'>
-                  <span className='inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-info-light to-info-light/80 text-info-dark border border-secondary-blue/50 mb-4 shadow-md backdrop-blur-sm'>
+                  <span className='inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold bg-info-light text-info-dark border border-secondary-blue/50 mb-4'>
                     <svg className='w-3 h-3 mr-2' fill='currentColor' viewBox='0 0 20 20'>
                       <path fillRule='evenodd' d='M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 4a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1V8zm8 0a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1V8z' clipRule='evenodd' />
                     </svg>
@@ -327,9 +315,9 @@ const SolutionSection = () => {
                     'Enterprise-grade performance',
                   ].map((t) => (
                     <li key={t} className='flex items-center group/item'>
-                      <div className='w-6 h-6 rounded-full bg-secondary-blue/20 flex items-center justify-center mr-3 group-hover/item:bg-secondary-blue/30 transition-colors duration-200'>
+                      <div className='w-6 h-6 rounded-full bg-primary-blue flex items-center justify-center mr-3 group-hover/item:bg-secondary-blue transition-colors duration-200 shadow-sm'>
                         <svg
-                          className='w-3 h-3 text-secondary-blue'
+                          className='w-3 h-3 text-white'
                           fill='none'
                           stroke='currentColor'
                           viewBox='0 0 24 24'
@@ -346,9 +334,9 @@ const SolutionSection = () => {
                     </li>
                   ))}
                 </ul>
-                <div className='bg-gradient-to-r from-info-light via-info-light/90 to-info-light border border-secondary-blue/50 rounded-xl p-4 shadow-inner backdrop-blur-sm'>
+                <div className='bg-info-light border border-secondary-blue/50 rounded-xl p-4'>
                   <div className='flex items-center text-info-dark text-sm font-semibold'>
-                    <div className='w-8 h-8 rounded-full bg-secondary-blue/20 flex items-center justify-center mr-3 shadow-sm'>
+                    <div className='w-8 h-8 rounded-full bg-secondary-blue/20 flex items-center justify-center mr-3'>
                       <svg className='w-4 h-4' fill='currentColor' viewBox='0 0 20 20'>
                         <path fillRule='evenodd' d='M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z' clipRule='evenodd' />
                       </svg>

@@ -1,22 +1,11 @@
-import { useState, useEffect } from 'react';
+import React from 'react';
 
 const Banner = () => {
-  const [currentStat, setCurrentStat] = useState(0);
-
   const stats = [
-    { value: '42%', label: 'average reduction in inventory costs' },
-    { value: '67%', label: 'faster inventory audits' },
-    { value: '89%', label: 'increase in operational efficiency' },
+    { value: '42%', label: 'Average reduction in inventory costs' },
+    { value: '67%', label: 'Faster inventory audits' },
+    { value: '89%', label: 'Increase in operational efficiency' },
   ];
-
-  // Rotate through stats every 3 seconds
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentStat((prev) => (prev + 1) % stats.length);
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, [stats.length]);
 
   return (
     <section className='py-16 relative overflow-hidden'>
@@ -38,21 +27,22 @@ const Banner = () => {
               Ready to Transform Your MRO Management?
             </h3>
 
-            {/* Enhanced Dynamic statistic */}
-            <div className='h-20 mb-8 flex items-center justify-center'>
-              <div key={currentStat} className='animate-fade-in-up bg-secondary-blue/30 backdrop-blur-sm rounded-2xl px-6 py-4 border border-secondary-blue'>
-                <p className='text-4xl font-bold text-white mb-2'>
-                  {stats[currentStat].value}
-                </p>
-                <p className='text-white/90 text-sm font-medium'>
-                  {stats[currentStat].label}
-                </p>
-              </div>
+            {/* Enhanced Statistics Row */}
+            <div className='mb-8 grid grid-cols-1 md:grid-cols-3 gap-6'>
+              {stats.map((stat, index) => (
+                <div key={index} className='bg-secondary-blue/30 backdrop-blur-sm rounded-2xl px-6 py-4 border border-secondary-blue'>
+                  <p className='text-3xl md:text-4xl font-bold text-white mb-2'>
+                    {stat.value}
+                  </p>
+                  <p className='text-white/90 text-sm font-medium'>
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
             </div>
 
-            <p className='text-white/90 mb-10 max-w-2xl mx-auto text-lg leading-relaxed'>
-              Join hundreds of industrial companies that have streamlined their
-              operations with INVENTORY.
+            <p className='text-white/90 mb-10 max-w-4xl mx-auto text-lg leading-relaxed'>
+              Join hundreds of industrial companies that have streamlined their operations with INVENTORY.
             </p>
 
             <div className='flex flex-col sm:flex-row justify-center gap-6'>
