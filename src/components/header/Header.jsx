@@ -197,13 +197,13 @@ export default function Header() {
         {/* Logo */}
         <Link href='/' className='flex items-center'>
           <div className='flex items-center'>
-            <div className='h-10 w-10 mr-2 flex items-center justify-center'>
+            <div className='h-10 w-10 mr-2 flex items-center justify-center bg-safety-yellow rounded-md'>
               <Image
-                src='logo/logo.svg'
-                alt=''
-                width={40}
-                height={40}
-                className='h-10 w-10 object-contain'
+                src='/images/simLogo.png'
+                alt='INVENTORY Logo'
+                width={32}
+                height={32}
+                className='h-8 w-8 object-contain'
               />
             </div>
             <span className={`font-bold text-xl text-white`}>INVENTORY</span>
