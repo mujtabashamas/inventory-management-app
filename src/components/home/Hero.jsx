@@ -175,18 +175,38 @@ const HeroSection = () => {
       </div>
 
       {/* Wave divider at bottom (flowing from left to right) */}
-      <div className='absolute bottom-0 left-0 w-full overflow-hidden leading-[0]'>
+      {/* <div className='absolute bottom-0 left-0 w-full overflow-hidden leading-[0]'>
         <svg
           viewBox='0 0 1200 120'
           preserveAspectRatio='none'
-          className='block w-[calc(100%+1.3px)] h-16 text-container-primary'
+          className='block w-[calc(100%+1.3px)] h-16 text-white'
         >
           <path
             d='M0,64 C120,96 240,32 360,32 C480,32 600,96 720,96 C840,96 960,32 1080,32 C1140,32 1200,48 1200,48 L1200,120 L0,120 Z'
             fill='currentColor'
           />
         </svg>
-      </div>
+      </div> */}
+      
+
+       <div className='absolute bottom-0 left-0 w-full overflow-hidden'>
+         <svg
+           viewBox='0 0 1200 120'
+           preserveAspectRatio='none'
+           className='w-full h-16 text-white'
+         >
+           <path
+             d='M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V56.44Z'
+             fill='currentColor'
+           ></path>
+         </svg>
+       </div>
+
+
+
+
+
+
     </section>
   );
 };
