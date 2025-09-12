@@ -1,14 +1,15 @@
 'use client';
 
 import { useState, useEffect, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { resetPassword } from '@/lib/api-clients/auth';
+import toast from 'react-hot-toast';
 
 function ResetPasswordContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
-  
+
   const [formData, setFormData] = useState({
     password: '',
     confirmPassword: ''
@@ -51,26 +52,20 @@ function ResetPasswordContent() {
     setLoading(true);
 
     try {
-      const response = await fetch('/api/auth/reset-password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          token,
-          password: formData.password
-        }),
-      });
+      const response = await resetPassword(token, formData.password);
 
-      const data = await response.json();
-
-      if (response.ok) {
+      if (response.data) {
         setSuccess(true);
+        toast.success('Password reset successfully!');
       } else {
-        setError(data.message || 'Failed to reset password');
+        const errorMsg = response.error || 'Failed to reset password';
+        setError(errorMsg);
+        toast.error(errorMsg);
       }
     } catch (error) {
-      setError('Network error. Please try again.');
+      const errorMsg = error.message || 'Network error. Please try again.';
+      setError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -94,9 +89,9 @@ function ResetPasswordContent() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          
+
           <h2 className="text-xl font-semibold text-charcoal mb-4">Password updated!</h2>
-          
+
           <p className="text-secondary-gray mb-8">
             Your password has been successfully updated. You can now sign in with your new password.
           </p>
@@ -130,9 +125,9 @@ function ResetPasswordContent() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </div>
-          
+
           <h2 className="text-xl font-semibold text-charcoal mb-4">Invalid or expired link</h2>
-          
+
           <p className="text-secondary-gray mb-8">
             This password reset link is invalid or has expired. Please request a new one.
           </p>
@@ -178,7 +173,7 @@ function ResetPasswordContent() {
             value={formData.password}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors focus:outline-none text-gray-800"
             placeholder="Enter new password"
           />
           <p className="text-xs text-secondary-gray mt-1">Must be at least 8 characters long</p>
@@ -195,7 +190,7 @@ function ResetPasswordContent() {
             value={formData.confirmPassword}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors focus:outline-none text-gray-800"
             placeholder="Confirm new password"
           />
         </div>

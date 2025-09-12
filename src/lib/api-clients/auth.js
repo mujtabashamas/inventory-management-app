@@ -7,30 +7,29 @@ export const login = async (email, password) => {
       password,
     });
 
-    return {
-      data: response.data,
-      cookies: response.headers["set-cookie"],
-    };
+    return response.data;
   } catch (error) {
-    console.info("Error", error);
-    throw error;
+    // Extract error message from backend response
+    const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Login failed';
+    throw new Error(errorMessage);
   }
 };
 
 export const register = async (firstName, lastName, email, password) => {
   try {
+    console.log("publicacios", publicAxios)
     const response = await publicAxios.post("/auth/register", {
       firstName,
       lastName,
       email,
       password,
     });
-    return {
-      data: response.data,
-      cookies: response.headers["set-cookie"],
-    };
+
+    return response.data;
   } catch (error) {
-    throw error;
+    // Extract error message from backend response
+    const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Registration failed';
+    throw new Error(errorMessage);
   }
 };
 
@@ -39,7 +38,8 @@ export const getMe = async () => {
     const response = await privateAxios.get("/auth/me");
     return response.data;
   } catch (error) {
-    throw error;
+    const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Failed to get user data';
+    throw new Error(errorMessage);
   }
 };
 
@@ -48,6 +48,60 @@ export const logout = async () => {
     const response = await privateAxios.post("/auth/logout");
     return response.data;
   } catch (error) {
-    throw error;
+    const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Logout failed';
+    throw new Error(errorMessage);
+  }
+};
+
+export const forgotPassword = async (email) => {
+  try {
+    const response = await publicAxios.post("/auth/forgot-password", {
+      email,
+    });
+
+    return response.data;
+  } catch (error) {
+    const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Failed to send reset email';
+    throw new Error(errorMessage);
+  }
+};
+
+export const resetPassword = async (token, password) => {
+  try {
+    const response = await publicAxios.post("/auth/reset-password", {
+      token,
+      password,
+    });
+
+    return response.data;
+  } catch (error) {
+    const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Failed to reset password';
+    throw new Error(errorMessage);
+  }
+};
+
+export const verifyEmail = async (token) => {
+  try {
+    const response = await publicAxios.post("/auth/verify-email", {
+      token,
+    });
+
+    return response.data;
+  } catch (error) {
+    const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Failed to verify email';
+    throw new Error(errorMessage);
+  }
+};
+
+export const resendVerification = async (email) => {
+  try {
+    const response = await publicAxios.post("/auth/resend-verification", {
+      email,
+    });
+
+    return response.data;
+  } catch (error) {
+    const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Failed to resend verification email';
+    throw new Error(errorMessage);
   }
 };
