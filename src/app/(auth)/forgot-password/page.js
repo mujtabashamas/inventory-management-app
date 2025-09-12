@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { forgotPassword } from '@/lib/api-clients/auth';
+import toast from 'react-hot-toast';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -15,23 +17,20 @@ export default function ForgotPasswordPage() {
     setError('');
 
     try {
-      const response = await fetch('/api/auth/forgot-password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email }),
-      });
+      const response = await forgotPassword(email);
 
-      const data = await response.json();
-
-      if (response.ok) {
+      if (response.data) {
         setSuccess(true);
+        toast.success('Reset email sent successfully!');
       } else {
-        setError(data.message || 'Failed to send reset email');
+        const errorMsg = response.error || 'Failed to send reset email';
+        setError(errorMsg);
+        toast.error(errorMsg);
       }
     } catch (error) {
-      setError('Network error. Please try again.');
+      const errorMsg = error.message || 'Network error. Please try again.';
+      setError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -55,18 +54,18 @@ export default function ForgotPasswordPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          
+
           <h2 className="text-xl font-semibold text-charcoal mb-4">Email sent!</h2>
-          
+
           <p className="text-secondary-gray mb-8">
-            We've sent a password reset link to <strong>{email}</strong>. 
+            We've sent a password reset link to <strong>{email}</strong>.
             Please check your email and follow the instructions to reset your password.
           </p>
 
           <div className="space-y-4">
             <p className="text-sm text-secondary-gray">
               Didn't receive the email? Check your spam folder or{' '}
-              <button 
+              <button
                 onClick={() => setSuccess(false)}
                 className="text-teal-accent hover:text-teal-light font-medium"
               >
@@ -123,7 +122,7 @@ export default function ForgotPasswordPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors focus:outline-none text-gray-800"
             placeholder="Enter your email"
           />
         </div>

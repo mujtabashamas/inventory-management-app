@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { login } from '@/lib/api-clients/auth';
 import useUserStore from '@/store/userStore';
+import toast from 'react-hot-toast';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -28,33 +30,24 @@ export default function LoginPage() {
     setError('');
 
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
+      const response = await login(formData.email, formData.password);
 
-      const data = await response.json();
-
-      if (response.ok) {
+      if (response.data) {
         // Store user data using Zustand
-        setUser(data.user);
+        setUser(response.data.user);
 
-        // Check if user has completed onboarding using Zustand state
-        if (!isOnboarded) {
-          // First-time user - redirect to onboarding
-          router.push('/onboarding');
-        } else {
-          // Returning user - redirect to dashboard
-          router.push('/dashboard');
-        }
+        toast.success('Login successful! 🎉');
+
+        router.push("/email-verification")
       } else {
-        setError(data.message || 'Login failed');
+        const errorMsg = response.error || 'Login failed';
+        setError(errorMsg);
+        toast.error(errorMsg);
       }
     } catch (error) {
-      setError('Network error. Please try again.');
+      const errorMsg = error.message || 'Network error. Please try again.';
+      setError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -90,7 +83,7 @@ export default function LoginPage() {
             value={formData.email}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors focus:outline-none text-gray-800"
             placeholder="Enter your email"
           />
         </div>
@@ -106,7 +99,7 @@ export default function LoginPage() {
             value={formData.password}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors focus:outline-none text-gray-800"
             placeholder="Enter your password"
           />
         </div>

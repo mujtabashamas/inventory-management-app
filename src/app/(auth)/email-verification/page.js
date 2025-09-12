@@ -3,13 +3,16 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { verifyEmail, resendVerification } from '@/lib/api-clients/auth';
+import useUserStore from '@/store/userStore';
 
 function EmailVerificationContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { setUser, isOnboarded } = useUserStore();
   const email = searchParams.get('email');
   const token = searchParams.get('token');
-  
+
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -17,66 +20,51 @@ function EmailVerificationContent() {
   const [resendSuccess, setResendSuccess] = useState(false);
 
   useEffect(() => {
-    // If there's a token in the URL, verify it automatically
     if (token) {
-      verifyEmail(token);
+      handleVerifyEmail(token);
     }
   }, [token]);
 
-  const verifyEmail = async (verificationToken) => {
+  const handleVerifyEmail = async (verificationToken) => {
     setLoading(true);
     setError('');
 
     try {
-      const response = await fetch('/api/auth/verify-email', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ token: verificationToken }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setSuccess(true);
-        // Redirect to login after 3 seconds
-        setTimeout(() => {
-          router.push('/login');
-        }, 3000);
+      await verifyEmail(verificationToken);
+      setSuccess(true);
+      // Check if user has completed onboarding using Zustand state
+      if (!isOnboarded) {
+        // First-time user - redirect to onboarding
+        router.push('/onboarding');
       } else {
-        setError(data.message || 'Verification failed');
+        // Returning user - redirect to dashboard
+        router.push('/dashboard');
       }
+      setTimeout(() => {
+        router.push('/login');
+      }, 3000);
     } catch (error) {
-      setError('Network error. Please try again.');
+      setError(error.message);
     } finally {
       setLoading(false);
     }
   };
 
-  const resendVerification = async () => {
+  const handleResendVerification = async () => {
+    if (!email) {
+      setError('Email is required to resend verification');
+      return;
+    }
+
     setResendLoading(true);
     setError('');
     setResendSuccess(false);
 
     try {
-      const response = await fetch('/api/auth/resend-verification', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setResendSuccess(true);
-      } else {
-        setError(data.message || 'Failed to resend verification email');
-      }
+      await resendVerification(email);
+      setResendSuccess(true);
     } catch (error) {
-      setError('Network error. Please try again.');
+      setError(error.message);
     } finally {
       setResendLoading(false);
     }
@@ -98,9 +86,9 @@ function EmailVerificationContent() {
           <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-info-light mb-6">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-blue"></div>
           </div>
-          
+
           <h2 className="text-xl font-semibold text-charcoal mb-4">Verifying...</h2>
-          
+
           <p className="text-secondary-gray">
             Please wait while we verify your email address.
           </p>
@@ -127,11 +115,11 @@ function EmailVerificationContent() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          
-          <h2 className="text-xl font-semibold text-charcoal mb-4">Verification complete!</h2>
-          
+
+          <h2 className="text-xl font-semibold text-charcoal mb-4">Account Created!</h2>
+
           <p className="text-secondary-gray mb-8">
-            Your email has been successfully verified. You will be redirected to the login page shortly.
+            Your account has been created successfully. You can now sign in with your credentials.
           </p>
 
           <Link
@@ -162,9 +150,9 @@ function EmailVerificationContent() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
         </div>
-        
+
         <h2 className="text-xl font-semibold text-charcoal mb-4">Check your email</h2>
-        
+
         <p className="text-secondary-gray mb-8">
           {email ? (
             <>We've sent a verification link to <strong>{email}</strong>. Please check your email and click the link to verify your account.</>
@@ -191,8 +179,8 @@ function EmailVerificationContent() {
         <div className="space-y-4">
           <p className="text-sm text-secondary-gray">
             Didn't receive the email? Check your spam folder or{' '}
-            <button 
-              onClick={resendVerification}
+            <button
+              onClick={handleResendVerification}
               disabled={resendLoading || !email}
               className="text-teal-accent hover:text-teal-light font-medium disabled:opacity-50"
             >
