@@ -3,9 +3,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import useUserStore from '@/store/userStore';
 
 export default function LoginPage() {
   const router = useRouter();
+  const { setUser, isOnboarded } = useUserStore();
   const [formData, setFormData] = useState({
     email: '',
     password: ''
@@ -37,12 +39,17 @@ export default function LoginPage() {
       const data = await response.json();
 
       if (response.ok) {
-        // Store token in localStorage
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('user', JSON.stringify(data.user));
-        
-        // Redirect to dashboard
-        router.push('/dashboard');
+        // Store user data using Zustand
+        setUser(data.user);
+
+        // Check if user has completed onboarding using Zustand state
+        if (!isOnboarded) {
+          // First-time user - redirect to onboarding
+          router.push('/onboarding');
+        } else {
+          // Returning user - redirect to dashboard
+          router.push('/dashboard');
+        }
       } else {
         setError(data.message || 'Login failed');
       }
