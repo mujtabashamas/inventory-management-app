@@ -1,38 +1,32 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-// Global user & onboarding state
+// Global user state
 const useUserStore = create(
   persist(
     (set, get) => ({
       user: null,
-      isOnboarded: false,
-      onboardingData: null,
-      bonusPoints: 0,
+      token: null,
 
       // Actions
       setUser: (user) => set({ user }),
-      setOnboarded: () => set({ isOnboarded: true }),
-      setOnboardingData: (data) => set({ onboardingData: data }),
-      setBonusPoints: (points) => set({ bonusPoints: points }),
+      setToken: (token) => set({ token }),
+      setAuth: (user, token) => set({ user, token }),
       logout: () => set({
         user: null,
-        isOnboarded: false,
-        onboardingData: null,
-        bonusPoints: 0
+        token: null,
       }),
 
       // Computed getters
-      isLoggedIn: () => !!get().user,
-      needsOnboarding: () => get().user && !get().isOnboarded,
+      isLoggedIn: () => !!get().user && !!get().token,
+      isVerified: () => get().user?.isVerified || false,
+      isActive: () => get().user?.isActive || false,
     }),
     {
       name: 'user-storage', // saves to localStorage
       partialize: (state) => ({
         user: state.user,
-        isOnboarded: state.isOnboarded,
-        onboardingData: state.onboardingData,
-        bonusPoints: state.bonusPoints,
+        token: state.token,
       })
     }
   )
