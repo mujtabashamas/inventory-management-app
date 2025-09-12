@@ -1,39 +1,63 @@
 'use client';
 
-import { useAuth } from '@/contexts/AuthContext';
-import ProtectedRoute from '@/components/ProtectedRoute';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import useUserStore from '@/store/userStore';
 
 export default function DashboardPage() {
-  const { user, logout } = useAuth();
+  const router = useRouter();
+  const { user, isOnboarded, logout, bonusPoints } = useUserStore();
 
+  useEffect(() => {
+    if (!user) {
+      router.push('/login'); // not logged in
+    } else if (!isOnboarded) {
+      router.push('/onboarding'); // logged in but not onboarded
+    }
+  }, [user, isOnboarded, router]);
+
+  // Show loading while checking authentication
+  if (!user || !isOnboarded) {
+    return (
+      <div className="min-h-screen bg-page flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-blue mx-auto mb-4"></div>
+          <p className="text-secondary-gray">Loading...</p>
+        </div>
+      </div>
+    );
+  }
   return (
-    <ProtectedRoute>
-      <div className="min-h-screen bg-page">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          {/* Header */}
-          <div className="mb-8">
-            <div className="bg-container-primary rounded-xl shadow-lg p-8 border border-light-gray">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h1 className="text-3xl font-bold text-primary-blue">
-                    Welcome back, {user?.firstName}!
-                  </h1>
-                  <p className="text-secondary-gray mt-2">
-                    You're successfully logged in to your INVENTORY dashboard.
+    <div className="min-h-screen bg-page">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="bg-container-primary rounded-xl shadow-lg p-8 border border-light-gray">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold text-primary-blue">
+                  Welcome back, {user?.firstName}!
+                </h1>
+                <p className="text-secondary-gray mt-2">
+                  You're successfully logged in to your INVENTORY dashboard.
+                </p>
+                {bonusPoints > 0 && (
+                  <p className="text-success font-medium mt-2">
+                    🎉 You earned {bonusPoints} bonus points for completing setup!
                   </p>
-                </div>
-                <button
-                  onClick={logout}
-                  className="btn-primary px-6 py-3 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2 transition-all duration-200"
-                >
-                  Sign Out
-                </button>
+                )}
               </div>
+              <button
+                onClick={logout}
+                className="btn-primary px-6 py-3 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2 transition-all duration-200"
+              >
+                Sign Out
+              </button>
             </div>
           </div>
-
-          {/* User Info Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        </div>
+        {/* User Info Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             <div className="bg-container-primary rounded-xl shadow-lg p-6 border border-light-gray">
               <h3 className="text-lg font-semibold text-charcoal mb-4">Profile Information</h3>
               <div className="space-y-3">
@@ -162,8 +186,8 @@ export default function DashboardPage() {
               </p>
             </div>
           </div>
-        </div>
+                </div>
       </div>
-    </ProtectedRoute>
+    
   );
 }
