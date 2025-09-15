@@ -59,14 +59,9 @@ export default function RegisterPage() {
         formData.password
       );
 
-      if (response.data) {
-        toast.success('Account registered successfully! 🎉');
-        router.push('/login');
-      } else {
-        const errorMsg = response.error || 'Registration failed';
-        setError(errorMsg);
-        toast.error(errorMsg);
-      }
+      // Registration successful
+      toast.success('Account registered successfully! 🎉');
+      router.push('/email-verification?email=' + encodeURIComponent(formData.email));
     } catch (error) {
       const errorMsg = error.message || 'Network error. Please try again.';
       setError(errorMsg);

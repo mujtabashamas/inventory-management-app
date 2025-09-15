@@ -10,13 +10,14 @@ import toast from 'react-hot-toast';
 function EmailVerificationContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { setUser } = useUserStore();
+  const { setUser, onboarded } = useUserStore();
   const email = searchParams.get('email');
 
   const [code, setCode] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [error, setError] = useState('');
+
 
   const handleCodeChange = (index, value) => {
     if (!/^\d?$/.test(value)) return; // only single digit numbers
@@ -58,8 +59,13 @@ function EmailVerificationContent() {
         if (response.data.user.role === 'admin') {
           router.push('/admin/dashboard');
         } else {
-          router.push('/dashboard');
+          if (!onboarded) {
+            router.push("/onboarding")
+          } else {
+            router.push('/dashboard');
+          }
         }
+
       }
     } catch (err) {
       setError(err.message || 'Verification failed');
@@ -119,16 +125,17 @@ function EmailVerificationContent() {
         </h2>
 
         <p className="text-secondary-gray mb-8">
-          We&apos;ve sent a 6-digit verification code to{' '}
-          <strong>{email}</strong>. Enter the code below to complete your login.
-        </p>
+          We've sent a 6-digit verification code to <strong>{email}</strong>. Please enter the code below to verify your account.
+        </p >
 
         {/* Error */}
-        {error && (
-          <div className="mb-6 p-4 bg-error-light border border-error rounded-lg">
-            <p className="text-error-dark text-sm">{error}</p>
-          </div>
-        )}
+        {
+          error && (
+            <div className="mb-6 p-4 bg-error-light border border-error rounded-lg">
+              <p className="text-error-dark text-sm">{error}</p>
+            </div>
+          )
+        }
 
         {/* OTP Input */}
         <div className="flex justify-center gap-3 mb-8">
@@ -166,28 +173,36 @@ function EmailVerificationContent() {
         {/* Resend */}
         <div className="space-y-4">
           <p className="text-sm text-secondary-gray">
-            Didn&apos;t receive the code? Check your spam folder or{' '}
+            Didn't receive the code? Check your spam folder or{' '}
             <button
               onClick={handleResendVerification}
               disabled={resendLoading}
               className="text-teal-accent hover:text-teal-light font-medium disabled:opacity-50"
+
             >
-              {resendLoading ? 'Sending...' : 'resend it'}
+              {resendLoading ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
+                  Sending...
+                </>
+              ) : (
+                'Resend Code'
+              )}
             </button>
           </p>
-
-          <p className="text-xs text-secondary-gray">
-            Code expires in 10 minutes
-          </p>
-
-          <Link
-            href="/login"
-            className="text-sm text-teal-accent hover:text-teal-light font-medium"
-          >
-            Back to Sign In
-          </Link>
         </div>
-      </div>
+
+        <p className="text-xs text-secondary-gray">
+          Code expires in 10 minutes
+        </p>
+
+        <Link
+          href="/login"
+          className="text-sm text-teal-accent hover:text-teal-light font-medium"
+        >
+          Back to Sign In
+        </Link>
+      </div >
     </div>
   );
 }

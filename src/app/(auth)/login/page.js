@@ -49,6 +49,7 @@ export default function LoginPage() {
             router.push('/dashboard');
           }
         }
+
       } else {
         const errorMsg = response.error || 'Login failed';
         setError(errorMsg);
