@@ -36,7 +36,18 @@ export default function LoginPage() {
         // Store user data using Zustand
         setUser(response.data.user);
 
-        toast.success('Login successful! 🎉');
+
+       const response = await fetch('/api/set-token', {
+        method: 'POST',
+        body: JSON.stringify({ token: result.data.token }),
+      });
+      const responseData = await response.json();
+      if (!responseData.data) {
+        toast.error(responseData?.data?.error || 'Something went wrong');
+        return;
+      }
+
+      toast.success('Login successful! 🎉');
 
         router.push("/email-verification")
       } else {

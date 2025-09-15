@@ -9,7 +9,7 @@ import useUserStore from '@/store/userStore';
 function EmailVerificationContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { setUser, isOnboarded } = useUserStore();
+  const { setUser, onboarded } = useUserStore();
   const email = searchParams.get('email');
   const token = searchParams.get('token');
 
@@ -18,6 +18,8 @@ function EmailVerificationContent() {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
   const [resendSuccess, setResendSuccess] = useState(false);
+  const [verificationCode, setVerificationCode] = useState('');
+  const [manualVerifyLoading, setManualVerifyLoading] = useState(false);
 
   useEffect(() => {
     if (token) {
@@ -33,7 +35,7 @@ function EmailVerificationContent() {
       await verifyEmail(verificationToken);
       setSuccess(true);
       // Check if user has completed onboarding using Zustand state
-      if (!isOnboarded) {
+      if (!onboarded) {
         // First-time user - redirect to onboarding
         router.push('/onboarding');
       } else {
@@ -67,6 +69,37 @@ function EmailVerificationContent() {
       setError(error.message);
     } finally {
       setResendLoading(false);
+    }
+  };
+
+  const handleManualVerify = async (e) => {
+    e.preventDefault();
+    if (!verificationCode.trim()) {
+      setError('Please enter the verification code');
+      return;
+    }
+
+    setManualVerifyLoading(true);
+    setError('');
+
+    try {
+      await verifyEmail(verificationCode.trim());
+      setSuccess(true);
+      // Check if user has completed onboarding using Zustand state
+      if (!onboarded) {
+        // First-time user - redirect to onboarding
+        router.push('/onboarding');
+      } else {
+        // Returning user - redirect to dashboard
+        router.push('/dashboard');
+      }
+      setTimeout(() => {
+        router.push('/login');
+      }, 3000);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setManualVerifyLoading(false);
     }
   };
 
@@ -155,9 +188,9 @@ function EmailVerificationContent() {
 
         <p className="text-secondary-gray mb-8">
           {email ? (
-            <>We've sent a verification link to <strong>{email}</strong>. Please check your email and click the link to verify your account.</>
+            <>We've sent a 6-digit verification code to <strong>{email}</strong>. Please enter the code below to verify your account.</>
           ) : (
-            'We\'ve sent a verification link to your email address. Please check your email and click the link to verify your account.'
+            'We\'ve sent a 6-digit verification code to your email address. Please enter the code below to verify your account.'
           )}
         </p>
 
@@ -175,18 +208,62 @@ function EmailVerificationContent() {
           </div>
         )}
 
+        {/* Manual Verification Code Input */}
+        <div className="mb-8">
+          <form onSubmit={handleManualVerify} className="space-y-4">
+            <div>
+              <label htmlFor="verificationCode" className="block text-sm font-medium text-charcoal mb-2">
+                Enter verification code
+              </label>
+              <input
+                type="text"
+                id="verificationCode"
+                value={verificationCode}
+                onChange={(e) => setVerificationCode(e.target.value)}
+                placeholder="Enter 6-digit code"
+                className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors text-gray-800 focus:outline-none text-center text-lg tracking-widest"
+                maxLength={6}
+                disabled={manualVerifyLoading}
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={manualVerifyLoading || !verificationCode.trim()}
+              className="btn-primary w-full py-3 px-4 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2 transition-all duration-200 disabled:opacity-50"
+            >
+              {manualVerifyLoading ? (
+                <div className="flex items-center justify-center">
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                  Verifying...
+                </div>
+              ) : (
+                'Verify Code'
+              )}
+            </button>
+          </form>
+        </div>
+
         {/* Resend Email */}
         <div className="space-y-4">
-          <p className="text-sm text-secondary-gray">
-            Didn't receive the email? Check your spam folder or{' '}
+          <div className="text-center space-y-3">
+            <p className="text-sm text-secondary-gray">
+              Didn't receive the code? Check your spam folder.
+            </p>
             <button
               onClick={handleResendVerification}
               disabled={resendLoading || !email}
-              className="text-teal-accent hover:text-teal-light font-medium disabled:opacity-50"
+              className="inline-flex items-center justify-center px-6 py-2.5 text-sm font-medium text-teal-accent bg-white border border-teal-accent rounded-lg hover:bg-teal-accent hover:text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-accent transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
             >
-              {resendLoading ? 'Sending...' : 'resend it'}
+              {resendLoading ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
+                  Sending...
+                </>
+              ) : (
+                'Resend Code'
+              )}
             </button>
-          </p>
+          </div>
 
           <Link
             href="/login"
