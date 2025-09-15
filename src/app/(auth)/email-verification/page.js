@@ -1,50 +1,69 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { verifyEmail, resendVerification } from '@/lib/api-clients/auth';
+import { verifyLoginCode, resendLoginCode } from '@/lib/api-clients/auth';
 import useUserStore from '@/store/userStore';
+import toast from 'react-hot-toast';
 
 function EmailVerificationContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { setUser, isOnboarded } = useUserStore();
+  const { setUser } = useUserStore();
   const email = searchParams.get('email');
-  const token = searchParams.get('token');
 
+  const [code, setCode] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
-  const [resendSuccess, setResendSuccess] = useState(false);
 
-  useEffect(() => {
-    if (token) {
-      handleVerifyEmail(token);
+  const handleCodeChange = (index, value) => {
+    if (!/^\d?$/.test(value)) return; // only single digit numbers
+    const newCode = [...code];
+    newCode[index] = value;
+    setCode(newCode);
+
+    if (value && index < 5) {
+      const nextInput = document.getElementById(`code-${index + 1}`);
+      if (nextInput) nextInput.focus();
     }
-  }, [token]);
+  };
 
-  const handleVerifyEmail = async (verificationToken) => {
+  const handleKeyDown = (index, e) => {
+    if (e.key === 'Backspace' && !code[index] && index > 0) {
+      const prevInput = document.getElementById(`code-${index - 1}`);
+      if (prevInput) prevInput.focus();
+    }
+  };
+
+  const handleVerifyLoginCode = async () => {
+    const verificationCode = code.join('');
+    if (verificationCode.length !== 6) {
+      setError('Please enter the complete 6-digit code');
+      toast.error('Please enter the complete 6-digit code');
+      return;
+    }
+
     setLoading(true);
     setError('');
 
     try {
-      await verifyEmail(verificationToken);
-      setSuccess(true);
-      // Check if user has completed onboarding using Zustand state
-      if (!isOnboarded) {
-        // First-time user - redirect to onboarding
-        router.push('/onboarding');
-      } else {
-        // Returning user - redirect to dashboard
-        router.push('/dashboard');
+      const response = await verifyLoginCode(email, verificationCode);
+      if (response.data) {
+        setUser(response.data.user);
+        toast.success('Login successful! 🎉');
+
+        // Role-based navigation
+        if (response.data.user.role === 'admin') {
+          router.push('/admin/dashboard');
+        } else {
+          router.push('/dashboard');
+        }
       }
-      setTimeout(() => {
-        router.push('/login');
-      }, 3000);
-    } catch (error) {
-      setError(error.message);
+    } catch (err) {
+      setError(err.message || 'Verification failed');
+      toast.error(err.message || 'Verification failed');
     } finally {
       setLoading(false);
     }
@@ -52,145 +71,118 @@ function EmailVerificationContent() {
 
   const handleResendVerification = async () => {
     if (!email) {
-      setError('Email is required to resend verification');
+      toast.error('Email is required');
       return;
     }
 
     setResendLoading(true);
     setError('');
-    setResendSuccess(false);
 
     try {
-      await resendVerification(email);
-      setResendSuccess(true);
-    } catch (error) {
-      setError(error.message);
+      await resendLoginCode(email);
+      toast.success('Verification code resent successfully!');
+    } catch (err) {
+      toast.error(err.message || 'Failed to resend code');
     } finally {
       setResendLoading(false);
     }
   };
 
-  if (loading) {
-    return (
-      <div>
-        {/* Logo/Brand */}
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-primary-blue">
-            INVENTORY
-          </h1>
-          <p className="text-secondary-gray mt-2">Verifying your email</p>
-        </div>
-
-        {/* Loading State */}
-        <div className="text-center">
-          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-info-light mb-6">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-blue"></div>
-          </div>
-
-          <h2 className="text-xl font-semibold text-charcoal mb-4">Verifying...</h2>
-
-          <p className="text-secondary-gray">
-            Please wait while we verify your email address.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (success) {
-    return (
-      <div>
-        {/* Logo/Brand */}
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-primary-blue">
-            INVENTORY
-          </h1>
-          <p className="text-secondary-gray mt-2">Email verified successfully</p>
-        </div>
-
-        {/* Success Message */}
-        <div className="text-center">
-          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-success-light mb-6">
-            <svg className="h-8 w-8 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
-          </div>
-
-          <h2 className="text-xl font-semibold text-charcoal mb-4">Account Created!</h2>
-
-          <p className="text-secondary-gray mb-8">
-            Your account has been created successfully. You can now sign in with your credentials.
-          </p>
-
-          <Link
-            href="/login"
-            className="btn-primary inline-block w-full py-3 px-4 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2 transition-all duration-200 text-center"
-          >
-            Continue to Sign In
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div>
-      {/* Logo/Brand */}
+      {/* Logo */}
       <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold text-primary-blue">
-          INVENTORY
-        </h1>
-        <p className="text-secondary-gray mt-2">Verify your email</p>
+        <h1 className="text-3xl font-bold text-primary-blue">INVENTORY</h1>
+        <p className="text-secondary-gray mt-2">Enter verification code</p>
       </div>
 
-      {/* Main Content */}
+      {/* Icon */}
       <div className="text-center">
         <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-info-light mb-6">
-          <svg className="h-8 w-8 text-primary-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          <svg
+            className="h-8 w-8 text-primary-blue"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+            />
           </svg>
         </div>
 
-        <h2 className="text-xl font-semibold text-charcoal mb-4">Check your email</h2>
+        <h2 className="text-xl font-semibold text-charcoal mb-4">
+          Verify your login
+        </h2>
 
         <p className="text-secondary-gray mb-8">
-          {email ? (
-            <>We've sent a verification link to <strong>{email}</strong>. Please check your email and click the link to verify your account.</>
-          ) : (
-            'We\'ve sent a verification link to your email address. Please check your email and click the link to verify your account.'
-          )}
+          We&apos;ve sent a 6-digit verification code to{' '}
+          <strong>{email}</strong>. Enter the code below to complete your login.
         </p>
 
-        {/* Error Message */}
+        {/* Error */}
         {error && (
           <div className="mb-6 p-4 bg-error-light border border-error rounded-lg">
             <p className="text-error-dark text-sm">{error}</p>
           </div>
         )}
 
-        {/* Success Message for Resend */}
-        {resendSuccess && (
-          <div className="mb-6 p-4 bg-success-light border border-success rounded-lg">
-            <p className="text-success-dark text-sm">Verification email sent successfully!</p>
-          </div>
-        )}
+        {/* OTP Input */}
+        <div className="flex justify-center gap-3 mb-8">
+          {code.map((digit, index) => (
+            <input
+              key={index}
+              id={`code-${index}`}
+              type="text"
+              maxLength="1"
+              value={digit}
+              onChange={(e) => handleCodeChange(index, e.target.value)}
+              onKeyDown={(e) => handleKeyDown(index, e)}
+              className="w-12 h-12 text-center text-xl font-semibold border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors focus:outline-none text-gray-800"
+              placeholder="0"
+            />
+          ))}
+        </div>
 
-        {/* Resend Email */}
+        {/* Verify Button */}
+        <button
+          onClick={handleVerifyLoginCode}
+          disabled={loading || code.join('').length !== 6}
+          className="btn-primary w-full py-3 px-4 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2 transition-all duration-200 disabled:opacity-50 mb-6"
+        >
+          {loading ? (
+            <div className="flex items-center justify-center">
+              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+              Verifying...
+            </div>
+          ) : (
+            'Verify & Sign In'
+          )}
+        </button>
+
+        {/* Resend */}
         <div className="space-y-4">
           <p className="text-sm text-secondary-gray">
-            Didn't receive the email? Check your spam folder or{' '}
+            Didn&apos;t receive the code? Check your spam folder or{' '}
             <button
               onClick={handleResendVerification}
-              disabled={resendLoading || !email}
+              disabled={resendLoading}
               className="text-teal-accent hover:text-teal-light font-medium disabled:opacity-50"
             >
               {resendLoading ? 'Sending...' : 'resend it'}
             </button>
           </p>
 
+          <p className="text-xs text-secondary-gray">
+            Code expires in 10 minutes
+          </p>
+
           <Link
             href="/login"
-            className="btn-primary inline-block w-full py-3 px-4 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2 transition-all duration-200 text-center"
+            className="text-sm text-teal-accent hover:text-teal-light font-medium"
           >
             Back to Sign In
           </Link>
@@ -202,21 +194,17 @@ function EmailVerificationContent() {
 
 export default function EmailVerificationPage() {
   return (
-    <Suspense fallback={
-      <div>
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-primary-blue">
-            INVENTORY
-          </h1>
-          <p className="text-secondary-gray mt-2">Loading...</p>
-        </div>
+    <Suspense
+      fallback={
         <div className="text-center">
-          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-info-light mb-6">
+          <h1 className="text-3xl font-bold text-primary-blue">INVENTORY</h1>
+          <p className="text-secondary-gray mt-2">Loading...</p>
+          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-info-light mt-6">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-blue"></div>
           </div>
         </div>
-      </div>
-    }>
+      }
+    >
       <EmailVerificationContent />
     </Suspense>
   );

@@ -9,7 +9,7 @@ import toast from 'react-hot-toast';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { setUser, isOnboarded } = useUserStore();
+  const { setUser } = useUserStore();
   const [formData, setFormData] = useState({
     email: '',
     password: ''
@@ -33,12 +33,22 @@ export default function LoginPage() {
       const response = await login(formData.email, formData.password);
 
       if (response.data) {
-        // Store user data using Zustand
-        setUser(response.data.user);
+        if (response.data.requiresVerification) {
+          // Redirect to email verification with email parameter
+          toast.success('Verification code sent to your email! 📧');
+          router.push(`/email-verification?email=${encodeURIComponent(response.data.email)}&type=login`);
+        } else {
+          // Store user data using Zustand
+          setUser(response.data.user);
+          toast.success('Login successful! 🎉');
 
-        toast.success('Login successful! 🎉');
-
-        router.push("/email-verification")
+          // Role-based navigation
+          if (response.data.user.role === 'admin') {
+            router.push('/admin/dashboard');
+          } else {
+            router.push('/dashboard');
+          }
+        }
       } else {
         const errorMsg = response.error || 'Login failed';
         setError(errorMsg);
