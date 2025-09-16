@@ -43,7 +43,7 @@ export const getMe = async () => {
   }
 };
 
-export const logout = async () => {
+export const logoutUser = async () => {
   try {
     const response = await privateAxios.post("/auth/logout");
     return response.data;
@@ -80,19 +80,6 @@ export const resetPassword = async (token, password) => {
   }
 };
 
-export const verifyEmail = async (token) => {
-  try {
-    const response = await publicAxios.post("/auth/verify-email", {
-      token,
-    });
-
-    return response.data;
-  } catch (error) {
-    const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Failed to verify email';
-    throw new Error(errorMessage);
-  }
-};
-
 export const verifyEmailCode = async (email, code) => {
   try {
     const response = await publicAxios.post('/auth/verify-code', {
@@ -109,13 +96,25 @@ export const verifyEmailCode = async (email, code) => {
 
 export const resendVerification = async (email) => {
   try {
-    const response = await publicAxios.post("/auth/resend-verification", {
+    const response = await publicAxios.post("/auth/verify-login", {
       email,
+      code,
     });
 
     return response.data;
   } catch (error) {
-    const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Failed to resend verification email';
+    const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Failed to verify login code';
+    throw new Error(errorMessage);
+  }
+};
+
+export const resendLoginCode = async (email) => {
+  try {
+    const response = await publicAxios.post("/auth/resend-login-code", { email });
+    return response.data;
+  } catch (error) {
+    const errorMessage =
+      error.response?.data?.error || error.response?.data?.message || 'Failed to resend code';
     throw new Error(errorMessage);
   }
 };
