@@ -4,10 +4,12 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { register } from '@/lib/api-clients/auth';
+import useUserStore from '@/store/userStore';
 import toast from 'react-hot-toast';
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { setAuth } = useUserStore();
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -59,9 +61,30 @@ export default function RegisterPage() {
         formData.password
       );
 
-      // Registration successful
-      toast.success('Account registered successfully! 🎉');
-      router.push('/email-verification?email=' + encodeURIComponent(formData.email));
+      if (response && response.data) {
+        const { user, token } = response.data;
+
+        if (token) {
+          setAuth(user, token);
+          try {
+            await fetch('/api/set-token', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ token }),
+            });
+          } catch (err) {
+            console.warn('Failed to set token cookie', err);
+          }
+        }
+
+  toast.success(response.message || 'Account registered successfully! 🎉');
+  // After successful registration, send user to email verification page
+  router.push('/email-verification?email=' + encodeURIComponent(user.email));
+      } else {
+        const errorMsg = response?.error || response?.message || 'Registration failed';
+        setError(errorMsg);
+        toast.error(errorMsg);
+      }
     } catch (error) {
       const errorMsg = error.message || 'Network error. Please try again.';
       setError(errorMsg);

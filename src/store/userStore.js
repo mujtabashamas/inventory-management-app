@@ -15,10 +15,23 @@ const useUserStore = create(
       setUser: (user) => set({ user }),
       setToken: (token) => set({ token }),
       setAuth: (user, token) => set({ user, token }),
-      logout: () => set({
-        user: null,
-        token: null,
-      }),
+      logout: async () => {
+        // Clear Zustand state
+        set({
+          user: null,
+          token: null,
+        });
+        
+        // Clear HTTP-only cookie
+        try {
+          await fetch('/api/logout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+          });
+        } catch (error) {
+          console.warn('Failed to clear server-side token:', error);
+        }
+      },
 
       // New Onboarding Actions
       setOnboardingData: (data) => set({ onboardingData: data }),

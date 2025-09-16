@@ -1,28 +1,36 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useState, useEffect, Suspense, useRef } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { resetPassword } from '@/lib/api-clients/auth';
 import toast from 'react-hot-toast';
 
 function ResetPasswordContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
-
+  const email = searchParams.get('email');
+  
   const [formData, setFormData] = useState({
     password: '',
     confirmPassword: ''
   });
+  // For code-based reset when token isn't provided
+  const [codeDigits, setCodeDigits] = useState(['', '', '', '', '', '']);
+  const codeRefs = useRef([]);
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
 
+  // Initialize refs array
   useEffect(() => {
-    if (!token) {
-      setError('Invalid or missing reset token');
+    codeRefs.current = codeRefs.current.slice(0, 6);
+  }, []);
+
+  useEffect(() => {
+    if (!token && !email) {
+      setError('Invalid or missing reset token or email');
     }
-  }, [token]);
+  }, [token, email]);
 
   const handleChange = (e) => {
     setFormData({
@@ -52,60 +60,45 @@ function ResetPasswordContent() {
     setLoading(true);
 
     try {
-      const response = await resetPassword(token, formData.password);
+      // Use token if available, otherwise use 6-digit code
+      const resetToken = token || codeDigits.join('');
+      
+      if (!resetToken || (!token && resetToken.length !== 6)) {
+        setError('Please enter the 6-digit reset code');
+        setLoading(false);
+        return;
+      }
 
-      if (response.data) {
-        setSuccess(true);
+      const response = await fetch('http://localhost:3000/api/auth/reset-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          token: resetToken,
+          password: formData.password
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
         toast.success('Password reset successfully!');
+        // Redirect to login page immediately
+        router.push('/login');
       } else {
-        const errorMsg = response.error || 'Failed to reset password';
+        const errorMsg = data.message || 'Failed to reset password';
         setError(errorMsg);
         toast.error(errorMsg);
       }
     } catch (error) {
-      const errorMsg = error.message || 'Network error. Please try again.';
+      const errorMsg = 'Network error. Please try again.';
       setError(errorMsg);
       toast.error(errorMsg);
     } finally {
       setLoading(false);
     }
   };
-
-  if (success) {
-    return (
-      <div>
-        {/* Logo/Brand */}
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-primary-blue">
-            INVENTORY
-          </h1>
-          <p className="text-secondary-gray mt-2">Password reset successful</p>
-        </div>
-
-        {/* Success Message */}
-        <div className="text-center">
-          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-success-light mb-6">
-            <svg className="h-8 w-8 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
-          </div>
-
-          <h2 className="text-xl font-semibold text-charcoal mb-4">Password updated!</h2>
-
-          <p className="text-secondary-gray mb-8">
-            Your password has been successfully updated. You can now sign in with your new password.
-          </p>
-
-          <Link
-            href="/login"
-            className="btn-primary inline-block w-full py-3 px-4 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2 transition-all duration-200 text-center"
-          >
-            Sign In
-          </Link>
-        </div>
-      </div>
-    );
-  }
 
   if (!token) {
     return (
@@ -115,29 +108,152 @@ function ResetPasswordContent() {
           <h1 className="text-3xl font-bold text-primary-blue">
             INVENTORY
           </h1>
-          <p className="text-secondary-gray mt-2">Invalid reset link</p>
+          <p className="text-secondary-gray mt-2">Enter reset code</p>
         </div>
 
         {/* Error Message */}
-        <div className="text-center">
-          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-error-light mb-6">
-            <svg className="h-8 w-8 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+        {error && (
+          <div className="mb-6 p-4 bg-error-light border border-error rounded-lg">
+            <p className="text-error-dark text-sm">{error}</p>
           </div>
+        )}
 
-          <h2 className="text-xl font-semibold text-charcoal mb-4">Invalid or expired link</h2>
-
+        <div className="text-center">
           <p className="text-secondary-gray mb-8">
-            This password reset link is invalid or has expired. Please request a new one.
+            Enter the 6-digit code we sent to <strong>{email}</strong> and create a new password.
           </p>
 
-          <Link
-            href="/forgot-password"
-            className="btn-primary inline-block w-full py-3 px-4 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2 transition-all duration-200 text-center"
-          >
-            Request New Reset Link
-          </Link>
+          {/* Form for entering code + new password */}
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <label className="block text-sm font-medium text-charcoal mb-2">Reset Code</label>
+              <div className="flex gap-2 justify-center mb-4">
+                {codeDigits.map((digit, index) => (
+                  <input
+                    key={index}
+                    ref={(el) => (codeRefs.current[index] = el)}
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]"
+                    maxLength={1}
+                    value={digit}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck="false"
+                    onChange={(e) => {
+                      // Only allow single digits
+                      const val = e.target.value.replace(/[^0-9]/g, '');
+                      if (val.length > 1) return; // Prevent multiple characters
+                      
+                      const newDigits = [...codeDigits];
+                      newDigits[index] = val;
+                      setCodeDigits(newDigits);
+                      
+                      // Move to next input if current input has value and not the last input
+                      if (val && index < 5) {
+                        setTimeout(() => codeRefs.current[index + 1]?.focus(), 0);
+                      }
+                      // If last input is filled, blur it to remove focus
+                      if (val && index === 5) {
+                        setTimeout(() => codeRefs.current[index]?.blur(), 0);
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Backspace') {
+                        if (!codeDigits[index] && index > 0) {
+                          // If current box is empty and backspace is pressed, go to previous box
+                          codeRefs.current[index - 1]?.focus();
+                        } else if (codeDigits[index]) {
+                          // If current box has value, clear it first
+                          const newDigits = [...codeDigits];
+                          newDigits[index] = '';
+                          setCodeDigits(newDigits);
+                        }
+                      }
+                    }}
+                    onPaste={(e) => {
+                      e.preventDefault();
+                      const paste = e.clipboardData.getData('text');
+                      const digits = paste.replace(/[^0-9]/g, '').slice(0, 6).split('');
+                      
+                      const newDigits = [...codeDigits];
+                      digits.forEach((digit, i) => {
+                        if (i < 6) newDigits[i] = digit;
+                      });
+                      setCodeDigits(newDigits);
+                      
+                      // Focus the next empty box or blur if all filled
+                      const nextEmptyIndex = newDigits.findIndex(d => d === '');
+                      if (nextEmptyIndex !== -1) {
+                        codeRefs.current[nextEmptyIndex]?.focus();
+                      } else {
+                        codeRefs.current[5]?.blur();
+                      }
+                    }}
+                    className="w-12 h-12 text-center border border-gray-300 text-black rounded-md focus:outline-none focus:border-gray-400 transition-colors bg-white"
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="password" className="block text-sm font-medium text-charcoal mb-2">
+                New Password
+              </label>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                required
+                className="w-full px-4 py-3 border border-light-gray text-black rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
+                placeholder="Enter new password"
+              />
+              <p className="text-xs text-secondary-gray mt-1">Must be at least 8 characters long</p>
+            </div>
+
+            <div>
+              <label htmlFor="confirmPassword" className="block text-sm font-medium text-charcoal mb-2">
+                Confirm New Password
+              </label>
+              <input
+                type="password"
+                id="confirmPassword"
+                name="confirmPassword"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                required
+                className="w-full px-4 py-3 border border-light-gray text-black rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
+                placeholder="Confirm new password"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn-primary w-full py-3 px-4 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2 transition-all duration-200 disabled:opacity-50"
+            >
+              {loading ? (
+                <div className="flex items-center justify-center">
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                  Updating password...
+                </div>
+              ) : (
+                'Update Password'
+              )}
+            </button>
+          </form>
+
+          {/* Back to login */}
+          <div className="mt-6 text-center">
+            <Link
+              href="/login"
+              className="text-teal-accent hover:text-teal-light font-medium text-sm"
+            >
+              ← Back to Sign In
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -173,7 +289,7 @@ function ResetPasswordContent() {
             value={formData.password}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors focus:outline-none text-gray-800"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
             placeholder="Enter new password"
           />
           <p className="text-xs text-secondary-gray mt-1">Must be at least 8 characters long</p>
@@ -190,7 +306,7 @@ function ResetPasswordContent() {
             value={formData.confirmPassword}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors focus:outline-none text-gray-800"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
             placeholder="Confirm new password"
           />
         </div>

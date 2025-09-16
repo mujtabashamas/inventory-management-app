@@ -3,13 +3,13 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { login } from '@/lib/api-clients/auth';
+import { login, getMe } from '@/lib/api-clients/auth';
 import useUserStore from '@/store/userStore';
 import toast from 'react-hot-toast';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { setUser, isOnboarded } = useUserStore();
+  const { setAuth, onboarded } = useUserStore();
   const [formData, setFormData] = useState({
     email: '',
     password: ''
@@ -32,26 +32,47 @@ export default function LoginPage() {
     try {
       const response = await login(formData.email, formData.password);
 
-      if (response.data) {
-        // Store user data using Zustand
-        setUser(response.data.user);
+      // Backend usually returns { message, data: { user, token }, error }
+      let user = response?.data?.user;
+      let token = response?.data?.token;
 
-
-       const response = await fetch('/api/set-token', {
-        method: 'POST',
-        body: JSON.stringify({ token: result.data.token }),
-      });
-      const responseData = await response.json();
-      if (!responseData.data) {
-        toast.error(responseData?.data?.error || 'Something went wrong');
-        return;
+      // If backend didn't return data but returned a success message, try to recover by calling getMe
+      if (!user && response?.message && /login successful/i.test(response.message)) {
+        try {
+          const meResp = await getMe();
+          user = meResp?.data?.user || null;
+        } catch (meErr) {
+          // ignore - we'll handle below
+        }
       }
 
-      toast.success('Login successful! 🎉');
+      if (user) {
+        // Store user and token (token may be null if cookie-based)
+        setAuth(user, token || null);
 
-        router.push("/email-verification")
+        // Best-effort: set token cookie if token present
+        if (token) {
+          try {
+            await fetch('/api/set-token', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ token }),
+            });
+          } catch (cookieErr) {
+            console.warn('Failed to set token cookie', cookieErr);
+          }
+        }
+
+        // Clear any previous error
+        setError('');
+
+  // Use explicit check icon (JSX) to avoid styling being interpreted as error
+  toast.success(response?.message || 'Login successful!', { icon: <span>✅</span> });
+
+  // Always go to dashboard after successful login
+  router.push('/dashboard');
       } else {
-        const errorMsg = response.error || 'Login failed';
+        const errorMsg = response?.error || response?.message || 'Login failed';
         setError(errorMsg);
         toast.error(errorMsg);
       }

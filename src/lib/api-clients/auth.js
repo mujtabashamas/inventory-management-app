@@ -93,6 +93,20 @@ export const verifyEmail = async (token) => {
   }
 };
 
+export const verifyEmailCode = async (email, code) => {
+  try {
+    const response = await publicAxios.post('/auth/verify-code', {
+      email,
+      code,
+    });
+
+    return response.data;
+  } catch (error) {
+    const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Failed to verify email code';
+    throw new Error(errorMessage);
+  }
+};
+
 export const resendVerification = async (email) => {
   try {
     const response = await publicAxios.post("/auth/resend-verification", {

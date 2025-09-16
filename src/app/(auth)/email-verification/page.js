@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { verifyEmail, resendVerification } from '@/lib/api-clients/auth';
+import { verifyEmail, verifyEmailCode, resendVerification } from '@/lib/api-clients/auth';
 import useUserStore from '@/store/userStore';
 
 function EmailVerificationContent() {
@@ -18,7 +18,8 @@ function EmailVerificationContent() {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
   const [resendSuccess, setResendSuccess] = useState(false);
-  const [verificationCode, setVerificationCode] = useState('');
+  const [digits, setDigits] = useState(Array(6).fill(''));
+  const refs = useRef([]);
   const [manualVerifyLoading, setManualVerifyLoading] = useState(false);
 
   useEffect(() => {
@@ -33,18 +34,9 @@ function EmailVerificationContent() {
 
     try {
       await verifyEmail(verificationToken);
-      setSuccess(true);
-      // Check if user has completed onboarding using Zustand state
-      if (!onboarded) {
-        // First-time user - redirect to onboarding
-        router.push('/onboarding');
-      } else {
-        // Returning user - redirect to dashboard
-        router.push('/dashboard');
-      }
-      setTimeout(() => {
-        router.push('/login');
-      }, 3000);
+  setSuccess(true);
+  // After verification, send first-time users to onboarding
+  router.push('/onboarding');
     } catch (error) {
       setError(error.message);
     } finally {
@@ -74,8 +66,9 @@ function EmailVerificationContent() {
 
   const handleManualVerify = async (e) => {
     e.preventDefault();
-    if (!verificationCode.trim()) {
-      setError('Please enter the verification code');
+    const code = digits.join('');
+    if (!code || code.length < 6) {
+      setError('Please enter the 6-digit verification code');
       return;
     }
 
@@ -83,19 +76,11 @@ function EmailVerificationContent() {
     setError('');
 
     try {
-      await verifyEmail(verificationCode.trim());
-      setSuccess(true);
-      // Check if user has completed onboarding using Zustand state
-      if (!onboarded) {
-        // First-time user - redirect to onboarding
-        router.push('/onboarding');
-      } else {
-        // Returning user - redirect to dashboard
-        router.push('/dashboard');
-      }
-      setTimeout(() => {
-        router.push('/login');
-      }, 3000);
+      // Use the new API that accepts email + code
+      await verifyEmailCode(email, code);
+  setSuccess(true);
+  // After manual verification, send first-time users to onboarding
+  router.push('/onboarding');
     } catch (error) {
       setError(error.message);
     } finally {
@@ -212,23 +197,59 @@ function EmailVerificationContent() {
         <div className="mb-8">
           <form onSubmit={handleManualVerify} className="space-y-4">
             <div>
-              <label htmlFor="verificationCode" className="block text-sm font-medium text-charcoal mb-2">
+              <label className="block text-sm font-medium text-charcoal mb-2">
                 Enter verification code
               </label>
-              <input
-                type="text"
-                id="verificationCode"
-                value={verificationCode}
-                onChange={(e) => setVerificationCode(e.target.value)}
-                placeholder="Enter 6-digit code"
-                className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors text-gray-800 focus:outline-none text-center text-lg tracking-widest"
-                maxLength={6}
-                disabled={manualVerifyLoading}
-              />
+
+              <div
+                className="flex items-center justify-center gap-3"
+                onPaste={(e) => {
+                  const paste = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+                  if (!paste) return;
+                  const next = Array(6).fill('');
+                  for (let i = 0; i < paste.length; i++) next[i] = paste[i];
+                  setDigits(next);
+                  // focus the next empty input
+                  const firstEmpty = paste.length < 6 ? paste.length : 5;
+                  setTimeout(() => refs.current[firstEmpty]?.focus(), 0);
+                }}
+              >
+                {digits.map((d, i) => (
+                  <input
+                    key={i}
+                    ref={(el) => (refs.current[i] = el)}
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={1}
+                    value={d}
+                    onChange={(e) => {
+                      const val = e.target.value.replace(/\D/g, '').slice(-1);
+                      const next = [...digits];
+                      next[i] = val;
+                      setDigits(next);
+                      if (val && refs.current[i + 1]) refs.current[i + 1].focus();
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Backspace' && !digits[i] && i > 0) {
+                        const prev = [...digits];
+                        prev[i - 1] = '';
+                        setDigits(prev);
+                        refs.current[i - 1]?.focus();
+                      }
+                      if (e.key === 'ArrowLeft' && i > 0) refs.current[i - 1]?.focus();
+                      if (e.key === 'ArrowRight' && i < 5) refs.current[i + 1]?.focus();
+                    }}
+                    className="w-12 h-12 text-center text-lg font-medium border border-light-gray  text-black rounded-md focus:ring-2 focus:ring-primary-blue" 
+                    disabled={manualVerifyLoading}
+                  />
+                ))}
+              </div>
             </div>
+
             <button
               type="submit"
-              disabled={manualVerifyLoading || !verificationCode.trim()}
+              disabled={manualVerifyLoading || !digits.every((c) => c)}
               className="btn-primary w-full py-3 px-4 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2 transition-all duration-200 disabled:opacity-50"
             >
               {manualVerifyLoading ? (
