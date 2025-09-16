@@ -66,11 +66,21 @@ export default function LoginPage() {
         // Clear any previous error
         setError('');
 
-  // Use explicit check icon (JSX) to avoid styling being interpreted as error
-  toast.success(response?.message || 'Login successful!', { icon: <span>✅</span> });
+        // Use explicit check icon (JSX) to avoid styling being interpreted as error
+        toast.success(response?.message || 'Login successful!', { icon: <span>✅</span> });
 
-  // Always go to dashboard after successful login
-  router.push('/dashboard');
+        // Debug: Log user object to see what role is being returned
+        console.log('User object after login:', user);
+        console.log('User role:', user.role);
+
+        // Role-based redirect after successful login
+        if (user.role === 'admin') {
+          console.log('Redirecting admin to admin dashboard');
+          router.push('/admin/dashboard');
+        } else {
+          console.log('Redirecting user to regular dashboard');
+          router.push('/dashboard');
+        }
       } else {
         const errorMsg = response?.error || response?.message || 'Login failed';
         setError(errorMsg);

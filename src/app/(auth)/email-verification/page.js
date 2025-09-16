@@ -16,6 +16,7 @@ function EmailVerificationContent() {
   const [code, setCode] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
   const [resendSuccess, setResendSuccess] = useState(false);
   const [digits, setDigits] = useState(Array(6).fill(''));
@@ -54,10 +55,11 @@ function EmailVerificationContent() {
     setError('');
 
     try {
-      await verifyEmail(verificationToken);
-  setSuccess(true);
-  // After verification, send first-time users to onboarding
-  router.push('/onboarding');
+      // Use the email + code verification instead of token
+      await verifyEmailCode(email, verificationCode);
+      setSuccess(true);
+      // After verification, send first-time users to onboarding
+      router.push('/onboarding');
     } catch (error) {
       setError(error.message);
     } finally {
@@ -75,7 +77,7 @@ function EmailVerificationContent() {
     setError('');
 
     try {
-      await resendLoginCode(email);
+      await resendVerification(email);
       toast.success('Verification code resent successfully!');
     } catch (err) {
       toast.error(err.message || 'Failed to resend code');

@@ -10,16 +10,19 @@ const useUserStore = create(
       onboardingData: null,
       onboarded: false,
       bonusPoints: 0,
+      isInitialized: false,
 
       // Actions
       setUser: (user) => set({ user }),
       setToken: (token) => set({ token }),
       setAuth: (user, token) => set({ user, token }),
+      setInitialized: (isInitialized) => set({ isInitialized }),
       logout: async () => {
         // Clear Zustand state
         set({
           user: null,
           token: null,
+          isInitialized: true, // Keep initialized state
         });
         
         // Clear HTTP-only cookie
@@ -51,6 +54,7 @@ const useUserStore = create(
         onboardingData: state.onboardingData,
         onboarded: state.onboarded,
         bonusPoints: state.bonusPoints,
+        isInitialized: state.isInitialized,
       })
     }
   )

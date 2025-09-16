@@ -14,13 +14,11 @@ export default function DashboardPage() {
       router.push('/login'); // not logged in
     } else if (user.role === 'admin') {
       router.push('/admin/dashboard'); // admin should use admin dashboard
-    } else if (!isOnboarded) {
-      router.push('/onboarding'); // logged in but not onboarded
     }
-  }, [user, isOnboarded, router]);
+  }, [user, router]);
 
   // Show loading while checking authentication
-  if (!user || user.role === 'admin' || !isOnboarded) {
+  if (!user || user.role === 'admin') {
     return (
       <div className="min-h-screen bg-page flex items-center justify-center">
         <div className="text-center">
