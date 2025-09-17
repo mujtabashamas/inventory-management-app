@@ -221,13 +221,13 @@ const MegaPanel = ({ item }) => {
 
 export default function Header() {
   const pathname = usePathname();
-  const { logout } = useUserStore();
+  const { logout, user } = useUserStore();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeMenu, setActiveMenu] = useState(null);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
-  // Check if we're on dashboard page
+  // Check if we're on dashboard page (kept for legacy checks)
   const isDashboard = pathname === '/dashboard';
 
   const handleLogout = async () => {
@@ -297,8 +297,8 @@ export default function Header() {
     >
       {/* Main Header */}
       <div className='border-b border-white/5'>
-        <div className='container mx-auto px-4'>
-          <div className='flex justify-between items-center py-4'>
+        <div className='w-full px-4 lg:px-8'>
+          <div className='flex justify-between items-center py-4 max-w-screen-2xl mx-auto'>
             {/* Logo Section - Always visible */}
             <Link href='/' className='flex items-center group'>
               <div className='relative'>
@@ -320,8 +320,8 @@ export default function Header() {
               </div>
             </Link>
 
-            {/* Dashboard Header - Logout button + Icon dropdown */}
-            {isDashboard ? (
+            {/* Signed-in Header - Sign out + user dropdown (logo stays left) */}
+            {user ? (
               <div className='flex items-center space-x-3'>
                 {/* Logout Button */}
                 <button
@@ -513,14 +513,14 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Mega Menu Dropdown - Only show for public pages */}
-      {activeMenu !== null && !isDashboard && (
+  {/* Mega Menu Dropdown - Only show for public pages */}
+  {activeMenu !== null && !user && (
         <div
           className='absolute top-full left-0 right-0 bg-white shadow-2xl border-t border-gray-100'
           onMouseEnter={() => setActiveMenu(activeMenu)}
           onMouseLeave={() => setActiveMenu(null)}
         >
-          <div className='container mx-auto p-8'>
+          <div className='w-full p-8'>
             <div className='max-w-6xl mx-auto'>
               <MegaPanel item={MENU[activeMenu]} />
             </div>
@@ -528,10 +528,10 @@ export default function Header() {
         </div>
       )}
 
-      {/* Mobile menu - Only show for public pages */}
-      {isMenuOpen && !isDashboard && (
+  {/* Mobile menu - Only show for public pages */}
+  {isMenuOpen && !user && (
         <div className='lg:hidden fixed inset-0 top-[73px] bg-white z-40 overflow-y-auto'>
-          <div className='container mx-auto px-4 py-6'>
+          <div className='w-full px-4 py-6'>
             {/* Quick Actions */}
             <div className='grid grid-cols-2 gap-3 mb-8'>
               <Link
@@ -634,6 +634,8 @@ export default function Header() {
           </div>
         </div>
       )}
+
+      
     </header>
   );
 }

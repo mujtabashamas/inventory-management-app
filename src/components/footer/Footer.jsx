@@ -1,8 +1,16 @@
-// components/Footer.jsx
+"use client";
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 
 const Footer = () => {
+  const pathname = usePathname();
+
+  // Hide footer on any admin routes
+  if (pathname && pathname.startsWith('/admin')) {
+    return null;
+  }
+
   return (
     <footer className='bg-nav text-white'>
       <div className='container mx-auto px-6 py-16'>

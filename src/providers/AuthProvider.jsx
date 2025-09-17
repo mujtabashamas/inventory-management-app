@@ -1,3 +1,4 @@
+/*
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -55,3 +56,6 @@ export default function AuthProvider({ children }) {
 
   return children;
 }
+*/
+
+// AuthProvider is now commented out - authentication logic moved to userStore

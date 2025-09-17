@@ -1,12 +1,20 @@
 'use client';
 
+import { useEffect } from 'react';
 import useUserStore from '@/store/userStore';
 
 export default function DashboardPage() {
-  const { user, bonusPoints } = useUserStore();
+  const { user, bonusPoints, isInitialized, initializeAuth } = useUserStore();
+
+  useEffect(() => {
+    // Initialize auth if not already done
+    if (!isInitialized) {
+      initializeAuth();
+    }
+  }, [isInitialized, initializeAuth]);
 
   return (
-    <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
+    <div className='w-full px-6 sm:px-8 lg:px-12 py-8'>
       {/* Header */}
       <div className='mb-8'>
         <div className='bg-container-primary rounded-xl shadow-lg p-8 border border-light-gray'>

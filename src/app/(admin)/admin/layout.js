@@ -9,10 +9,17 @@ import useUserStore from '@/store/userStore';
 export default function AdminLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, isInitialized } = useUserStore();
+  const { user, isInitialized, isLoading, initializeAuth } = useUserStore();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   useEffect(() => {
+    // Initialize authentication when component mounts
+    if (!isInitialized && !isLoading) {
+      console.log("🚀 Starting auth initialization from admin layout");
+      initializeAuth();
+      return;
+    }
+
     // Wait for auth initialization first
     if (!isInitialized) {
       console.log("⏳ Auth not initialized yet, waiting...");
@@ -33,7 +40,7 @@ export default function AdminLayout({ children }) {
     }
 
     console.log("✅ User authenticated:", { user: !!user, role: user?.role });
-  }, [user, router, isInitialized]);
+  }, [user, router, isInitialized, isLoading, initializeAuth]);
 
   // Helper function to determine if a route is active
   const isActiveRoute = (route) => {
@@ -41,13 +48,13 @@ export default function AdminLayout({ children }) {
   };
 
   // Show loading while auth is being initialized
-  if (!isInitialized || user === null) {
+  if (!isInitialized || isLoading || user === null) {
     return (
       <div className='min-h-screen bg-page flex items-center justify-center'>
         <div className='text-center'>
           <div className='animate-spin rounded-full h-12 w-12 border-b-2 border-primary-blue mx-auto mb-4'></div>
           <p className='text-secondary-gray'>
-            {!isInitialized ? 'Initializing...' : 'Loading...'}
+            {!isInitialized ? 'Initializing...' : isLoading ? 'Loading...' : 'Authenticating...'}
           </p>
         </div>
       </div>
@@ -68,7 +75,8 @@ export default function AdminLayout({ children }) {
   }
 
   return (
-    <div className='min-h-screen bg-page flex'>
+    <div className='min-h-screen bg-page'>
+      <div className='flex'>
       {/* Sidebar */}
       <aside
         className={`${
@@ -338,7 +346,7 @@ export default function AdminLayout({ children }) {
 
         {/* User Info in Sidebar */}
         {!sidebarCollapsed && (
-          <div className='p-4 border-t border-primary-blue/20'>
+          <div className='p-4 border-t mb-120 border-primary-blue/20'>
             <div className='flex items-center space-x-3'>
               <div className='w-10 h-10 bg-teal-accent rounded-full flex items-center justify-center'>
                 <span className='text-white font-semibold text-sm'>
@@ -358,9 +366,10 @@ export default function AdminLayout({ children }) {
       </aside>
 
       {/* Main Content */}
-      <main className='flex-1 overflow-auto'>
-        {children}
+      <main className='flex-1 overflow-auto min-w-0'>
+        <div className='w-full'>{children}</div>
       </main>
+      </div>
     </div>
   );
 }

@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState,useEffect } from 'react';
 import useUserStore from '@/store/userStore';
 import toast from 'react-hot-toast';
 
 export default function UsersPage() {
-  const { user } = useUserStore();
+  const { user, isInitialized, initializeAuth } = useUserStore();
   const [users, setUsers] = useState([
     {
       id: 1,
@@ -63,6 +63,13 @@ export default function UsersPage() {
     role: 'user',
     password: ''
   });
+
+  useEffect(() => {
+    // Initialize auth if not already done
+    if (!isInitialized) {
+      initializeAuth();
+    }
+  }, [isInitialized, initializeAuth]);
 
   // Filter users based on search and role filter
   const filteredUsers = users.filter(user => {
@@ -124,7 +131,7 @@ export default function UsersPage() {
 
   return (
     <>
-      <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
+  <div className='w-full px-6 sm:px-8 lg:px-12 py-8'>
           {/* Header */}
           <div className='mb-8'>
             <div className='flex justify-between items-center'>
