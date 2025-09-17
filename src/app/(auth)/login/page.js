@@ -73,13 +73,19 @@ export default function LoginPage() {
         console.log('User object after login:', user);
         console.log('User role:', user.role);
 
-        // Role-based redirect after successful login
-        if (user.role === 'admin') {
-          console.log('Redirecting admin to admin dashboard');
-          router.push('/admin/dashboard');
+        // If user isn't verified, send them to the email verification flow
+        if (!user.isVerified) {
+          console.log('User not verified — redirecting to email verification');
+          router.push('/email-verification?email=' + encodeURIComponent(user.email));
         } else {
-          console.log('Redirecting user to regular dashboard');
-          router.push('/dashboard');
+          // Role-based redirect after successful login
+          if (user.role === 'admin') {
+            console.log('Redirecting admin to admin dashboard');
+            router.push('/admin/dashboard');
+          } else {
+            console.log('Redirecting user to regular dashboard');
+            router.push('/dashboard');
+          }
         }
       } else {
         const errorMsg = response?.error || response?.message || 'Login failed';

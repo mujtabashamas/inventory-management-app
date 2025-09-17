@@ -77,9 +77,14 @@ export default function RegisterPage() {
           }
         }
 
-  toast.success(response.message || 'Account registered successfully! 🎉');
-  // After successful registration, send user to email verification page
-  router.push('/email-verification?email=' + encodeURIComponent(user.email));
+        toast.success(response.message || 'Account registered successfully! 🎉');
+        // If the backend requires email verification, route to verification page
+        if (user && user.isVerified === false) {
+          router.push('/email-verification?email=' + encodeURIComponent(user.email));
+        } else if (user) {
+          // If already verified for some reason, proceed to onboarding or dashboard
+          router.push('/onboarding');
+        }
       } else {
         const errorMsg = response?.error || response?.message || 'Registration failed';
         setError(errorMsg);

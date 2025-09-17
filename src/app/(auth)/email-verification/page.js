@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { verifyEmail, verifyEmailCode, resendVerification } from '@/lib/api-clients/auth';
+import { verifyEmailCode, resendVerification } from '@/lib/api-clients/auth';
 import useUserStore from '@/store/userStore';
 import toast from 'react-hot-toast';
 

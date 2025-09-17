@@ -7,7 +7,8 @@ const Footer = () => {
   const pathname = usePathname();
 
   // Hide footer on any admin routes
-  if (pathname && pathname.startsWith('/admin')) {
+  // Hide footer on any admin routes or dashboard pages
+  if (pathname && (pathname.startsWith('/admin') || pathname.startsWith('/dashboard'))) {
     return null;
   }
 

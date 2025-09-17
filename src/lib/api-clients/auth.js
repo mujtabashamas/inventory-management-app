@@ -96,10 +96,8 @@ export const verifyEmailCode = async (email, code) => {
 
 export const resendVerification = async (email) => {
   try {
-    const response = await publicAxios.post("/auth/verify-login", {
-      email,
-      code,
-    });
+    // Backend exposes `/auth/resend-verification` to resend email verification codes
+    const response = await publicAxios.post('/auth/resend-verification', { email });
 
     return response.data;
   } catch (error) {
@@ -110,7 +108,9 @@ export const resendVerification = async (email) => {
 
 export const resendLoginCode = async (email) => {
   try {
-    const response = await publicAxios.post("/auth/resend-login-code", { email });
+    // If backend had a separate resend-login-code route we'd call it here.
+    // Fallback to `/auth/resend-verification` which will send a new code for the given email.
+    const response = await publicAxios.post('/auth/resend-verification', { email });
     return response.data;
   } catch (error) {
     const errorMessage =
