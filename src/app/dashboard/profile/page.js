@@ -1,40 +1,40 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import useUserStore from '@/store/userStore';
-import { getProfile, updateProfile } from '@/lib/api-clients/userAuth';
-import { changePassword } from '@/lib/api-clients/auth';
-import toast from 'react-hot-toast';
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import useUserStore from "@/store/userStore";
+import { getProfile, updateProfile } from "@/lib/api-clients/admin";
+import { changePassword } from "@/lib/api-clients/auth";
+import toast from "react-hot-toast";
 
 export default function ProfilePage() {
   const router = useRouter();
   const { user, isInitialized, isLoading, initializeAuth } = useUserStore();
-  
+
   // Profile state
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [editMode, setEditMode] = useState(false);
   const [updating, setUpdating] = useState(false);
-  
+
   // Profile form state
   const [profileForm, setProfileForm] = useState({
-    firstName: '',
-    lastName: '',
-    bio: '',
-    phone: '',
-    dateOfBirth: '',
-    address: '',
-    isPublic: false
+    firstName: "",
+    lastName: "",
+    bio: "",
+    phone: "",
+    dateOfBirth: "",
+    address: "",
+    isPublic: false,
   });
 
   // Password change state
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
   const [passwordForm, setPasswordForm] = useState({
-    oldPassword: '',
-    newPassword: '',
-    confirmPassword: ''
+    oldPassword: "",
+    newPassword: "",
+    confirmPassword: "",
   });
 
   // Initialize auth on mount
@@ -47,9 +47,9 @@ export default function ProfilePage() {
   // Redirect if not logged in (only after initialization)
   useEffect(() => {
     if (!isInitialized || isLoading) return; // Wait for initialization
-    
+
     if (!user) {
-      router.push('/login');
+      router.push("/login");
     }
   }, [user, router, isInitialized, isLoading]);
 
@@ -60,19 +60,21 @@ export default function ProfilePage() {
         setLoading(true);
         const response = await getProfile();
         const profileData = response.data.user;
-        
+
         setProfile(profileData);
         setProfileForm({
-          firstName: profileData.firstName || '',
-          lastName: profileData.lastName || '',
-          bio: profileData.bio || '',
-          phone: profileData.phone || '',
-          dateOfBirth: profileData.dateOfBirth ? profileData.dateOfBirth.split('T')[0] : '',
-          address: profileData.address || '',
-          isPublic: profileData.isPublic || false
+          firstName: profileData.firstName || "",
+          lastName: profileData.lastName || "",
+          bio: profileData.bio || "",
+          phone: profileData.phone || "",
+          dateOfBirth: profileData.dateOfBirth
+            ? profileData.dateOfBirth.split("T")[0]
+            : "",
+          address: profileData.address || "",
+          isPublic: profileData.isPublic || false,
         });
       } catch (error) {
-        toast.error(error.message || 'Failed to load profile');
+        toast.error(error.message || "Failed to load profile");
       } finally {
         setLoading(false);
       }
@@ -86,18 +88,18 @@ export default function ProfilePage() {
   // Handle profile form changes
   const handleProfileChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setProfileForm(prev => ({
+    setProfileForm((prev) => ({
       ...prev,
-      [name]: type === 'checkbox' ? checked : value
+      [name]: type === "checkbox" ? checked : value,
     }));
   };
 
   // Handle password form changes
   const handlePasswordChange = (e) => {
     const { name, value } = e.target;
-    setPasswordForm(prev => ({
+    setPasswordForm((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
   };
 
@@ -109,9 +111,9 @@ export default function ProfilePage() {
       const response = await updateProfile(profileForm);
       setProfile(response.data.user);
       setEditMode(false);
-      toast.success('Profile updated successfully!');
+      toast.success("Profile updated successfully!");
     } catch (error) {
-      toast.error(error.message || 'Failed to update profile');
+      toast.error(error.message || "Failed to update profile");
     } finally {
       setUpdating(false);
     }
@@ -120,31 +122,31 @@ export default function ProfilePage() {
   // Change password
   const handleChangePassword = async (e) => {
     e.preventDefault();
-    
+
     // Validate passwords match
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      toast.error('New passwords do not match');
+      toast.error("New passwords do not match");
       return;
     }
 
     // Validate password length
     if (passwordForm.newPassword.length < 6) {
-      toast.error('New password must be at least 6 characters long');
+      toast.error("New password must be at least 6 characters long");
       return;
     }
 
     try {
       setChangingPassword(true);
       await changePassword(passwordForm.oldPassword, passwordForm.newPassword);
-      toast.success('Password changed successfully!');
+      toast.success("Password changed successfully!");
       setShowPasswordForm(false);
       setPasswordForm({
-        oldPassword: '',
-        newPassword: '',
-        confirmPassword: ''
+        oldPassword: "",
+        newPassword: "",
+        confirmPassword: "",
       });
     } catch (error) {
-      toast.error(error.message || 'Failed to change password');
+      toast.error(error.message || "Failed to change password");
     } finally {
       setChangingPassword(false);
     }
@@ -174,14 +176,17 @@ export default function ProfilePage() {
           <div className="bg-container-primary rounded-xl shadow-lg p-8 border border-light-gray">
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-3xl font-bold text-primary-blue">My Profile</h1>
+                <h1 className="text-3xl font-bold text-primary-blue">
+                  My Profile
+                </h1>
                 <p className="text-secondary-gray mt-2">
                   Manage your account information and security settings
                 </p>
               </div>
               <div className="w-20 h-20 bg-gradient-to-br from-primary-blue to-teal-accent rounded-full flex items-center justify-center">
                 <span className="text-white font-bold text-2xl">
-                  {profile?.firstName?.charAt(0)}{profile?.lastName?.charAt(0)}
+                  {profile?.firstName?.charAt(0)}
+                  {profile?.lastName?.charAt(0)}
                 </span>
               </div>
             </div>
@@ -193,26 +198,30 @@ export default function ProfilePage() {
           <div className="bg-container-primary rounded-xl shadow-lg border border-light-gray">
             <div className="p-6 border-b border-light-gray">
               <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-semibold text-charcoal">Profile Information</h2>
+                <h2 className="text-2xl font-semibold text-charcoal">
+                  Profile Information
+                </h2>
                 <button
                   onClick={() => {
                     setEditMode(!editMode);
                     if (editMode) {
                       // Reset form when canceling
                       setProfileForm({
-                        firstName: profile.firstName || '',
-                        lastName: profile.lastName || '',
-                        bio: profile.bio || '',
-                        phone: profile.phone || '',
-                        dateOfBirth: profile.dateOfBirth ? profile.dateOfBirth.split('T')[0] : '',
-                        address: profile.address || '',
-                        isPublic: profile.isPublic || false
+                        firstName: profile.firstName || "",
+                        lastName: profile.lastName || "",
+                        bio: profile.bio || "",
+                        phone: profile.phone || "",
+                        dateOfBirth: profile.dateOfBirth
+                          ? profile.dateOfBirth.split("T")[0]
+                          : "",
+                        address: profile.address || "",
+                        isPublic: profile.isPublic || false,
                       });
                     }
                   }}
                   className="flex items-center space-x-2 px-5 py-2 text-sm font-medium text-white bg-teal-accent hover:bg-teal-600 rounded-lg transition-colors"
                 >
-                  <span>{editMode ? 'Cancel' : 'Edit Profile'}</span>
+                  <span>{editMode ? "Cancel" : "Edit Profile"}</span>
                 </button>
               </div>
             </div>
@@ -222,7 +231,10 @@ export default function ProfilePage() {
                 <form onSubmit={handleUpdateProfile} className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label htmlFor="firstName" className="block text-sm font-medium text-charcoal mb-2">
+                      <label
+                        htmlFor="firstName"
+                        className="block text-sm font-medium text-charcoal mb-2"
+                      >
                         First Name
                       </label>
                       <input
@@ -237,7 +249,10 @@ export default function ProfilePage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="lastName" className="block text-sm font-medium text-charcoal mb-2">
+                      <label
+                        htmlFor="lastName"
+                        className="block text-sm font-medium text-charcoal mb-2"
+                      >
                         Last Name
                       </label>
                       <input
@@ -254,7 +269,10 @@ export default function ProfilePage() {
                   </div>
 
                   <div>
-                    <label htmlFor="bio" className="block text-sm font-medium text-charcoal mb-2">
+                    <label
+                      htmlFor="bio"
+                      className="block text-sm font-medium text-charcoal mb-2"
+                    >
                       Bio
                     </label>
                     <textarea
@@ -271,7 +289,10 @@ export default function ProfilePage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label htmlFor="phone" className="block text-sm font-medium text-charcoal mb-2">
+                      <label
+                        htmlFor="phone"
+                        className="block text-sm font-medium text-charcoal mb-2"
+                      >
                         Phone Number
                       </label>
                       <input
@@ -286,7 +307,10 @@ export default function ProfilePage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="dateOfBirth" className="block text-sm font-medium text-charcoal mb-2">
+                      <label
+                        htmlFor="dateOfBirth"
+                        className="block text-sm font-medium text-charcoal mb-2"
+                      >
                         Date of Birth
                       </label>
                       <input
@@ -302,7 +326,10 @@ export default function ProfilePage() {
                   </div>
 
                   <div>
-                    <label htmlFor="address" className="block text-sm font-medium text-charcoal mb-2">
+                    <label
+                      htmlFor="address"
+                      className="block text-sm font-medium text-charcoal mb-2"
+                    >
                       Address
                     </label>
                     <input
@@ -326,7 +353,10 @@ export default function ProfilePage() {
                       onChange={handleProfileChange}
                       className="h-4 w-4 text-primary-blue focus:ring-primary-blue border-light-gray rounded"
                     />
-                    <label htmlFor="isPublic" className="ml-2 text-sm text-charcoal">
+                    <label
+                      htmlFor="isPublic"
+                      className="ml-2 text-sm text-charcoal"
+                    >
                       Make my profile public
                     </label>
                   </div>
@@ -352,50 +382,82 @@ export default function ProfilePage() {
                 <div className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-sm font-medium text-secondary-gray mb-1">First Name</label>
-                      <p className="text-charcoal">{profile.firstName || 'Not provided'}</p>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-secondary-gray mb-1">Last Name</label>
-                      <p className="text-charcoal">{profile.lastName || 'Not provided'}</p>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-secondary-gray mb-1">Email</label>
-                    <p className="text-charcoal">{profile.email}</p>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-secondary-gray mb-1">Bio</label>
-                    <p className="text-charcoal">{profile.bio || 'No bio provided'}</p>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-medium text-secondary-gray mb-1">Phone</label>
-                      <p className="text-charcoal">{profile.phone || 'Not provided'}</p>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-secondary-gray mb-1">Date of Birth</label>
+                      <label className="block text-sm font-medium text-secondary-gray mb-1">
+                        First Name
+                      </label>
                       <p className="text-charcoal">
-                        {profile.dateOfBirth ? new Date(profile.dateOfBirth).toLocaleDateString() : 'Not provided'}
+                        {profile.firstName || "Not provided"}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-secondary-gray mb-1">
+                        Last Name
+                      </label>
+                      <p className="text-charcoal">
+                        {profile.lastName || "Not provided"}
                       </p>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-secondary-gray mb-1">Address</label>
-                    <p className="text-charcoal">{profile.address || 'Not provided'}</p>
+                    <label className="block text-sm font-medium text-secondary-gray mb-1">
+                      Email
+                    </label>
+                    <p className="text-charcoal">{profile.email}</p>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-secondary-gray mb-1">Profile Visibility</label>
+                    <label className="block text-sm font-medium text-secondary-gray mb-1">
+                      Bio
+                    </label>
                     <p className="text-charcoal">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        profile.isPublic ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
-                      }`}>
-                        {profile.isPublic ? 'Public' : 'Private'}
+                      {profile.bio || "No bio provided"}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-sm font-medium text-secondary-gray mb-1">
+                        Phone
+                      </label>
+                      <p className="text-charcoal">
+                        {profile.phone || "Not provided"}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-secondary-gray mb-1">
+                        Date of Birth
+                      </label>
+                      <p className="text-charcoal">
+                        {profile.dateOfBirth
+                          ? new Date(profile.dateOfBirth).toLocaleDateString()
+                          : "Not provided"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-secondary-gray mb-1">
+                      Address
+                    </label>
+                    <p className="text-charcoal">
+                      {profile.address || "Not provided"}
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-secondary-gray mb-1">
+                      Profile Visibility
+                    </label>
+                    <p className="text-charcoal">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          profile.isPublic
+                            ? "bg-green-100 text-green-800"
+                            : "bg-yellow-100 text-yellow-800"
+                        }`}
+                      >
+                        {profile.isPublic ? "Public" : "Private"}
                       </span>
                     </p>
                   </div>
@@ -408,21 +470,23 @@ export default function ProfilePage() {
           <div className="bg-container-primary rounded-xl shadow-lg border border-light-gray">
             <div className="p-6 border-b border-light-gray">
               <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-semibold text-charcoal">Security Settings</h2>
+                <h2 className="text-2xl font-semibold text-charcoal">
+                  Security Settings
+                </h2>
                 <button
                   onClick={() => {
                     setShowPasswordForm(!showPasswordForm);
                     if (showPasswordForm) {
                       setPasswordForm({
-                        oldPassword: '',
-                        newPassword: '',
-                        confirmPassword: ''
+                        oldPassword: "",
+                        newPassword: "",
+                        confirmPassword: "",
                       });
                     }
                   }}
                   className="flex items-center space-x-2 px-5 py-2 text-sm font-medium text-white bg-primary-blue hover:bg-blue-700 rounded-lg transition-colors"
                 >
-                  <span>{showPasswordForm ? 'Cancel' : 'Change Password'}</span>
+                  <span>{showPasswordForm ? "Cancel" : "Change Password"}</span>
                 </button>
               </div>
             </div>
@@ -432,7 +496,10 @@ export default function ProfilePage() {
                 <form onSubmit={handleChangePassword} className="space-y-6">
                   <div className="grid grid-cols-1 gap-6">
                     <div>
-                      <label htmlFor="oldPassword" className="block text-sm font-medium text-charcoal mb-2">
+                      <label
+                        htmlFor="oldPassword"
+                        className="block text-sm font-medium text-charcoal mb-2"
+                      >
                         Current Password
                       </label>
                       <input
@@ -447,7 +514,10 @@ export default function ProfilePage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="newPassword" className="block text-sm font-medium text-charcoal mb-2">
+                      <label
+                        htmlFor="newPassword"
+                        className="block text-sm font-medium text-charcoal mb-2"
+                      >
                         New Password
                       </label>
                       <input
@@ -463,7 +533,10 @@ export default function ProfilePage() {
                       />
                     </div>
                     <div>
-                      <label htmlFor="confirmPassword" className="block text-sm font-medium text-charcoal mb-2">
+                      <label
+                        htmlFor="confirmPassword"
+                        className="block text-sm font-medium text-charcoal mb-2"
+                      >
                         Confirm New Password
                       </label>
                       <input
@@ -501,9 +574,16 @@ export default function ProfilePage() {
                   <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
                     🔒
                   </div>
-                  <h3 className="text-lg font-semibold text-charcoal mb-2">Password Security</h3>
-                  <p className="text-secondary-gray mb-1">Keep your account secure by using a strong password.</p>
-                  <p className="text-sm text-secondary-gray">Last password change: <span className="font-medium">Never</span></p>
+                  <h3 className="text-lg font-semibold text-charcoal mb-2">
+                    Password Security
+                  </h3>
+                  <p className="text-secondary-gray mb-1">
+                    Keep your account secure by using a strong password.
+                  </p>
+                  <p className="text-sm text-secondary-gray">
+                    Last password change:{" "}
+                    <span className="font-medium">Never</span>
+                  </p>
                 </div>
               )}
             </div>
