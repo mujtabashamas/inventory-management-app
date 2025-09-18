@@ -3,51 +3,11 @@
 import { useState,useEffect } from 'react';
 import useUserStore from '@/store/userStore';
 import toast from 'react-hot-toast';
+import { getUsers } from '@/lib/api-clients/userAuth';
 
 export default function UsersPage() {
   const { user, isInitialized, initializeAuth } = useUserStore();
-  const [users, setUsers] = useState([
-    {
-      id: 1,
-      firstName: 'John',
-      lastName: 'Doe',
-      email: 'john.doe@example.com',
-      role: 'admin',
-      isEmailVerified: true,
-      createdAt: '2024-01-15T10:30:00Z',
-      lastLogin: '2024-03-15T14:22:00Z'
-    },
-    {
-      id: 2,
-      firstName: 'Jane',
-      lastName: 'Smith',
-      email: 'jane.smith@example.com',
-      role: 'user',
-      isEmailVerified: true,
-      createdAt: '2024-02-20T09:15:00Z',
-      lastLogin: '2024-03-16T11:45:00Z'
-    },
-    {
-      id: 3,
-      firstName: 'Mike',
-      lastName: 'Johnson',
-      email: 'mike.johnson@example.com',
-      role: 'user',
-      isEmailVerified: false,
-      createdAt: '2024-03-10T16:20:00Z',
-      lastLogin: null
-    },
-    {
-      id: 4,
-      firstName: 'Sarah',
-      lastName: 'Wilson',
-      email: 'sarah.wilson@example.com',
-      role: 'moderator',
-      isEmailVerified: true,
-      createdAt: '2024-01-05T08:45:00Z',
-      lastLogin: '2024-03-16T09:30:00Z'
-    }
-  ]);
+  const [users, setUsers] = useState([]);
   
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -71,9 +31,50 @@ export default function UsersPage() {
     }
   }, [isInitialized, initializeAuth]);
 
+  // Fetch users from API once auth is initialized
+  useEffect(() => {
+    let mounted = true;
+    const fetchUsers = async () => {
+      try {
+        const res = await getUsers();
+        // Normalize response: ensure we always set an array for users
+        const findArray = (obj) => {
+          if (!obj) return null;
+          if (Array.isArray(obj)) return obj;
+          if (typeof obj !== 'object') return null;
+          for (const key of Object.keys(obj)) {
+            const val = obj[key];
+            if (Array.isArray(val)) return val;
+          }
+          // check one level deeper
+          for (const key of Object.keys(obj)) {
+            const val = obj[key];
+            if (val && typeof val === 'object') {
+              for (const k2 of Object.keys(val)) {
+                if (Array.isArray(val[k2])) return val[k2];
+              }
+            }
+          }
+          return null;
+        };
+
+        let list = findArray(res) || findArray(res?.data) || [];
+        if (!Array.isArray(list)) list = [];
+        if (mounted) setUsers(list);
+      } catch (err) {
+        console.error('Failed to fetch users', err);
+        toast.error(err.message || 'Failed to fetch users');
+      }
+    };
+
+    if (isInitialized) fetchUsers();
+
+    return () => { mounted = false; };
+  }, [isInitialized]);
+
   // Filter users based on search and role filter
   const filteredUsers = users.filter(user => {
-    const matchesSearch = `${user.firstName} ${user.lastName} ${user.email}`
+    const matchesSearch = `${user.firstName || ''} ${user.lastName || ''} ${user.email || ''}`
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
     const matchesRole = filterRole === 'all' || user.role === filterRole;
@@ -159,14 +160,14 @@ export default function UsersPage() {
                   placeholder='Search users...'
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className='w-full px-4 py-2 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors'
+                  className='w-full px-4 py-2 border border-light-gray text-black rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors'
                 />
               </div>
               <div>
                 <select
                   value={filterRole}
                   onChange={(e) => setFilterRole(e.target.value)}
-                  className='px-4 py-2 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors'
+                  className='px-4 py-2 border text-black border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors'
                 >
                   <option value='all'>All Roles</option>
                   <option value='admin'>Admin</option>
@@ -210,7 +211,13 @@ export default function UsersPage() {
                         <div className='flex items-center'>
                           <div className='w-10 h-10 bg-primary-blue rounded-full flex items-center justify-center'>
                             <span className='text-white font-semibold text-sm'>
-                              {user.firstName.charAt(0)}{user.lastName.charAt(0)}
+                              {(() => {
+                                const fn = user.firstName || '';
+                                const ln = user.lastName || '';
+                                if (fn || ln) return `${(fn.charAt(0) || '').toUpperCase()}${(ln.charAt(0) || '').toUpperCase()}`;
+                                const e = user.email || '';
+                                return e.slice(0,2).toUpperCase();
+                              })()}
                             </span>
                           </div>
                           <div className='ml-4'>

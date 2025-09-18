@@ -178,41 +178,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className='bg-container-primary rounded-xl shadow-lg p-6 border border-light-gray'>
-          <h3 className='text-lg font-semibold text-charcoal mb-4'>
-            Account Status
-          </h3>
-          <div className='space-y-3'>
-            <div>
-              <label className='text-sm font-medium text-secondary-gray'>
-                Email Verified
-              </label>
-              <p
-                className={`font-semibold ${
-                  user?.isEmailVerified ? 'text-success' : 'text-error'
-                }`}
-              >
-                {user?.isEmailVerified ? '✓ Verified' : '✗ Not Verified'}
-              </p>
-            </div>
-            <div>
-              <label className='text-sm font-medium text-secondary-gray'>
-                Account Created
-              </label>
-              <p className='text-charcoal'>
-                {user?.createdAt
-                  ? new Date(user.createdAt).toLocaleDateString()
-                  : 'N/A'}
-              </p>
-            </div>
-            <div>
-              <label className='text-sm font-medium text-secondary-gray'>
-                User ID
-              </label>
-              <p className='text-charcoal font-mono text-sm'>{user?._id}</p>
-            </div>
-          </div>
-        </div>
+       
 
         <div className='bg-container-primary rounded-xl shadow-lg p-6 border border-light-gray'>
           <h3 className='text-lg font-semibold text-charcoal mb-4'>

@@ -80,6 +80,20 @@ export const resetPassword = async (token, password) => {
   }
 };
 
+export const changePassword = async (oldPassword, newPassword) => {
+  try {
+    const response = await privateAxios.post('/auth/change-password', {
+      oldPassword,
+      newPassword,
+    });
+
+    return response.data;
+  } catch (error) {
+    const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Failed to change password';
+    throw new Error(errorMessage);
+  }
+};
+
 export const verifyEmailCode = async (email, code) => {
   try {
     const response = await publicAxios.post('/auth/verify-code', {
