@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import useUserStore from '@/store/userStore';
 
 export default function DashboardPage() {
-  const { user, bonusPoints, isInitialized, initializeAuth } = useUserStore();
+  const { user, isInitialized, initializeAuth } = useUserStore();
 
   useEffect(() => {
     // Initialize auth if not already done
@@ -17,112 +17,11 @@ export default function DashboardPage() {
     <div className='w-full px-6 sm:px-8 lg:px-12 py-8'>
       {/* Header */}
       <div className='mb-8'>
-        <div className='bg-container-primary rounded-xl shadow-lg p-8 border border-light-gray'>
-          <div className='flex items-center justify-between'>
-            <div>
-              <h1 className='text-3xl font-bold text-primary-blue'>
-                Welcome back, {user?.firstName}!
-              </h1>
-              <p className='text-secondary-gray mt-2'>
-                You're successfully logged in to your INVENTORY dashboard.
-              </p>
-              {bonusPoints > 0 && (
-                <p className='text-success font-medium mt-2'>
-                  🎉 You earned {bonusPoints} bonus points for completing
-                  setup!
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* User Info Cards */}
-      <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8'>
-        <div className='bg-container-primary rounded-xl shadow-lg p-6 border border-light-gray'>
-          <h3 className='text-lg font-semibold text-charcoal mb-4'>
-            Profile Information
-          </h3>
-          <div className='space-y-3'>
-            <div>
-              <label className='text-sm font-medium text-secondary-gray'>
-                Full Name
-              </label>
-              <p className='text-charcoal'>
-                {user?.firstName} {user?.lastName}
-              </p>
-            </div>
-            <div>
-              <label className='text-sm font-medium text-secondary-gray'>
-                Email
-              </label>
-              <p className='text-charcoal'>{user?.email}</p>
-            </div>
-            <div>
-              <label className='text-sm font-medium text-secondary-gray'>
-                Role
-              </label>
-              <p className='text-charcoal capitalize'>{user?.role}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className='bg-container-primary rounded-xl shadow-lg p-6 border border-light-gray'>
-          <h3 className='text-lg font-semibold text-charcoal mb-4'>
-            Account Status
-          </h3>
-          <div className='space-y-3'>
-            <div>
-              <label className='text-sm font-medium text-secondary-gray'>
-                Email Verified
-              </label>
-              <p
-                className={`font-semibold ${
-                  user?.isEmailVerified ? 'text-success' : 'text-error'
-                }`}
-              >
-                {user?.isEmailVerified ? '✓ Verified' : '✗ Not Verified'}
-              </p>
-            </div>
-            <div>
-              <label className='text-sm font-medium text-secondary-gray'>
-                Account Created
-              </label>
-              <p className='text-charcoal'>
-                {user?.createdAt
-                  ? new Date(user.createdAt).toLocaleDateString()
-                  : 'N/A'}
-              </p>
-            </div>
-            <div>
-              <label className='text-sm font-medium text-secondary-gray'>
-                User ID
-              </label>
-              <p className='text-charcoal font-mono text-sm'>{user?._id}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className='bg-container-primary rounded-xl shadow-lg p-6 border border-light-gray'>
-          <h3 className='text-lg font-semibold text-charcoal mb-4'>
-            Quick Actions
-          </h3>
-          <div className='space-y-3'>
-            <button className='w-full text-left px-4 py-2 text-teal-accent hover:bg-info-light rounded-lg transition-colors'>
-              Update Profile
-            </button>
-            <button className='w-full text-left px-4 py-2 text-teal-accent hover:bg-info-light rounded-lg transition-colors'>
-              Change Password
-            </button>
-            <button className='w-full text-left px-4 py-2 text-teal-accent hover:bg-info-light rounded-lg transition-colors'>
-              Privacy Settings
-            </button>
-          </div>
-        </div>
+        
       </div>
 
       {/* Dashboard Content */}
-      <div className='bg-container-primary rounded-xl shadow-lg p-8 border border-light-gray'>
+      <div className='bg-container-primary rounded-xl shadow-lg p-8 border border-light-gray mb-8'>
         <h2 className='text-2xl font-bold text-charcoal mb-6'>
           Dashboard Overview
         </h2>
@@ -246,6 +145,90 @@ export default function DashboardPage() {
             Your complete solution for managing inventory, tracking stock,
             and optimizing operations.
           </p>
+        </div>
+      </div>
+
+      {/* User Info Cards */}
+      <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
+        <div className='bg-container-primary rounded-xl shadow-lg p-6 border border-light-gray'>
+          <h3 className='text-lg font-semibold text-charcoal mb-4'>
+            Profile Information
+          </h3>
+          <div className='space-y-3'>
+            <div>
+              <label className='text-sm font-medium text-secondary-gray'>
+                Full Name
+              </label>
+              <p className='text-charcoal'>
+                {user?.firstName} {user?.lastName}
+              </p>
+            </div>
+            <div>
+              <label className='text-sm font-medium text-secondary-gray'>
+                Email
+              </label>
+              <p className='text-charcoal'>{user?.email}</p>
+            </div>
+            <div>
+              <label className='text-sm font-medium text-secondary-gray'>
+                Role
+              </label>
+              <p className='text-charcoal capitalize'>{user?.role}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className='bg-container-primary rounded-xl shadow-lg p-6 border border-light-gray'>
+          <h3 className='text-lg font-semibold text-charcoal mb-4'>
+            Account Status
+          </h3>
+          <div className='space-y-3'>
+            <div>
+              <label className='text-sm font-medium text-secondary-gray'>
+                Email Verified
+              </label>
+              <p
+                className={`font-semibold ${
+                  user?.isEmailVerified ? 'text-success' : 'text-error'
+                }`}
+              >
+                {user?.isEmailVerified ? '✓ Verified' : '✗ Not Verified'}
+              </p>
+            </div>
+            <div>
+              <label className='text-sm font-medium text-secondary-gray'>
+                Account Created
+              </label>
+              <p className='text-charcoal'>
+                {user?.createdAt
+                  ? new Date(user.createdAt).toLocaleDateString()
+                  : 'N/A'}
+              </p>
+            </div>
+            <div>
+              <label className='text-sm font-medium text-secondary-gray'>
+                User ID
+              </label>
+              <p className='text-charcoal font-mono text-sm'>{user?._id}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className='bg-container-primary rounded-xl shadow-lg p-6 border border-light-gray'>
+          <h3 className='text-lg font-semibold text-charcoal mb-4'>
+            Quick Actions
+          </h3>
+          <div className='space-y-3'>
+            <button className='w-full text-left px-4 py-2 text-teal-accent hover:bg-info-light rounded-lg transition-colors'>
+              Update Profile
+            </button>
+            <button className='w-full text-left px-4 py-2 text-teal-accent hover:bg-info-light rounded-lg transition-colors'>
+              Change Password
+            </button>
+            <button className='w-full text-left px-4 py-2 text-teal-accent hover:bg-info-light rounded-lg transition-colors'>
+              Privacy Settings
+            </button>
+          </div>
         </div>
       </div>
     </div>

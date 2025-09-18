@@ -293,7 +293,7 @@ function EmailVerificationContent() {
         </div>
 
         {/* Verify Button */}
-        <button
+        {/* <button
           onClick={handleVerifyLoginCode}
           disabled={loading || code.join('').length !== 6}
           className="btn-primary w-full py-3 px-4 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2 transition-all duration-200 disabled:opacity-50 mb-6"
@@ -306,7 +306,7 @@ function EmailVerificationContent() {
           ) : (
             'Verify & Sign In'
           )}
-        </button>
+        </button> */}
 
         {/* Resend */}
         <div className="space-y-4">

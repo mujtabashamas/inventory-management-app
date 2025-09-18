@@ -26,6 +26,14 @@ function ResetPasswordContent() {
     codeRefs.current = codeRefs.current.slice(0, 6);
   }, []);
 
+  // Ensure codeDigits always contain only numeric characters
+  useEffect(() => {
+    const sanitized = codeDigits.map((d) => (d || '').toString().replace(/[^0-9]/g, ''));
+    if (sanitized.join('') !== codeDigits.join('')) {
+      setCodeDigits(sanitized);
+    }
+  }, [codeDigits]);
+
   useEffect(() => {
     if (!token && !email) {
       setError('Invalid or missing reset token or email');
@@ -103,6 +111,15 @@ function ResetPasswordContent() {
   if (!token) {
     return (
       <div>
+        <style jsx>{`
+          input[type='tel']:-webkit-autofill,
+          input[type='tel']:-webkit-autofill:focus,
+          input[type='tel']:-webkit-autofill:hover {
+            -webkit-box-shadow: 0 0 0px 1000px white inset !important;
+            box-shadow: 0 0 0px 1000px white inset !important;
+            -webkit-text-fill-color: #000 !important;
+          }
+        `}</style>
         {/* Logo/Brand */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-primary-blue">
@@ -132,23 +149,29 @@ function ResetPasswordContent() {
                   <input
                     key={index}
                     ref={(el) => (codeRefs.current[index] = el)}
-                    type="text"
+                    type="tel"
                     inputMode="numeric"
-                    pattern="[0-9]"
+                    pattern="\d*"
                     maxLength={1}
                     value={digit}
-                    autoComplete="off"
+                    name={`otp-${index}`}
+                    autoComplete={index === 0 ? 'one-time-code' : 'off'}
                     autoCorrect="off"
                     spellCheck="false"
+                    onInput={(e) => {
+                      // Strip non-digits immediately (catches autofill cases)
+                      const clean = e.target.value.replace(/[^0-9]/g, '');
+                      if (clean !== e.target.value) {
+                        e.target.value = clean.slice(-1) || '';
+                      }
+                    }}
                     onChange={(e) => {
                       // Only allow single digits
                       const val = e.target.value.replace(/[^0-9]/g, '');
-                      if (val.length > 1) return; // Prevent multiple characters
-                      
                       const newDigits = [...codeDigits];
-                      newDigits[index] = val;
+                      newDigits[index] = val.slice(-1) || '';
                       setCodeDigits(newDigits);
-                      
+
                       // Move to next input if current input has value and not the last input
                       if (val && index < 5) {
                         setTimeout(() => codeRefs.current[index + 1]?.focus(), 0);
@@ -175,13 +198,13 @@ function ResetPasswordContent() {
                       e.preventDefault();
                       const paste = e.clipboardData.getData('text');
                       const digits = paste.replace(/[^0-9]/g, '').slice(0, 6).split('');
-                      
+
                       const newDigits = [...codeDigits];
                       digits.forEach((digit, i) => {
                         if (i < 6) newDigits[i] = digit;
                       });
                       setCodeDigits(newDigits);
-                      
+
                       // Focus the next empty box or blur if all filled
                       const nextEmptyIndex = newDigits.findIndex(d => d === '');
                       if (nextEmptyIndex !== -1) {
@@ -191,6 +214,7 @@ function ResetPasswordContent() {
                       }
                     }}
                     className="w-12 h-12 text-center border border-gray-300 text-black rounded-md focus:outline-none focus:border-gray-400 transition-colors bg-white"
+                    style={{ WebkitAppearance: 'none', MozAppearance: 'textfield' }}
                   />
                 ))}
               </div>

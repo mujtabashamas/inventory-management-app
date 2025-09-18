@@ -322,7 +322,31 @@ export default function Header() {
               </Link>
             </div>
 
-            <div className='flex-1' />
+            <div className='flex-1 relative'>
+              <div className='absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 lg:block hidden w-max pointer-events-none'>
+                {!user && (
+                  <nav className='pointer-events-auto'>
+                    <ul className='flex items-center bg-white/5 rounded-full px-2 py-1 backdrop-blur-sm'>
+                      {MENU.map((item, i) => (
+                        <li key={item.title} className='relative'>
+                          <button
+                            className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${
+                              activeMenu === i
+                                ? 'bg-safety-yellow text-charcoal'
+                                : 'text-white hover:bg-white/10 hover:text-safety-yellow'
+                            }`}
+                            onMouseEnter={() => setActiveMenu(i)}
+                            onMouseLeave={() => setActiveMenu(null)}
+                          >
+                            {item.title}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                )}
+              </div>
+            </div>
 
             {/* Signed-in Header - Sign out + user dropdown (logo stays left) */}
             {user ? (
@@ -449,27 +473,7 @@ export default function Header() {
               </div>
             ) : (
               <>
-                {/* Public Header - Full navigation */}
-                {/* Center Navigation - Like VendorCo's horizontal layout */}
-                <nav className='hidden lg:block'>
-                  <ul className='flex items-center bg-white/5 rounded-full px-2 py-1 backdrop-blur-sm'>
-                    {MENU.map((item, i) => (
-                      <li key={item.title} className='relative'>
-                        <button
-                          className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${
-                            activeMenu === i
-                              ? 'bg-safety-yellow text-charcoal'
-                              : 'text-white hover:bg-white/10 hover:text-safety-yellow'
-                          }`}
-                          onMouseEnter={() => setActiveMenu(i)}
-                          onMouseLeave={() => setActiveMenu(null)}
-                        >
-                          {item.title}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
+                {/* Public Header - Centered navigation (rendered in absolute container above) */}
 
                 {/* Right Actions - Sortly style */}
                 <div className='flex items-center space-x-3'>
