@@ -10,7 +10,7 @@ function ResetPasswordContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
   const email = searchParams.get('email');
-  
+
   const [formData, setFormData] = useState({
     password: '',
     confirmPassword: ''
@@ -70,14 +70,14 @@ function ResetPasswordContent() {
     try {
       // Use token if available, otherwise use 6-digit code
       const resetToken = token || codeDigits.join('');
-      
+
       if (!resetToken || (!token && resetToken.length !== 6)) {
         setError('Please enter the 6-digit reset code');
         setLoading(false);
         return;
       }
 
-      const response = await fetch('http://localhost:3000/api/auth/reset-password', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/reset-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
