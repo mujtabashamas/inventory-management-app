@@ -10,11 +10,12 @@ export async function POST() {
 
     // Clear the auth token cookie
     response.cookies.set('auth-token', '', {
+      domain: process.env.NEXT_PUBLIC_DOMAIN,
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: process.env.NEXT_PUBLIC_ENV === 'prod',
       sameSite: 'lax',
       maxAge: 0, // Expire immediately
-      path: '/'
+      path: '/',
     });
 
     return response;
