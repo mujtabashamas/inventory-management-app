@@ -3,9 +3,13 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { register } from '@/lib/api-clients/auth';
+import useUserStore from '@/store/userStore';
+import toast from 'react-hot-toast';
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { setAuth } = useUserStore();
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -50,29 +54,46 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      const response = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          firstName: formData.firstName,
-          lastName: formData.lastName,
-          email: formData.email,
-          password: formData.password
-        }),
-      });
+      const response = await register(
+        formData.firstName,
+        formData.lastName,
+        formData.email,
+        formData.password
+      );
 
-      const data = await response.json();
+      if (response && response.data) {
+        const { user, token } = response.data;
 
-      if (response.ok) {
-        // Redirect to email verification page
-        router.push(`/email-verification?email=${encodeURIComponent(formData.email)}`);
+        if (token) {
+          setAuth(user, token);
+          try {
+            await fetch('/api/set-token', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ token }),
+            });
+          } catch (err) {
+            console.warn('Failed to set token cookie', err);
+          }
+        }
+
+        toast.success(response.message || 'Account registered successfully! 🎉');
+        // If the backend requires email verification, route to verification page
+        if (user && user.isVerified === false) {
+          router.push('/email-verification?email=' + encodeURIComponent(user.email));
+        } else if (user) {
+          // If already verified for some reason, proceed to onboarding or dashboard
+          router.push('/onboarding');
+        }
       } else {
-        setError(data.message || 'Registration failed');
+        const errorMsg = response?.error || response?.message || 'Registration failed';
+        setError(errorMsg);
+        toast.error(errorMsg);
       }
     } catch (error) {
-      setError('Network error. Please try again.');
+      const errorMsg = error.message || 'Network error. Please try again.';
+      setError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -109,7 +130,7 @@ export default function RegisterPage() {
               value={formData.firstName}
               onChange={handleChange}
               required
-              className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
+              className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors text-gray-800 focus:outline-none"
               placeholder="Enter first name"
             />
           </div>
@@ -124,7 +145,7 @@ export default function RegisterPage() {
               value={formData.lastName}
               onChange={handleChange}
               required
-              className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
+              className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors text-gray-800 focus:outline-none"
               placeholder="Enter last name"
             />
           </div>
@@ -141,7 +162,7 @@ export default function RegisterPage() {
             value={formData.email}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors text-gray-800 focus:outline-none"
             placeholder="Enter your email"
           />
         </div>
@@ -157,7 +178,7 @@ export default function RegisterPage() {
             value={formData.password}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors text-gray-800 focus:outline-none"
             placeholder="Create a password"
           />
           <p className="text-xs text-secondary-gray mt-1">Must be at least 8 characters long</p>
@@ -174,7 +195,7 @@ export default function RegisterPage() {
             value={formData.confirmPassword}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors text-gray-800 focus:outline-none"
             placeholder="Confirm your password"
           />
         </div>

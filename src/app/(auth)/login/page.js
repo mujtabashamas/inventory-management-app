@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { login, getMe } from '@/lib/api-clients/auth';
 import useUserStore from '@/store/userStore';
+import toast from 'react-hot-toast';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { setUser, isOnboarded } = useUserStore();
+  const { setAuth, onboarded } = useUserStore();
   const [formData, setFormData] = useState({
     email: '',
     password: ''
@@ -28,33 +30,72 @@ export default function LoginPage() {
     setError('');
 
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
+      const response = await login(formData.email, formData.password);
 
-      const data = await response.json();
+      // Backend usually returns { message, data: { user, token }, error }
+      let user = response?.data?.user;
+      let token = response?.data?.token;
 
-      if (response.ok) {
-        // Store user data using Zustand
-        setUser(data.user);
+      // If backend didn't return data but returned a success message, try to recover by calling getMe
+      if (!user && response?.message && /login successful/i.test(response.message)) {
+        try {
+          const meResp = await getMe();
+          user = meResp?.data?.user || null;
+        } catch (meErr) {
+          // ignore - we'll handle below
+        }
+      }
 
-        // Check if user has completed onboarding using Zustand state
-        if (!isOnboarded) {
-          // First-time user - redirect to onboarding
-          router.push('/onboarding');
+      if (user) {
+        // Store user and token (token may be null if cookie-based)
+        setAuth(user, token || null);
+
+        // Best-effort: set token cookie if token present
+        if (token) {
+          try {
+            await fetch('/api/set-token', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ token }),
+            });
+          } catch (cookieErr) {
+            console.warn('Failed to set token cookie', cookieErr);
+          }
+        }
+
+        // Clear any previous error
+        setError('');
+
+        // Use explicit check icon (JSX) to avoid styling being interpreted as error
+        toast.success(response?.message || 'Login successful!', { icon: <span>✅</span> });
+
+        // Debug: Log user object to see what role is being returned
+        console.log('User object after login:', user);
+        console.log('User role:', user.role);
+
+        // If user isn't verified, send them to the email verification flow
+        if (!user.isVerified) {
+          console.log('User not verified — redirecting to email verification');
+          router.push('/email-verification?email=' + encodeURIComponent(user.email));
         } else {
-          // Returning user - redirect to dashboard
-          router.push('/dashboard');
+          // Role-based redirect after successful login
+          if (user.role === 'admin') {
+            console.log('Redirecting admin to admin dashboard');
+            router.push('/admin/dashboard');
+          } else {
+            console.log('Redirecting user to regular dashboard');
+            router.push('/dashboard');
+          }
         }
       } else {
-        setError(data.message || 'Login failed');
+        const errorMsg = response?.error || response?.message || 'Login failed';
+        setError(errorMsg);
+        toast.error(errorMsg);
       }
     } catch (error) {
-      setError('Network error. Please try again.');
+      const errorMsg = error.message || 'Network error. Please try again.';
+      setError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -90,7 +131,7 @@ export default function LoginPage() {
             value={formData.email}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors focus:outline-none text-gray-800"
             placeholder="Enter your email"
           />
         </div>
@@ -106,7 +147,7 @@ export default function LoginPage() {
             value={formData.password}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors"
+            className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors focus:outline-none text-gray-800"
             placeholder="Enter your password"
           />
         </div>
