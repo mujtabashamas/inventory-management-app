@@ -87,7 +87,7 @@ export default function AdminLayout({ children }) {
         <aside
           className={`${
             sidebarCollapsed ? "w-16" : "w-64"
-          } bg-primary-blue transition-all duration-300 ease-in-out flex flex-col`}
+          } bg-primary-blue transition-all duration-300 ease-in-out flex flex-col min-h-full`}
         >
           {/* Sidebar Header */}
           <div className="p-4 border-b border-primary-blue/20 flex items-center justify-between">
