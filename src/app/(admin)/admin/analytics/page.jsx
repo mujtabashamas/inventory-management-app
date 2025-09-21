@@ -12,6 +12,7 @@ export default function AnalyticsPage() {
     trends: [],
   });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [timeRange, setTimeRange] = useState("week");
 
   useEffect(() => {
@@ -22,22 +23,77 @@ export default function AnalyticsPage() {
   }, [isInitialized, initializeAuth]);
 
   useEffect(() => {
+    let mounted = true;
+    
     // Simulate loading analytics data
     const fetchAnalyticsData = async () => {
-      setLoading(true);
-      // Simulate API call delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      setLoading(false);
+      try {
+        setLoading(true);
+        setError(null);
+        // Simulate API call delay
+        await new Promise((resolve) => setTimeout(resolve, 500)); // Reduced delay
+        
+        if (mounted) {
+          // Set some mock data here if needed
+          setAnalyticsData({
+            inventory: [],
+            sales: [],
+            categories: [],
+            trends: [],
+          });
+        }
+      } catch (err) {
+        if (mounted) {
+          setError(err.message || "Failed to load analytics");
+        }
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
+      }
     };
 
-    fetchAnalyticsData();
-  }, [timeRange]);
+    if (isInitialized) {
+      fetchAnalyticsData();
+    }
+    
+    return () => {
+      mounted = false;
+    };
+  }, [timeRange, isInitialized]);
 
   if (loading) {
     return (
-      <div className="w-full px-6 sm:px-8 lg:px-12 py-8">
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-blue"></div>
+      <div className="w-full px-6 sm:px-8 lg:px-12 py-8 rounded-tl-lg bg-page">
+        <div className="flex items-center justify-center py-12">
+          <div className="flex items-center gap-3">
+            <div className="w-6 h-6 border-2 border-primary-blue border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-secondary-gray">Loading analytics...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="w-full px-6 sm:px-8 lg:px-12 py-8 rounded-tl-lg bg-page">
+        <div className="flex items-center justify-center py-12">
+          <div className="text-center">
+            <div className="w-16 h-16 bg-error-light rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8 text-error" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 className="text-lg font-semibold text-charcoal mb-2">Failed to Load Analytics</h3>
+            <p className="text-error mb-4">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 bg-primary-blue text-white rounded-lg hover:bg-secondary-blue transition-colors duration-200"
+            >
+              Retry
+            </button>
+          </div>
         </div>
       </div>
     );
