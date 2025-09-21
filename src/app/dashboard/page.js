@@ -47,8 +47,8 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#1E3A5F]">
-      <div className="w-full px-6 sm:px-8 lg:px-12 py-8 bg-white rounded-tl-lg ">
+    <div className="min-h-screen bg-page">
+  <div className="w-full px-6 sm:px-8 lg:px-12 py-8">
         {/* Header */}
         <div className="mb-8">
           {/* Dashboard Content */}
