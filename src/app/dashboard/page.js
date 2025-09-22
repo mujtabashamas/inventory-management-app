@@ -1,46 +1,26 @@
 "use client";
 
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import useUserStore from "@/store/userStore";
 
 export default function DashboardPage() {
   const router = useRouter();
-  const {
-    user,
-    isOnboarded,
-    bonusPoints,
-    isInitialized,
-    isLoading,
-    initializeAuth,
-  } = useUserStore();
+  const { user, isOnboarded, bonusPoints } = useUserStore();
 
   console.log("user", user);
-  // Initialize auth on mount
-  useEffect(() => {
-    if (!isInitialized) {
-      initializeAuth();
+
+  // Redirect admin users to admin dashboard
+  if (user?.role === "admin") {
+    if (typeof window !== "undefined") {
+      window.location.href = "/admin/dashboard";
     }
-  }, [isInitialized, initializeAuth]);
-
-  // Handle redirects only after initialization
-  // useEffect(() => {
-  //   if (!isInitialized || isLoading) return; // Wait for initialization
-
-  //   if (!user) {
-  //     router.push("/login"); // not logged in
-  //   } else if (user.role === "admin") {
-  //     router.push("/admin/dashboard"); // admin should use admin dashboard
-  //   }
-  // }, [user, router, isInitialized, isLoading]);
-
-  // Show loading while checking authentication
-  if (!isInitialized || isLoading || !user || user.role === "admin") {
     return (
       <div className="min-h-screen bg-page flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-blue mx-auto mb-4"></div>
-          <p className="text-secondary-gray">Loading...</p>
+          <p className="text-secondary-gray">
+            Redirecting to admin dashboard...
+          </p>
         </div>
       </div>
     );
