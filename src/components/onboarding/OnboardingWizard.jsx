@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import useUserStore from '@/store/userStore';
+import { createWorkspace } from '@/lib/api-clients/workspace';
 import toast from 'react-hot-toast';
 
 const OnboardingWizard = () => {
@@ -20,9 +21,12 @@ const OnboardingWizard = () => {
     // Company Information (if admin/manager)
     companyInfo: {
       name: '',
-      address: '',
-      website: '',
+      description: '',
       industry: '',
+      address: '',
+      phone: '',
+      email: '',
+      website: '',
     },
     // Storeroom Setup
     storeroom: {
@@ -118,6 +122,14 @@ const OnboardingWizard = () => {
   ];
 
   const handleChange = (section, field, value) => {
+    // Validate phone number input - only allow digits, spaces, parentheses, hyphens, and plus
+    if (field === 'phone') {
+      const phoneRegex = /^[0-9\s\(\)\-\+]*$/;
+      if (!phoneRegex.test(value)) {
+        return; // Don't update state if invalid characters
+      }
+    }
+
     setSetupData((prev) => ({
       ...prev,
       [section]: { ...prev[section], [field]: value },
@@ -148,11 +160,84 @@ const OnboardingWizard = () => {
     });
   };
 
-  const nextStep = () => {
-    if (currentStep < totalSteps) {
-      setCurrentStep(currentStep + 1);
+  const nextStep = async () => {
+    // If moving from step 2 (Company Information), validate and create workspace
+    if (currentStep === 2) {
+      // validate required fields before calling API
+      const required = [
+        { key: 'name', label: 'Workspace name' },
+        { key: 'email', label: 'Email' },
+        { key: 'phone', label: 'Phone' },
+        { key: 'address', label: 'Address' },
+        { key: 'website', label: 'Website' },
+      ];
+
+      const missing = required.filter(r => {
+        const val = (setupData.companyInfo?.[r.key] || '').toString().trim();
+        return !val;
+      });
+
+      if (missing.length > 0) {
+        const labels = missing.map(m => m.label).join(', ');
+        toast.error(`Please fill required fields: ${labels}`);
+        return;
+      }
+
+      // Validate email format
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(setupData.companyInfo.email)) {
+        toast.error('Please enter a valid email address');
+        return;
+      }
+
+      // Validate website URL
+      if (setupData.companyInfo.website && setupData.companyInfo.website.trim()) {
+        try {
+          new URL(setupData.companyInfo.website);
+        } catch {
+          toast.error('Please enter a valid website URL (include http:// or https://)');
+          return;
+        }
+      }
+
+      // proceed to create workspace
+      try {
+        setIsLoading(true);
+
+        // Prepare workspace data
+        const workspaceData = {
+          name: setupData.companyInfo.name,
+          description: setupData.companyInfo.description,
+          industry: setupData.companyInfo.industry,
+          address: setupData.companyInfo.address,
+          phone: setupData.companyInfo.phone,
+          email: setupData.companyInfo.email,
+          website: setupData.companyInfo.website,
+        };
+
+        // Call createWorkspace API
+        const response = await createWorkspace(workspaceData);
+
+        toast.success('Workspace created successfully!');
+
+        // Continue to next step
+        if (currentStep < totalSteps) {
+          setCurrentStep(currentStep + 1);
+        } else {
+          handleFinishSetup();
+        }
+      } catch (error) {
+        toast.error(error?.message || 'Failed to create workspace');
+      } finally {
+        setIsLoading(false);
+      }
     } else {
-      handleFinishSetup();
+      // For other steps, just proceed normally
+      if (currentStep < totalSteps) {
+        setCurrentStep(currentStep + 1);
+      } else {
+        handleFinishSetup();
+      }
     }
   };
 
@@ -290,55 +375,26 @@ const OnboardingWizard = () => {
               </h2>
               <p className='text-secondary-gray'>
                 {setupData.personalInfo.role === 'admin'
-                  ? 'Set up your company details'
-                  : 'Verify your company information'}
+                  ? 'Set up your workspace details'
+                  : 'Verify your workspace information'}
               </p>
             </div>
 
             <div className='space-y-4'>
-              <div>
-                <label className='block text-sm font-medium text-charcoal mb-2'>
-                  Company Name *
-                </label>
-                <input
-                  type='text'
-                  value={setupData.companyInfo.name}
-                  onChange={(e) =>
-                    handleChange('companyInfo', 'name', e.target.value)
-                  }
-                  className='w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue'
-                  placeholder='Your company name'
-                />
-              </div>
-
-              <div>
-                <label className='block text-sm font-medium text-charcoal mb-2'>
-                  Company Address
-                </label>
-                <textarea
-                  value={setupData.companyInfo.address}
-                  onChange={(e) =>
-                    handleChange('companyInfo', 'address', e.target.value)
-                  }
-                  className='w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue'
-                  rows='3'
-                  placeholder='Company address'
-                />
-              </div>
-
               <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
                 <div>
                   <label className='block text-sm font-medium text-charcoal mb-2'>
-                    Website
+                    Workspace Name *
                   </label>
                   <input
-                    type='url'
-                    value={setupData.companyInfo.website}
+                    type='text'
+                    value={setupData.companyInfo.name}
                     onChange={(e) =>
-                      handleChange('companyInfo', 'website', e.target.value)
+                      handleChange('companyInfo', 'name', e.target.value)
                     }
                     className='w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue'
-                    placeholder='https://yourcompany.com'
+                    placeholder='Enter workspace name'
+                    required
                   />
                 </div>
                 <div>
@@ -349,18 +405,104 @@ const OnboardingWizard = () => {
                     value={setupData.companyInfo.industry}
                     onChange={(e) =>
                       handleChange('companyInfo', 'industry', e.target.value)
+                      
                     }
                     className='w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue'
                   >
-                    <option value=''>Select your industry</option>
+                    <option value=''>Select industry</option>
                     <option value='manufacturing'>Manufacturing</option>
                     <option value='healthcare'>Healthcare</option>
                     <option value='retail'>Retail</option>
-                    <option value='logistics'>Logistics</option>
                     <option value='technology'>Technology</option>
+                    <option value='construction'>Construction</option>
+                    <option value='education'>Education</option>
+                    <option value='logistics'>Logistics</option>
                     <option value='other'>Other</option>
+                    
                   </select>
+                  
                 </div>
+              </div>
+
+              <div>
+                <label className='block text-sm font-medium text-charcoal mb-2'>
+                  Description
+                </label>
+                <textarea
+                  value={setupData.companyInfo.description || ''}
+                  onChange={(e) =>
+                    handleChange('companyInfo', 'description', e.target.value)
+                  }
+                  className='w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue'
+                  rows='3'
+                  placeholder='Describe your workspace...'
+                  required
+                />
+              </div>
+
+              <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+                <div>
+                  <label className='block text-sm font-medium text-charcoal mb-2'>
+                    Email
+                  </label>
+                  <input
+                    type='email'
+                    value={setupData.companyInfo.email || ''}
+                    onChange={(e) =>
+                      handleChange('companyInfo', 'email', e.target.value)
+                    }
+                    className='w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue'
+                    placeholder='user@example.com'
+                    required
+                  />
+                </div>
+                <div>
+                  <label className='block text-sm font-medium text-charcoal mb-2'>
+                    Phone
+                  </label>
+                  <input
+                    type='tel'
+                    value={setupData.companyInfo.phone || ''}
+                    onChange={(e) =>
+                      handleChange('companyInfo', 'phone', e.target.value)
+                    }
+                    className='w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue'
+                    placeholder='+1 (555) 123-4567'
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className='block text-sm font-medium text-charcoal mb-2'>
+                  Address
+                </label>
+                <input
+                  type='text'
+                  value={setupData.companyInfo.address}
+                  onChange={(e) =>
+                    handleChange('companyInfo', 'address', e.target.value)
+                  }
+                  className='w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue'
+                  placeholder='123 Main St, City, State, ZIP'
+                  required
+                />
+              </div>
+
+              <div>
+                <label className='block text-sm font-medium text-charcoal mb-2'>
+                  Website
+                </label>
+                <input
+                  type='url'
+                  value={setupData.companyInfo.website}
+                  onChange={(e) =>
+                    handleChange('companyInfo', 'website', e.target.value)
+                  }
+                  className='w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue'
+                  placeholder='https://www.company.com'
+                  required
+                />
               </div>
             </div>
 
@@ -720,7 +862,8 @@ const OnboardingWizard = () => {
                 onClick={nextStep}
                 disabled={
                   isLoading ||
-                  (currentStep === 1 && !setupData.personalInfo.role)
+                  (currentStep === 1 && !setupData.personalInfo.role) ||
+                  (currentStep === 2 && !setupData.companyInfo.name.trim())
                 }
                 className='px-9 py-3 bg-primary-blue hover:bg-secondary-blue disabled:bg-secondary-gray text-white font-semibold rounded-lg transition-colors duration-200'
               >
