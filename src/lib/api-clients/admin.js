@@ -13,9 +13,22 @@ export const getUsers = async () => {
   }
 };
 
-export const getProfile = async (userId) => {
+// export const getProfile = async (userId) => {
+//   try {
+//     const response = await privateAxios.get(`/admin/users/${userId}`);
+//     return response.data;
+//   } catch (error) {
+//     const errorMessage =
+//       error.response?.data?.error ||
+//       error.response?.data?.message ||
+//       "Failed to fetch profile";
+//     throw new Error(errorMessage);
+//   }
+// };
+
+export const getProfile = async () => {
   try {
-    const response = await privateAxios.get(`/admin/users/${userId}`);
+    const response = await privateAxios.get('/users/profile');
     return response.data;
   } catch (error) {
     const errorMessage =
@@ -25,6 +38,7 @@ export const getProfile = async (userId) => {
     throw new Error(errorMessage);
   }
 };
+
 
 export const createUser = async (profileData) => {
   try {

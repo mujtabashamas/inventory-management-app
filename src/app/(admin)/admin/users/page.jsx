@@ -13,6 +13,8 @@ import {
 export default function UsersPage() {
   const { user, isInitialized, initializeAuth } = useUserStore();
   const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -38,42 +40,59 @@ export default function UsersPage() {
 
   // Fetch users from API once auth is initialized
   useEffect(() => {
-    if (isInitialized) {
-      fetchUsers();
-    }
+    let mounted = true;
+    
+    const initData = async () => {
+      if (!isInitialized) return;
+      
+      try {
+        setLoading(true);
+        setError(null);
+        await fetchUsers();
+      } catch (err) {
+        if (mounted) {
+          setError(err.message || "Failed to load users");
+        }
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
+      }
+    };
+    
+    initData();
+    
+    return () => {
+      mounted = false;
+    };
   }, [isInitialized]);
 
   // At the top of your component
   const fetchUsers = async () => {
-    try {
-      const res = await getUsers();
+    const res = await getUsers();
 
-      const findArray = (obj) => {
-        if (!obj) return null;
-        if (Array.isArray(obj)) return obj;
-        if (typeof obj !== "object") return null;
-        for (const key of Object.keys(obj)) {
-          const val = obj[key];
-          if (Array.isArray(val)) return val;
-        }
-        for (const key of Object.keys(obj)) {
-          const val = obj[key];
-          if (val && typeof val === "object") {
-            for (const k2 of Object.keys(val)) {
-              if (Array.isArray(val[k2])) return val[k2];
-            }
+    const findArray = (obj) => {
+      if (!obj) return null;
+      if (Array.isArray(obj)) return obj;
+      if (typeof obj !== "object") return null;
+      for (const key of Object.keys(obj)) {
+        const val = obj[key];
+        if (Array.isArray(val)) return val;
+      }
+      for (const key of Object.keys(obj)) {
+        const val = obj[key];
+        if (val && typeof val === "object") {
+          for (const k2 of Object.keys(val)) {
+            if (Array.isArray(val[k2])) return val[k2];
           }
         }
-        return null;
-      };
+      }
+      return null;
+    };
 
-      let list = findArray(res) || findArray(res?.data) || [];
-      if (!Array.isArray(list)) list = [];
-      setUsers(list);
-    } catch (err) {
-      console.error("Failed to fetch users", err);
-      toast.error(err.message || "Failed to fetch users");
-    }
+    let list = findArray(res) || findArray(res?.data) || [];
+    if (!Array.isArray(list)) list = [];
+    setUsers(list);
   };
 
   // Filter users based on search and role filter
@@ -133,6 +152,45 @@ export default function UsersPage() {
       toast.error(error.message || "Failed to delete user");
     }
   };
+
+  // Show loading state
+  if (loading) {
+    return (
+      <div className="w-full px-6 sm:px-8 lg:px-12 py-8 rounded-tl-lg bg-page">
+        <div className="flex items-center justify-center py-12">
+          <div className="flex items-center gap-3">
+            <div className="w-6 h-6 border-2 border-primary-blue border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-secondary-gray">Loading users...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <div className="w-full px-6 sm:px-8 lg:px-12 py-8 rounded-tl-lg bg-page">
+        <div className="flex items-center justify-center py-12">
+          <div className="text-center">
+            <div className="w-16 h-16 bg-error-light rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8 text-error" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 className="text-lg font-semibold text-charcoal mb-2">Failed to Load</h3>
+            <p className="text-error mb-4">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 bg-primary-blue text-white rounded-lg hover:bg-secondary-blue transition-colors duration-200"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>

@@ -19,7 +19,7 @@ export default function DashboardLayout({ children }) {
   return (
     <div className="min-h-screen bg-page flex">
       {/* Sidebar */}
-      <aside className={`${sidebarCollapsed ? 'w-16' : 'w-64'} bg-primary-blue transition-all duration-300 ease-in-out flex flex-col`}>
+      <aside className={`${sidebarCollapsed ? 'w-16' : 'w-64'} bg-primary-blue transition-all duration-300 ease-in-out flex flex-col fixed h-screen top-0 left-0 z-10`}>
         {/* Sidebar Header */}
         <div className="p-4 border-b border-primary-blue/20">
           <div className="flex items-center justify-between">
@@ -110,7 +110,7 @@ export default function DashboardLayout({ children }) {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto">
+      <main className={`flex-1 overflow-auto ${sidebarCollapsed ? 'ml-16' : 'ml-64'} transition-all duration-300`}>
         {children}
       </main>
     </div>

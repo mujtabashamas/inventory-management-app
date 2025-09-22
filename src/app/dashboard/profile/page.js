@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import useUserStore from "@/store/userStore";
-import { getProfile, updateProfile } from "@/lib/api-clients/admin";
-import { changePassword } from "@/lib/api-clients/auth";
+import { getProfile, updateProfile, changePassword } from "@/lib/api-clients/user";
 import toast from "react-hot-toast";
 
 export default function ProfilePage() {
@@ -59,7 +58,7 @@ export default function ProfilePage() {
       try {
         setLoading(true);
         const response = await getProfile();
-        const profileData = response.data.user;
+        const profileData = response.user;
 
         setProfile(profileData);
         setProfileForm({
@@ -109,7 +108,7 @@ export default function ProfilePage() {
     try {
       setUpdating(true);
       const response = await updateProfile(profileForm);
-      setProfile(response.data.user);
+      setProfile(response.user);
       setEditMode(false);
       toast.success("Profile updated successfully!");
     } catch (error) {

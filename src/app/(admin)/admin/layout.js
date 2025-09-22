@@ -87,7 +87,7 @@ export default function AdminLayout({ children }) {
         <aside
           className={`${
             sidebarCollapsed ? "w-16" : "w-64"
-          } bg-primary-blue transition-all duration-300 ease-in-out flex flex-col`}
+          } bg-primary-blue transition-all duration-300 ease-in-out flex flex-col h-screen sticky top-0 overflow-hidden flex-shrink-0`}
         >
           {/* Sidebar Header */}
           <div className="p-4 border-b border-primary-blue/20 flex items-center justify-between">
@@ -139,7 +139,7 @@ export default function AdminLayout({ children }) {
           </div>
 
           {/* Navigation Menu */}
-          <nav className={`flex-1  ${sidebarCollapsed ? "p-1" : "p-4"}`}>
+          <nav className={`flex-1 overflow-y-auto ${sidebarCollapsed ? "p-1" : "p-4"}`}>
             <div className="space-y-2">
               {/* Dashboard */}
               <Link
@@ -164,12 +164,10 @@ export default function AdminLayout({ children }) {
                     strokeLinejoin="round"
                     strokeWidth={2}
                     d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2V7a2 2 0 012-2h14a2 2 0 012 2v2"
-                  />
+                  />  
                 </svg>
-                {!sidebarCollapsed && <span>Dashboard</span>}
-              </Link>
-
-              {/* Analytics */}
+                {!sidebarCollapsed && <span className="truncate">Dashboard</span>}
+              </Link>              {/* Analytics */}
               <Link
                 href="/admin/analytics"
                 className={`flex items-center rounded-lg font-medium transition-colors
@@ -194,7 +192,7 @@ export default function AdminLayout({ children }) {
                     d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
                   />
                 </svg>
-                {!sidebarCollapsed && <span>Analytics</span>}
+                {!sidebarCollapsed && <span className="truncate">Analytics</span>}
               </Link>
 
               {/* Users */}
@@ -221,7 +219,7 @@ export default function AdminLayout({ children }) {
                     d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
                   />
                 </svg>
-                {!sidebarCollapsed && <span>Users</span>}
+                {!sidebarCollapsed && <span className="truncate">Users</span>}
               </Link>
 
               {/* Waitlist */}
@@ -248,7 +246,7 @@ export default function AdminLayout({ children }) {
                     d="M4 6h16M4 12h16M4 18h16"
                   />
                 </svg>
-                {!sidebarCollapsed && <span>Waitlist</span>}
+                {!sidebarCollapsed && <span className="truncate">Waitlist</span>}
               </Link>
             </div>
 

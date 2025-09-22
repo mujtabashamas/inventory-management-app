@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
+import { forgotPassword } from '@/lib/api-clients/auth';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -17,27 +18,13 @@ export default function ForgotPasswordPage() {
     setError('');
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/forgot-password`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        // Show success toast and redirect to reset page
-        toast.success('Reset code sent to your email');
-        router.push(`/reset-password?email=${encodeURIComponent(email)}`);
-      } else {
-        const errorMsg = data.message || 'Failed to send reset email';
-        setError(errorMsg);
-        toast.error(errorMsg);
-      }
+      const response = await forgotPassword(email);
+      console.log("response",response);
+      // Show success toast and redirect to reset page
+      toast.success(response?.message || 'Reset code sent to your email');
+      router.push(`/reset-password?email=${encodeURIComponent(email)}`);
     } catch (error) {
-      const errorMsg = 'Network error. Please try again.';
+      const errorMsg = error.message || 'Failed to send reset email';
       setError(errorMsg);
       toast.error(errorMsg);
     } finally {
