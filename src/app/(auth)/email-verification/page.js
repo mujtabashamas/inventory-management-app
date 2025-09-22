@@ -1,28 +1,26 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useRef, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
-import { verifyEmailCode, resendVerification } from '@/lib/api-clients/auth';
-import useUserStore from '@/store/userStore';
-import toast from 'react-hot-toast';
+import { useState, useEffect, useRef, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { verifyEmailCode, resendVerification } from "@/lib/api-clients/auth";
+import useUserStore from "@/store/userStore";
+import toast from "react-hot-toast";
 
 function EmailVerificationContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { setUser, onboarded } = useUserStore();
-  const email = searchParams.get('email');
+  const email = searchParams.get("email");
 
-  const [code, setCode] = useState(['', '', '', '', '', '']);
+  const [code, setCode] = useState(["", "", "", "", "", ""]);
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [resendSuccess, setResendSuccess] = useState(false);
-  const [digits, setDigits] = useState(Array(6).fill(''));
+  const [digits, setDigits] = useState(Array(6).fill(""));
   const refs = useRef([]);
   const [manualVerifyLoading, setManualVerifyLoading] = useState(false);
-
 
   const handleCodeChange = (index, value) => {
     if (!/^\d?$/.test(value)) return; // only single digit numbers
@@ -37,29 +35,29 @@ function EmailVerificationContent() {
   };
 
   const handleKeyDown = (index, e) => {
-    if (e.key === 'Backspace' && !code[index] && index > 0) {
+    if (e.key === "Backspace" && !code[index] && index > 0) {
       const prevInput = document.getElementById(`code-${index - 1}`);
       if (prevInput) prevInput.focus();
     }
   };
 
   const handleVerifyLoginCode = async () => {
-    const verificationCode = code.join('');
+    const verificationCode = code.join("");
     if (verificationCode.length !== 6) {
-      setError('Please enter the complete 6-digit code');
-      toast.error('Please enter the complete 6-digit code');
+      setError("Please enter the complete 6-digit code");
+      toast.error("Please enter the complete 6-digit code");
       return;
     }
 
     setLoading(true);
-    setError('');
+    setError("");
 
     try {
       // Use the email + code verification instead of token
       await verifyEmailCode(email, verificationCode);
       setSuccess(true);
       // After verification, send first-time users to onboarding
-      router.push('/onboarding');
+      router.push("/onboarding");
     } catch (error) {
       setError(error.message);
     } finally {
@@ -69,18 +67,18 @@ function EmailVerificationContent() {
 
   const handleResendVerification = async () => {
     if (!email) {
-      toast.error('Email is required');
+      toast.error("Email is required");
       return;
     }
 
     setResendLoading(true);
-    setError('');
+    setError("");
 
     try {
       await resendVerification(email);
-      toast.success('Verification code resent successfully!');
+      toast.success("Verification code resent successfully!");
     } catch (err) {
-      toast.error(err.message || 'Failed to resend code');
+      toast.error(err.message || "Failed to resend code");
     } finally {
       setResendLoading(false);
     }
@@ -88,21 +86,21 @@ function EmailVerificationContent() {
 
   const handleManualVerify = async (e) => {
     e.preventDefault();
-    const code = digits.join('');
+    const code = digits.join("");
     if (!code || code.length < 6) {
-      setError('Please enter the 6-digit verification code');
+      setError("Please enter the 6-digit verification code");
       return;
     }
 
     setManualVerifyLoading(true);
-    setError('');
+    setError("");
 
     try {
       // Use the new API that accepts email + code
       await verifyEmailCode(email, code);
-  setSuccess(true);
-  // After manual verification, send first-time users to onboarding
-  router.push('/onboarding');
+      setSuccess(true);
+      // After manual verification, send first-time users to onboarding
+      router.push("/onboarding");
     } catch (error) {
       setError(error.message);
     } finally {
@@ -115,9 +113,7 @@ function EmailVerificationContent() {
       <div>
         {/* Logo/Brand */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-primary-blue">
-            INVENTORY
-          </h1>
+          <h1 className="text-3xl font-bold text-primary-blue">INVENTORY</h1>
           <p className="text-secondary-gray mt-2">Verifying your email</p>
         </div>
 
@@ -127,7 +123,9 @@ function EmailVerificationContent() {
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-blue"></div>
           </div>
 
-          <h2 className="text-xl font-semibold text-charcoal mb-4">Verifying...</h2>
+          <h2 className="text-xl font-semibold text-charcoal mb-4">
+            Verifying...
+          </h2>
 
           <p className="text-secondary-gray">
             Please wait while we verify your email address.
@@ -142,24 +140,37 @@ function EmailVerificationContent() {
       <div>
         {/* Logo/Brand */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-primary-blue">
-            INVENTORY
-          </h1>
-          <p className="text-secondary-gray mt-2">Email verified successfully</p>
+          <h1 className="text-3xl font-bold text-primary-blue">INVENTORY</h1>
+          <p className="text-secondary-gray mt-2">
+            Email verified successfully
+          </p>
         </div>
 
         {/* Success Message */}
         <div className="text-center">
           <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-success-light mb-6">
-            <svg className="h-8 w-8 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            <svg
+              className="h-8 w-8 text-success"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M5 13l4 4L19 7"
+              />
             </svg>
           </div>
 
-          <h2 className="text-xl font-semibold text-charcoal mb-4">Account Created!</h2>
+          <h2 className="text-xl font-semibold text-charcoal mb-4">
+            Account Created!
+          </h2>
 
           <p className="text-secondary-gray mb-8">
-            Your account has been created successfully. You can now sign in with your credentials.
+            Your account has been created successfully. You can now sign in with
+            your credentials.
           </p>
 
           <Link
@@ -204,8 +215,9 @@ function EmailVerificationContent() {
         </h2>
 
         <p className="text-secondary-gray mb-8">
-          We've sent a 6-digit verification code to <strong>{email}</strong>. Please enter the code below to verify your account.
-        </p >
+          We've sent a 6-digit verification code to <strong>{email}</strong>.
+          Please enter the code below to verify your account.
+        </p>
 
         {/* Error Message */}
         {error && (
@@ -217,7 +229,9 @@ function EmailVerificationContent() {
         {/* Success Message for Resend */}
         {resendSuccess && (
           <div className="mb-6 p-4 bg-success-light border border-success rounded-lg">
-            <p className="text-success-dark text-sm">Verification email sent successfully!</p>
+            <p className="text-success-dark text-sm">
+              Verification email sent successfully!
+            </p>
           </div>
         )}
 
@@ -232,9 +246,12 @@ function EmailVerificationContent() {
               <div
                 className="flex items-center justify-center gap-3"
                 onPaste={(e) => {
-                  const paste = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+                  const paste = e.clipboardData
+                    .getData("text")
+                    .replace(/\D/g, "")
+                    .slice(0, 6);
                   if (!paste) return;
-                  const next = Array(6).fill('');
+                  const next = Array(6).fill("");
                   for (let i = 0; i < paste.length; i++) next[i] = paste[i];
                   setDigits(next);
                   // focus the next empty input
@@ -252,23 +269,26 @@ function EmailVerificationContent() {
                     maxLength={1}
                     value={d}
                     onChange={(e) => {
-                      const val = e.target.value.replace(/\D/g, '').slice(-1);
+                      const val = e.target.value.replace(/\D/g, "").slice(-1);
                       const next = [...digits];
                       next[i] = val;
                       setDigits(next);
-                      if (val && refs.current[i + 1]) refs.current[i + 1].focus();
+                      if (val && refs.current[i + 1])
+                        refs.current[i + 1].focus();
                     }}
                     onKeyDown={(e) => {
-                      if (e.key === 'Backspace' && !digits[i] && i > 0) {
+                      if (e.key === "Backspace" && !digits[i] && i > 0) {
                         const prev = [...digits];
-                        prev[i - 1] = '';
+                        prev[i - 1] = "";
                         setDigits(prev);
                         refs.current[i - 1]?.focus();
                       }
-                      if (e.key === 'ArrowLeft' && i > 0) refs.current[i - 1]?.focus();
-                      if (e.key === 'ArrowRight' && i < 5) refs.current[i + 1]?.focus();
+                      if (e.key === "ArrowLeft" && i > 0)
+                        refs.current[i - 1]?.focus();
+                      if (e.key === "ArrowRight" && i < 5)
+                        refs.current[i + 1]?.focus();
                     }}
-                    className="w-12 h-12 text-center text-lg font-medium border border-light-gray  text-black rounded-md focus:ring-2 focus:ring-primary-blue" 
+                    className="w-12 h-12 text-center text-lg font-medium border border-light-gray  text-black rounded-md focus:ring-2 focus:ring-primary-blue"
                     disabled={manualVerifyLoading}
                   />
                 ))}
@@ -286,7 +306,7 @@ function EmailVerificationContent() {
                   Verifying...
                 </div>
               ) : (
-                'Verify Code'
+                "Verify Code"
               )}
             </button>
           </form>
@@ -311,12 +331,11 @@ function EmailVerificationContent() {
         {/* Resend */}
         <div className="space-y-4">
           <p className="text-sm text-secondary-gray">
-            Didn't receive the code? Check your spam folder or{' '}
+            Didn't receive the code? Check your spam folder or{" "}
             <button
               onClick={handleResendVerification}
               disabled={resendLoading}
               className="text-teal-accent hover:text-teal-light font-medium disabled:opacity-50"
-
             >
               {resendLoading ? (
                 <>
@@ -324,7 +343,7 @@ function EmailVerificationContent() {
                   Sending...
                 </>
               ) : (
-                'Resend Code'
+                "Resend Code"
               )}
             </button>
           </p>
@@ -340,7 +359,7 @@ function EmailVerificationContent() {
         >
           Back to Sign In
         </Link>
-      </div >
+      </div>
     </div>
   );
 }

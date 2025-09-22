@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import useUserStore from '@/store/userStore';
 import { createWorkspace } from '@/lib/api-clients/workspace';
@@ -7,8 +7,18 @@ import toast from 'react-hot-toast';
 
 const OnboardingWizard = () => {
   const router = useRouter();
-  const { setOnboarded, setOnboardingData, setBonusPoints, setUser } =
+  const { user, setOnboarded, setOnboardingData, setBonusPoints, setUser } =
     useUserStore();
+
+    useEffect(() => {
+      if (user) {
+      setSetupData((prev) => ({
+        ...prev,
+          companyInfo: { ...prev.companyInfo, email: user?.email || '' },
+        }));
+      }
+    }, [user]);
+
   const [currentStep, setCurrentStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [setupData, setSetupData] = useState({
@@ -25,7 +35,7 @@ const OnboardingWizard = () => {
       industry: '',
       address: '',
       phone: '',
-      email: '',
+      email: user?.email || '', // Prefill with user's email
       website: '',
     },
     // Storeroom Setup
@@ -57,14 +67,9 @@ const OnboardingWizard = () => {
 
   const availableRoles = [
     {
-      id: 'admin',
-      name: 'Administrator',
+      id: 'owner',
+      name: 'Owner',
       description: 'Full system access and management',
-    },
-    {
-      id: 'manager',
-      name: 'Manager',
-      description: 'Team and inventory oversight',
     },
     {
       id: 'technician',
@@ -165,7 +170,7 @@ const OnboardingWizard = () => {
     if (currentStep === 2) {
       // validate required fields before calling API
       const required = [
-        { key: 'name', label: 'Workspace name' },
+        { key: 'name', label: 'Company name' },
         { key: 'email', label: 'Email' },
         { key: 'phone', label: 'Phone' },
         { key: 'address', label: 'Address' },
@@ -183,10 +188,11 @@ const OnboardingWizard = () => {
         return;
       }
 
-      // Validate email format
+      // Validate email format - use user's email directly
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(setupData.companyInfo.email)) {
-        toast.error('Please enter a valid email address');
+      const userEmail = user?.email || '';
+      if (!emailRegex.test(userEmail)) {
+        toast.error('Invalid user email address');
         return;
       }
 
@@ -211,7 +217,7 @@ const OnboardingWizard = () => {
           industry: setupData.companyInfo.industry,
           address: setupData.companyInfo.address,
           phone: setupData.companyInfo.phone,
-          email: setupData.companyInfo.email,
+          email: user?.email || '', // Always use user's email
           website: setupData.companyInfo.website,
         };
 
@@ -370,13 +376,13 @@ const OnboardingWizard = () => {
         return (
           <div className='space-y-6'>
             <div className='text-center mb-8'>
-              <h2 className='text-2xl font-bold text-charcoal mb-15'>
+              <h2 className='text-2xl font-bold text-charcoal mb-4'>
                 Company Information
               </h2>
               <p className='text-secondary-gray'>
                 {setupData.personalInfo.role === 'admin'
-                  ? 'Set up your workspace details'
-                  : 'Verify your workspace information'}
+                  ? 'Set up your company details'
+                  : 'Verify your company information'}
               </p>
             </div>
 
@@ -384,7 +390,7 @@ const OnboardingWizard = () => {
               <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
                 <div>
                   <label className='block text-sm font-medium text-charcoal mb-2'>
-                    Workspace Name *
+                    Company Name *
                   </label>
                   <input
                     type='text'
@@ -393,7 +399,7 @@ const OnboardingWizard = () => {
                       handleChange('companyInfo', 'name', e.target.value)
                     }
                     className='w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue'
-                    placeholder='Enter workspace name'
+                    placeholder='Enter company name'
                     required
                   />
                 </div>
@@ -435,7 +441,7 @@ const OnboardingWizard = () => {
                   }
                   className='w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue'
                   rows='3'
-                  placeholder='Describe your workspace...'
+                  placeholder='Describe your company...'
                   required
                 />
               </div>
@@ -448,13 +454,14 @@ const OnboardingWizard = () => {
                   <input
                     type='email'
                     value={setupData.companyInfo.email || ''}
-                    onChange={(e) =>
-                      handleChange('companyInfo', 'email', e.target.value)
-                    }
-                    className='w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue'
+                    readOnly
+                    disabled
+                    className='w-full px-4 py-3 border border-light-gray rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed'
                     placeholder='user@example.com'
-                    required
                   />
+                  <p className='text-xs text-gray-500 mt-1'>
+                    Email is automatically set from your account
+                  </p>
                 </div>
                 <div>
                   <label className='block text-sm font-medium text-charcoal mb-2'>

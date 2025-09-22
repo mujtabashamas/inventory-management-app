@@ -24,15 +24,15 @@ export default function DashboardPage() {
   }, [isInitialized, initializeAuth]);
 
   // Handle redirects only after initialization
-  useEffect(() => {
-    if (!isInitialized || isLoading) return; // Wait for initialization
+  // useEffect(() => {
+  //   if (!isInitialized || isLoading) return; // Wait for initialization
 
-    if (!user) {
-      router.push("/login"); // not logged in
-    } else if (user.role === "admin") {
-      router.push("/admin/dashboard"); // admin should use admin dashboard
-    }
-  }, [user, router, isInitialized, isLoading]);
+  //   if (!user) {
+  //     router.push("/login"); // not logged in
+  //   } else if (user.role === "admin") {
+  //     router.push("/admin/dashboard"); // admin should use admin dashboard
+  //   }
+  // }, [user, router, isInitialized, isLoading]);
 
   // Show loading while checking authentication
   if (!isInitialized || isLoading || !user || user.role === "admin") {
@@ -48,7 +48,7 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-page">
-  <div className="w-full px-6 sm:px-8 lg:px-12 py-8">
+      <div className="w-full px-6 sm:px-8 lg:px-12 py-8">
         {/* Header */}
         <div className="mb-8">
           {/* Dashboard Content */}
