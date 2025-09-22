@@ -470,8 +470,8 @@ export default function UsersPage() {
                   }
                   className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors focus:outline-none text-gray-800"
                 >
-                  <option value="user">User</option>
-                  <option value="moderator">Moderator</option>
+                  <option value="owner">User (Owner)</option>
+                  <option value="technician">User (Technician)</option>
                   <option value="admin">Admin</option>
                 </select>
               </div>
@@ -572,8 +572,8 @@ export default function UsersPage() {
                   }
                   className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors focus:outline-none text-gray-800"
                 >
-                  <option value="user">User</option>
-                  <option value="moderator">Moderator</option>
+                  <option value="owner">User (Owner)</option>
+                  <option value="technician">User (Technician)</option>
                   <option value="admin">Admin</option>
                 </select>
               </div>

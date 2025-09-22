@@ -3,7 +3,11 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import useUserStore from "@/store/userStore";
-import { getProfile, updateProfile, changePassword } from "@/lib/api-clients/user";
+import {
+  getProfile,
+  updateProfile,
+  changePassword,
+} from "@/lib/api-clients/user";
 import toast from "react-hot-toast";
 
 export default function ProfilePage() {
@@ -37,20 +41,20 @@ export default function ProfilePage() {
   });
 
   // Initialize auth on mount
-  useEffect(() => {
-    if (!isInitialized) {
-      initializeAuth();
-    }
-  }, [isInitialized, initializeAuth]);
+  // useEffect(() => {
+  //   if (!isInitialized) {
+  //     initializeAuth();
+  //   }
+  // }, [isInitialized, initializeAuth]);
 
   // Redirect if not logged in (only after initialization)
-  useEffect(() => {
-    if (!isInitialized || isLoading) return; // Wait for initialization
+  // useEffect(() => {
+  //   if (!isInitialized || isLoading) return; // Wait for initialization
 
-    if (!user) {
-      router.push("/login");
-    }
-  }, [user, router, isInitialized, isLoading]);
+  //   if (!user) {
+  //     router.push("/login");
+  //   }
+  // }, [user, router, isInitialized, isLoading]);
 
   // Fetch profile data on mount
   useEffect(() => {
@@ -218,7 +222,7 @@ export default function ProfilePage() {
                       });
                     }
                   }}
-                  className="flex items-center space-x-2 px-5 py-2 text-sm font-medium text-white bg-teal-accent hover:bg-teal-600 rounded-lg transition-colors"
+                  className="flex items-center space-x-2 px-5 py-2 text-sm font-medium text-white bg-primary-blue hover:bg-blue-700 rounded-lg transition-colors"
                 >
                   <span>{editMode ? "Cancel" : "Edit Profile"}</span>
                 </button>
@@ -343,28 +347,11 @@ export default function ProfilePage() {
                     />
                   </div>
 
-                  <div className="flex items-center">
-                    <input
-                      type="checkbox"
-                      id="isPublic"
-                      name="isPublic"
-                      checked={profileForm.isPublic}
-                      onChange={handleProfileChange}
-                      className="h-4 w-4 text-primary-blue focus:ring-primary-blue border-light-gray rounded"
-                    />
-                    <label
-                      htmlFor="isPublic"
-                      className="ml-2 text-sm text-charcoal"
-                    >
-                      Make my profile public
-                    </label>
-                  </div>
-
                   <div className="flex justify-end">
                     <button
                       type="submit"
                       disabled={updating}
-                      className="flex items-center space-x-2 px-6 py-3 bg-teal-accent text-white font-medium rounded-lg hover:bg-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-accent focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      className="flex items-center space-x-2 px-6 py-3 bg-primary-blue text-white font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-primary-blue focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                       {updating ? (
                         <>
@@ -441,23 +428,6 @@ export default function ProfilePage() {
                     </label>
                     <p className="text-charcoal">
                       {profile.address || "Not provided"}
-                    </p>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-secondary-gray mb-1">
-                      Profile Visibility
-                    </label>
-                    <p className="text-charcoal">
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                          profile.isPublic
-                            ? "bg-green-100 text-green-800"
-                            : "bg-yellow-100 text-yellow-800"
-                        }`}
-                      >
-                        {profile.isPublic ? "Public" : "Private"}
-                      </span>
                     </p>
                   </div>
                 </div>
