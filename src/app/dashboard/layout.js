@@ -1,16 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import useUserStore from "@/store/userStore";
 
 export default function DashboardLayout({ children }) {
-  const { user } = useUserStore();
+  const { user, isInitialized, isLoading, initializeAuth } = useUserStore();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [settingsDropdownOpen, setSettingsDropdownOpen] = useState(false);
   const pathname = usePathname();
+
+  // Initialize auth on mount - always fetch fresh data
+  useEffect(() => {
+    console.log("🔄 Starting auth initialization...");
+    // Always force refresh to get latest user data on page load/refresh
+    initializeAuth(true);
+  }, [initializeAuth]);
+
+  // Show loading screen while auth is initializing
+  if (!isInitialized || isLoading) {
+    return (
+      <div className="min-h-screen bg-page flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-blue mx-auto mb-4"></div>
+          <p className="text-secondary-gray">Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Redirect to login if not authenticated
+  if (!user) {
+    if (typeof window !== "undefined") {
+      window.location.href = "/login";
+    }
+    return null;
+  }
 
   const isActive = (href) => {
     if (!pathname) return false;

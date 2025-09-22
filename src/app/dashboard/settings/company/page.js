@@ -20,7 +20,6 @@ export default function WorkspaceSettingsPage() {
   });
 
   useEffect(() => {
-    console.log("user", user);
     if (user) {
       setCurrentWorkspace(user?.ownedWorkspace);
       if (user?.ownedWorkspace) {
