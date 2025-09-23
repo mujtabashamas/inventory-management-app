@@ -19,18 +19,23 @@ export default function WorkspaceSettingsPage() {
     website: "",
   });
 
+  console.log("user", user);
+
   useEffect(() => {
     if (user) {
-      setCurrentWorkspace(user?.ownedWorkspace);
-      if (user?.ownedWorkspace) {
+      if (user.userType === "owner") {
+        setCurrentWorkspace(user?.workspaces[0]);
+        console.log("currentWorkspace", currentWorkspace);
+      }
+      if (user?.workspaces.length > 0) {
         setWorkspaceData({
-          name: user?.ownedWorkspace.name || "",
-          description: user?.ownedWorkspace.description || "",
-          industry: user?.ownedWorkspace.industry || "",
-          address: user?.ownedWorkspace.address || "",
-          phone: user?.ownedWorkspace.phone || "",
-          email: user?.ownedWorkspace.email || "",
-          website: user?.ownedWorkspace.website || "",
+          name: user?.workspaces[0].name || "",
+          description: user?.workspaces[0].description || "",
+          industry: user?.workspaces[0].industry || "",
+          address: user?.workspaces[0].address || "",
+          phone: user?.workspaces[0].phone || "",
+          email: user?.workspaces[0].email || "",
+          website: user?.workspaces[0].website || "",
         });
       }
     }

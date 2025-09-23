@@ -1,10 +1,17 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getWorkspaceInvitations } from "@/lib/api-clients/workspace";
+import {
+  getWorkspaceById,
+  addUserToWorkspace,
+  removeUserFromWorkspace,
+  removeInvitedMemberFromWorkspace,
+} from "@/lib/api-clients/workspace";
 import toast from "react-hot-toast";
+import useUserStore from "@/store/userStore";
 
 export default function UserManagementPage() {
+  const { user } = useUserStore();
   const [isLoading, setIsLoading] = useState(true);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [members, setMembers] = useState([]);
@@ -12,43 +19,15 @@ export default function UserManagementPage() {
   const [selectedRole, setSelectedRole] = useState("member");
   const [isInviting, setIsInviting] = useState(false);
 
+  console.log("members", members);
   useEffect(() => {
     fetchMembers();
   }, []);
 
   const fetchMembers = async () => {
     try {
-      // Mock data - replace with actual API call when available
-      const mockMembers = [
-        {
-          id: 1,
-          email: "user@example.com",
-          firstName: "John",
-          lastName: "Doe",
-          role: "admin",
-          status: "active",
-          joinedAt: "2024-01-15",
-        },
-        {
-          id: 2,
-          email: "user@example.com",
-          firstName: "Jane",
-          lastName: "Smith",
-          role: "member",
-          status: "active",
-          joinedAt: "2024-01-20",
-        },
-        {
-          id: 3,
-          email: "user@example.com",
-          firstName: null,
-          lastName: null,
-          role: "member",
-          status: "pending",
-          joinedAt: null,
-        },
-      ];
-      setMembers(mockMembers);
+      const res = await getWorkspaceById(user?.workspaces[0].id);
+      setMembers(res.data.workspace.members);
     } catch (error) {
       toast.error("Failed to load team members");
     } finally {
@@ -84,8 +63,8 @@ export default function UserManagementPage() {
 
     setIsInviting(true);
     try {
-      // Simulate API call - replace with actual invitation endpoint
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      const res = await addUserToWorkspace(user?.workspaces[0].id, validEmails);
+      console.log("res", res);
 
       toast.success(`Invitations sent to ${validEmails.length} user(s)`);
       setShowInviteModal(false);
@@ -114,11 +93,11 @@ export default function UserManagementPage() {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case "active":
+      case true:
         return "bg-green-100 text-green-800";
       case "pending":
         return "bg-yellow-100 text-yellow-800";
-      case "inactive":
+      case false:
         return "bg-red-100 text-red-800";
       default:
         return "bg-gray-100 text-gray-800";
@@ -239,35 +218,35 @@ export default function UserManagementPage() {
                     <td className="px-6 py-4">
                       <span
                         className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getRoleColor(
-                          member.role
+                          member.userType
                         )}`}
                       >
-                        {member.role.charAt(0).toUpperCase() +
-                          member.role.slice(1)}
+                        {member.userType.charAt(0).toUpperCase() +
+                          member.userType.slice(1)}
                       </span>
                     </td>
                     <td className="px-6 py-4">
                       <span
                         className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(
-                          member.status
+                          member.isActive
                         )}`}
                       >
-                        {member.status.charAt(0).toUpperCase() +
-                          member.status.slice(1)}
+                        {member.isActive ? "Active" : "Inactive"}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-secondary-gray">
-                      {member.joinedAt
-                        ? new Date(member.joinedAt).toLocaleDateString()
+                      {member.createdAt
+                        ? new Date(member.createdAt).toLocaleDateString()
                         : "-"}
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center">
-                        {member.role !== "admin" && (
-                          <button className="px-3 py-1 border border-red-600 text-red-600 hover:bg-red-50 rounded text-sm font-medium">
-                            Remove
-                          </button>
-                        )}
+                        {member.role !== "admin" &&
+                          member.userType !== "owner" && (
+                            <button className="px-3 py-1 border border-red-600 text-red-600 hover:bg-red-50 rounded text-sm font-medium">
+                              Remove
+                            </button>
+                          )}
                       </div>
                     </td>
                   </tr>
@@ -322,8 +301,9 @@ export default function UserManagementPage() {
                       onChange={(e) => setSelectedRole(e.target.value)}
                       className="w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-blue text-charcoal"
                     >
-                      <option value="owner">Owner</option>
                       <option value="technician">Technician</option>
+
+                      <option value="owner">Owner</option>
                     </select>
                   </div>
 

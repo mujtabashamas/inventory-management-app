@@ -122,7 +122,7 @@ export default function AdminLayout({ children }) {
                       }
 
                       console.log("Logout API successful");
-                      redirect("/login");
+                      router.push("/login");
                     } catch (error) {
                       console.error("Backend logout failed:", error);
                       // Continue with frontend logout even if backend fails

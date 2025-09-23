@@ -9,6 +9,8 @@ import toast from "react-hot-toast";
 
 function EmailVerificationContent() {
   const router = useRouter();
+  const { user } = useUserStore();
+
   const searchParams = useSearchParams();
   const email = searchParams.get("email");
 
@@ -57,7 +59,11 @@ function EmailVerificationContent() {
       await verifyEmailCode(email, verificationCode);
       setSuccess(true);
       // After verification, send first-time users to onboarding
-      router.push("/onboarding");
+      if (user && user.isOnboarded) {
+        router.push("/dashboard");
+      } else {
+        router.push("/onboarding");
+      }
     } catch (error) {
       setError(error.message);
     } finally {
@@ -100,7 +106,11 @@ function EmailVerificationContent() {
       await verifyEmailCode(email, code);
       setSuccess(true);
       // After manual verification, send first-time users to onboarding
-      router.push("/onboarding");
+      if (user && user.isOnboarded) {
+        router.push("/dashboard");
+      } else {
+        router.push("/onboarding");
+      }
     } catch (error) {
       setError(error.message);
     } finally {

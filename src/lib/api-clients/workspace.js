@@ -3,7 +3,7 @@ import { privateAxios } from "../axios";
 // Create a new workspace
 export const createWorkspace = async (workspaceData) => {
   try {
-    const response = await privateAxios.post('/workspaces', workspaceData);
+    const response = await privateAxios.post("/workspaces", workspaceData);
     return response.data;
   } catch (error) {
     const errorMessage =
@@ -17,7 +17,7 @@ export const createWorkspace = async (workspaceData) => {
 // Get user's workspaces
 export const getUserWorkspaces = async () => {
   try {
-    const response = await privateAxios.get('/workspaces');
+    const response = await privateAxios.get("/workspaces");
     return response.data;
   } catch (error) {
     const errorMessage =
@@ -45,7 +45,10 @@ export const getWorkspaceById = async (workspaceId) => {
 // Update workspace
 export const updateWorkspace = async (workspaceId, workspaceData) => {
   try {
-    const response = await privateAxios.put(`/workspaces/${workspaceId}`, workspaceData);
+    const response = await privateAxios.put(
+      `/workspaces/${workspaceId}`,
+      workspaceData
+    );
     return response.data;
   } catch (error) {
     const errorMessage =
@@ -73,7 +76,9 @@ export const deleteWorkspace = async (workspaceId) => {
 // Toggle workspace status
 export const toggleWorkspaceStatus = async (workspaceId) => {
   try {
-    const response = await privateAxios.patch(`/workspaces/${workspaceId}/toggle-status`);
+    const response = await privateAxios.patch(
+      `/workspaces/${workspaceId}/toggle-status`
+    );
     return response.data;
   } catch (error) {
     const errorMessage =
@@ -84,30 +89,48 @@ export const toggleWorkspaceStatus = async (workspaceId) => {
   }
 };
 
-// Get workspace stats
-export const getWorkspaceStats = async (workspaceId) => {
+export const addUserToWorkspace = async (workspaceId, emails) => {
   try {
-    const response = await privateAxios.get(`/workspaces/${workspaceId}/stats`);
+    const response = await privateAxios.post(
+      `/workspaces/${workspaceId}/invite`,
+      { emails }
+    );
     return response.data;
   } catch (error) {
     const errorMessage =
       error.response?.data?.error ||
       error.response?.data?.message ||
-      "Failed to fetch workspace stats";
+      "Failed to add user to workspace";
     throw new Error(errorMessage);
   }
 };
 
-// Get workspace invitations
-export const getWorkspaceInvitations = async (workspaceId) => {
+export const removeUserFromWorkspace = async (workspaceId, memberId) => {
   try {
-    const response = await privateAxios.get(`/workspaces/${workspaceId}/invitations`);
+    const response = await privateAxios.delete(
+      `/workspaces/${workspaceId}/remove-member/${memberId}`
+    );
     return response.data;
   } catch (error) {
     const errorMessage =
       error.response?.data?.error ||
       error.response?.data?.message ||
-      "Failed to fetch workspace invitations";
+      "Failed to remove user from workspace";
+    throw new Error(errorMessage);
+  }
+};
+
+export const removeInvitedMemberFromWorkspace = async (workspaceId, email) => {
+  try {
+    const response = await privateAxios.delete(
+      `/workspaces/${workspaceId}/remove-invitedMember/${email}`
+    );
+    return response.data;
+  } catch (error) {
+    const errorMessage =
+      error.response?.data?.error ||
+      error.response?.data?.message ||
+      "Failed to remove invited member from workspace";
     throw new Error(errorMessage);
   }
 };

@@ -62,7 +62,7 @@ export default function ProfilePage() {
       try {
         setLoading(true);
         const response = await getProfile();
-        const profileData = response.user;
+        const profileData = response.data;
 
         setProfile(profileData);
         setProfileForm({
@@ -77,6 +77,7 @@ export default function ProfilePage() {
           isPublic: profileData.isPublic || false,
         });
       } catch (error) {
+        console.error("error.message", error.message);
         toast.error(error.message || "Failed to load profile");
       } finally {
         setLoading(false);
@@ -112,7 +113,7 @@ export default function ProfilePage() {
     try {
       setUpdating(true);
       const response = await updateProfile(profileForm);
-      setProfile(response.user);
+      setProfile(response.data.user);
       setEditMode(false);
       toast.success("Profile updated successfully!");
     } catch (error) {
@@ -140,7 +141,15 @@ export default function ProfilePage() {
 
     try {
       setChangingPassword(true);
-      await changePassword(passwordForm.oldPassword, passwordForm.newPassword);
+      const res = await changePassword(
+        passwordForm.oldPassword,
+        passwordForm.newPassword
+      );
+      console.log("ress", res);
+      if (res.error) {
+        toast.error(res.message);
+        return;
+      }
       toast.success("Password changed successfully!");
       setShowPasswordForm(false);
       setPasswordForm({
@@ -149,6 +158,7 @@ export default function ProfilePage() {
         confirmPassword: "",
       });
     } catch (error) {
+      console.log("error", error);
       toast.error(error.message || "Failed to change password");
     } finally {
       setChangingPassword(false);
