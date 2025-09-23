@@ -1,95 +1,58 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { usePathname } from "next/navigation";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import useUserStore from "@/store/userStore";
+import { redirect } from "next/dist/server/api-utils";
+import { useRouter } from "next/navigation";
 import { logoutUser } from "@/lib/api-clients/auth";
 
-export default function AdminLayout({ children }) {
-  const router = useRouter();
-  const pathname = usePathname();
+export default function DashboardLayout({ children }) {
   const { user, isInitialized, isLoading, initializeAuth } = useUserStore();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [settingsDropdownOpen, setSettingsDropdownOpen] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
 
-  // useEffect(() => {
-  //   // Initialize authentication when component mounts
-  //   if (!isInitialized && !isLoading) {
-  //     console.log("🚀 Starting auth initialization from admin layout");
-  //     initializeAuth();
-  //     return;
-  //   }
+  // Initialize auth on mount - always fetch fresh data
+  useEffect(() => {
+    console.log("🔄 Starting auth initialization...");
+    // Always force refresh to get latest user data on page load/refresh
+    initializeAuth(true);
+  }, [initializeAuth]);
 
-  //   // Wait for auth initialization first
-  //   if (!isInitialized) {
-  //     console.log("⏳ Auth not initialized yet, waiting...");
-  //     return;
-  //   }
+  // Show loading screen while auth is initializing
+  if (!isInitialized || isLoading) {
+    return (
+      <div className="min-h-screen bg-page flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-blue mx-auto mb-4"></div>
+          <p className="text-secondary-gray">Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
-  //   // Now we can safely check user state
-  //   if (user === null) {
-  //     console.log(
-  //       "❌ No user found after initialization, redirecting to login"
-  //     );
-  //     router.push("/login");
-  //     return;
-  //   }
-
-  //   if (user && user.role !== "admin") {
-  //     console.log("❌ User is not admin, redirecting to dashboard");
-  //     router.push("/dashboard"); // non-admin should use regular dashboard
-  //     return;
-  //   }
-
-  //   console.log("✅ User authenticated:", { user: !!user, role: user?.role });
-  // }, [user, router, isInitialized, isLoading, initializeAuth]);
-
-  // Helper function to determine if a route is active
-  const isActiveRoute = (route) => {
-    return pathname === route;
+  const isActive = (href) => {
+    if (!pathname) return false;
+    // Consider exact match and also treat '/dashboard' as active for '/dashboard' and '/dashboard/'
+    return pathname === href || pathname === href + "/";
   };
 
-  // Show loading while auth is being initialized
-  if (!isInitialized || isLoading || user === null) {
-    return (
-      <div className="min-h-screen bg-page flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-blue mx-auto mb-4"></div>
-          <p className="text-secondary-gray">
-            {!isInitialized
-              ? "Initializing..."
-              : isLoading
-              ? "Loading..."
-              : "Authenticating..."}
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  // If user exists but is not admin, let the useEffect handle the redirect
-  // but show loading while it processes
-  if (user && user.role !== "admin") {
-    return (
-      <div className="min-h-screen bg-page flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-blue mx-auto mb-4"></div>
-          <p className="text-secondary-gray">Redirecting...</p>
-        </div>
-      </div>
-    );
-  }
+  const isSettingsActive = () => {
+    return pathname?.startsWith("/dashboard/settings");
+  };
 
   return (
     <div className="min-h-screen bg-page">
-      {/* Admin Header - Fixed at the very top */}
+      {/* Header - Same as admin */}
       <header className="fixed w-full z-50 bg-[#1E3A5F] text-white shadow-lg">
         <div className="border-b border-white/5">
           <div className="w-full px-4 lg:px-8">
             <div className="flex justify-between items-center py-4 w-full">
-              {/* Logo Section - Same as public header */}
+              {/* Logo Section */}
               <div className="flex items-center group">
                 <Link href="/" className="flex items-center">
                   <div className="relative">
@@ -112,70 +75,21 @@ export default function AdminLayout({ children }) {
                 </Link>
               </div>
 
-              {/* No middle navigation for admin */}
               <div className="flex-1"></div>
 
               {/* Right side - Logout only */}
               <div className="flex items-center space-x-3">
-                {/* Logout Button */}
                 <button
                   onClick={async () => {
                     try {
-                      // Call the logout API to clear HTTP-only cookies
                       const response = await fetch("/api/logout", {
                         method: "POST",
-                        headers: {
-                          "Content-Type": "application/json",
-                        },
+                        headers: { "Content-Type": "application/json" },
                       });
-
-                      if (!response.ok) {
-                        throw new Error("Logout API failed");
-                      }
-
-                      console.log("Logout API successful");
+                      if (!response.ok) throw new Error("Logout API failed");
+                      router.push("/login");
                     } catch (error) {
                       console.error("Backend logout failed:", error);
-                      // Continue with frontend logout even if backend fails
-                    }
-
-                    // Clear frontend state
-                    const { logout } = useUserStore.getState();
-                    logout();
-
-                    // Clear localStorage and sessionStorage completely
-                    if (typeof window !== "undefined") {
-                      // Clear all localStorage
-                      localStorage.clear();
-
-                      // Clear sessionStorage as well
-                      sessionStorage.clear();
-
-                      // Clear all possible auth-related cookies on client side
-                      const cookiesToClear = [
-                        "token",
-                        "authtoken",
-                        "auth-token",
-                        "jwt",
-                      ];
-                      cookiesToClear.forEach((cookieName) => {
-                        // Clear for current domain
-                        document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${window.location.hostname}`;
-                        document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
-                        // Clear for parent domain (in case of subdomain)
-                        const domain = window.location.hostname
-                          .split(".")
-                          .slice(-2)
-                          .join(".");
-                        if (domain !== window.location.hostname) {
-                          document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${domain}`;
-                        }
-                      });
-
-                      // Force redirect to login page with a slight delay to ensure cleanup
-                      setTimeout(() => {
-                        window.location.href = "/login";
-                      }, 100);
                     }
                   }}
                   className="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center space-x-2"
@@ -195,9 +109,7 @@ export default function AdminLayout({ children }) {
                   </svg>
                   <span>Logout</span>
                 </button>
-
-                {/* User Icon
-                <div className="flex items-center space-x-2 bg-white/10 px-2 py-2 rounded-lg">
+                {/* <div className="flex items-center space-x-2 bg-white/10 px-2 py-2 rounded-lg">
                   <div className="w-8 h-8 bg-safety-yellow rounded-full flex items-center justify-center">
                     <span className="text-charcoal font-semibold text-xs">
                       {user?.firstName?.charAt(0)}
@@ -211,24 +123,21 @@ export default function AdminLayout({ children }) {
         </div>
       </header>
 
-      {/* Content below header */}
       <div className="flex">
-        {/* Sidebar - starts directly below header */}
         <aside
           className={`${
             sidebarCollapsed ? "w-16" : "w-64"
           } bg-gradient-to-b from-primary-blue via-primary-blue to-primary-blue/90 transition-all duration-300 ease-in-out flex flex-col h-screen sticky top-0 overflow-hidden flex-shrink-0 shadow-xl border-r border-primary-blue/30`}
         >
-          {/* Sidebar Header - Admin Panel Title */}
+          {/* Sidebar Header - Enhanced */}
           <div className="p-4 border-b border-white/10 bg-gradient-to-r from-primary-blue/50 to-teal-accent/20 mt-20">
             <div className="flex items-center justify-between">
               {!sidebarCollapsed && (
                 <div>
-                  <h2 className="text-white font-bold text-lg">Admin Panel</h2>
+                  <h2 className="text-white font-bold text-lg">Dashboard</h2>
                 </div>
               )}
 
-              {/* Collapse Button */}
               <button
                 onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
                 className="text-white hover:bg-white/10 p-2 rounded-xl transition-all hover:scale-105 bg-white/5"
@@ -270,13 +179,12 @@ export default function AdminLayout({ children }) {
             )}
 
             <div className="space-y-1">
-              {/* Dashboard */}
               <Link
-                href="/admin/dashboard"
+                href="/dashboard"
                 className={`group flex items-center rounded-xl font-medium transition-all duration-200 relative overflow-hidden
     ${sidebarCollapsed ? "justify-center p-3" : "space-x-3 px-4 py-3"}
     ${
-      isActiveRoute("/admin/dashboard")
+      isActive("/dashboard")
         ? "text-white bg-gradient-to-r from-teal-accent/30 to-safety-yellow/20 shadow-lg border border-teal-accent/30"
         : "text-white/80 hover:text-white hover:bg-white/10 hover:shadow-lg hover:border hover:border-white/20"
     }
@@ -284,7 +192,7 @@ export default function AdminLayout({ children }) {
               >
                 <div
                   className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
-                    isActiveRoute("/admin/dashboard")
+                    isActive("/dashboard")
                       ? "bg-teal-accent/20"
                       : "group-hover:bg-white/10"
                   }`}
@@ -299,32 +207,31 @@ export default function AdminLayout({ children }) {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       strokeWidth={2}
-                      d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                      d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2V7a2 2 0 012-2h14a2 2 0 012 2v2"
                     />
                   </svg>
                 </div>
                 {!sidebarCollapsed && (
                   <span className="truncate flex-1">Dashboard</span>
                 )}
-                {!sidebarCollapsed && isActiveRoute("/admin/dashboard") && (
+                {!sidebarCollapsed && isActive("/dashboard") && (
                   <div className="w-2 h-2 bg-teal-accent rounded-full"></div>
                 )}
               </Link>
-
-              {/* Users */}
               <Link
-                href="/admin/users"
+                href="/dashboard/profile"
                 className={`group flex items-center rounded-xl font-medium transition-all duration-200 relative overflow-hidden
     ${sidebarCollapsed ? "justify-center p-3" : "space-x-3 px-4 py-3"}
     ${
-      isActiveRoute("/admin/users")
+      isActive("/dashboard/profile")
         ? "text-white bg-gradient-to-r from-teal-accent/30 to-safety-yellow/20 shadow-lg border border-teal-accent/30"
         : "text-white/80 hover:text-white hover:bg-white/10 hover:shadow-lg hover:border hover:border-white/20"
-    }`}
+    }
+  `}
               >
                 <div
                   className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
-                    isActiveRoute("/admin/users")
+                    isActive("/dashboard/profile")
                       ? "bg-teal-accent/20"
                       : "group-hover:bg-white/10"
                   }`}
@@ -339,61 +246,138 @@ export default function AdminLayout({ children }) {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       strokeWidth={2}
-                      d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
+                      d="M5.121 17.804A9 9 0 1118.88 6.196 9 9 0 015.12 17.804zM12 11a3 3 0 100-6 3 3 0 000 6z"
                     />
                   </svg>
                 </div>
                 {!sidebarCollapsed && (
-                  <span className="truncate flex-1">Users</span>
+                  <span className="truncate flex-1">Profile</span>
                 )}
-                {!sidebarCollapsed && isActiveRoute("/admin/users") && (
+                {!sidebarCollapsed && isActive("/dashboard/profile") && (
                   <div className="w-2 h-2 bg-teal-accent rounded-full"></div>
                 )}
               </Link>
 
-              {/* Waitlist */}
-              <Link
-                href="/admin/waitlist"
-                className={`group flex items-center rounded-xl font-medium transition-all duration-200 relative overflow-hidden
-    ${sidebarCollapsed ? "justify-center p-3" : "space-x-3 px-4 py-3"}
-    ${
-      isActiveRoute("/admin/waitlist")
-        ? "text-white bg-gradient-to-r from-teal-accent/30 to-safety-yellow/20 shadow-lg border border-teal-accent/30"
-        : "text-white/80 hover:text-white hover:bg-white/10 hover:shadow-lg hover:border hover:border-white/20"
-    }`}
-              >
-                <div
-                  className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
-                    isActiveRoute("/admin/waitlist")
-                      ? "bg-teal-accent/20"
-                      : "group-hover:bg-white/10"
-                  }`}
+              {/* Settings Section with Dropdown */}
+              <div className="relative">
+                <button
+                  onClick={() => setSettingsDropdownOpen(!settingsDropdownOpen)}
+                  className={
+                    `group w-full flex items-center justify-between px-4 py-3 rounded-xl font-medium transition-all duration-200 ` +
+                    (isSettingsActive()
+                      ? "text-white bg-gradient-to-r from-teal-accent/30 to-safety-yellow/20 shadow-lg border border-teal-accent/30"
+                      : "text-white/80 hover:text-white hover:bg-white/10 hover:shadow-lg hover:border hover:border-white/20")
+                  }
                 >
-                  <svg
-                    className="w-5 h-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M4 6h16M4 12h16M4 18h16"
-                    />
-                  </svg>
-                </div>
-                {!sidebarCollapsed && (
-                  <span className="truncate flex-1">Waitlist</span>
+                  <div className="flex items-center space-x-3">
+                    <div
+                      className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
+                        isSettingsActive()
+                          ? "bg-teal-accent/20"
+                          : "group-hover:bg-white/10"
+                      }`}
+                    >
+                      <svg
+                        className="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                        />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                        />
+                      </svg>
+                    </div>
+                    {!sidebarCollapsed && (
+                      <span className="truncate flex-1">Settings</span>
+                    )}
+                  </div>
+                  {!sidebarCollapsed && (
+                    <div className="flex items-center space-x-2">
+                      {isSettingsActive() && (
+                        <div className="w-2 h-2 bg-teal-accent rounded-full"></div>
+                      )}
+                      <svg
+                        className={`w-4 h-4 transition-transform ${
+                          settingsDropdownOpen ? "rotate-180" : ""
+                        }`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M19 9l-7 7-7-7"
+                        />
+                      </svg>
+                    </div>
+                  )}
+                </button>
+
+                {/* Dropdown Menu */}
+                {settingsDropdownOpen && !sidebarCollapsed && (
+                  <div className="mt-2 ml-8 space-y-1">
+                    <Link
+                      href="/dashboard/settings/company"
+                      className={
+                        `block px-3 py-2 rounded-lg text-sm transition-colors ` +
+                        (isActive("/dashboard/settings/company")
+                          ? "text-white bg-teal-accent/20 font-medium"
+                          : "text-white/70 hover:text-white hover:bg-primary-blue/20")
+                      }
+                    >
+                      Company
+                    </Link>
+                    <Link
+                      href="/dashboard/settings/users"
+                      className={
+                        `block px-3 py-2 rounded-lg text-sm transition-colors ` +
+                        (isActive("/dashboard/settings/users")
+                          ? "text-white bg-teal-accent/20 font-medium"
+                          : "text-white/70 hover:text-white hover:bg-primary-blue/20")
+                      }
+                    >
+                      Users
+                    </Link>
+                  </div>
                 )}
-                {!sidebarCollapsed && isActiveRoute("/admin/waitlist") && (
-                  <div className="w-2 h-2 bg-teal-accent rounded-full"></div>
-                )}
-              </Link>
+              </div>
             </div>
+
+            {/* Divider */}
+            <div className="my-6 border-t border-primary-blue/20"></div>
+
+            {/* Settings Section */}
+            {/* <div className="space-y-2">
+            <Link href="#" className="flex items-center space-x-3 text-white/80 hover:text-white hover:bg-primary-blue/20 px-3 py-2 rounded-lg transition-colors">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              {!sidebarCollapsed && <span>Settings</span>}
+            </Link>
+
+            <Link href="#" className="flex items-center space-x-3 text-white/80 hover:text-white hover:bg-primary-blue/20 px-3 py-2 rounded-lg transition-colors">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              {!sidebarCollapsed && <span>Help & Support</span>}
+            </Link>
+          </div> */}
           </nav>
 
-          {/* Admin User Profile Section */}
+          {/* User Profile Section - Enhanced */}
           {!sidebarCollapsed && (
             <div className="p-4 border-t border-white/10 bg-gradient-to-r from-primary-blue/30 to-teal-accent/10">
               <div className="flex items-center space-x-3 p-3 rounded-xl bg-white/5 border border-white/10">
@@ -409,7 +393,7 @@ export default function AdminLayout({ children }) {
                       {user?.firstName} {user?.lastName}
                     </p>
                     <div className="bg-teal-accent/30 text-teal-accent px-2 py-0.5 rounded-full text-xs font-medium">
-                      Admin
+                      User
                     </div>
                   </div>
                   <p className="text-white/60 text-xs truncate">
@@ -434,7 +418,9 @@ export default function AdminLayout({ children }) {
 
         {/* Main Content */}
         <main className="flex-1 overflow-auto min-w-0">
-          <div className="w-full bg-[#1E3A5F] pt-20">{children}</div>
+          <div className="w-full bg-[#1E3A5F] pt-20 rounded-tl-lg">
+            {children}
+          </div>
         </main>
       </div>
     </div>

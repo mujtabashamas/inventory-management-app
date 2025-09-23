@@ -2,9 +2,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
-import useUserStore from '@/store/userStore';
-import { logoutUser } from '@/lib/api-clients/auth';
 
 const MENU = [
   {
@@ -220,72 +217,15 @@ const MegaPanel = ({ item }) => {
 };
 
 export default function Header() {
-  const pathname = usePathname();
-  const { logout, user } = useUserStore();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeMenu, setActiveMenu] = useState(null);
-  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
-
-  // Check if we're on dashboard page (kept for legacy checks)
-  const isDashboard = pathname === '/dashboard';
-
-  const handleLogout = async () => {
-    try {
-      // Call backend logout to clear HTTP-only cookies
-      await logoutUser();
-    } catch (error) {
-      console.error('Backend logout failed:', error);
-      // Continue with frontend logout even if backend fails
-    }
-
-    // Clear frontend state
-    logout();
-
-    // Clear localStorage and sessionStorage completely
-    if (typeof window !== 'undefined') {
-      // Clear all localStorage
-      localStorage.clear();
-
-      // Clear sessionStorage as well
-      sessionStorage.clear();
-
-      // Clear all possible auth-related cookies
-      const cookiesToClear = ['token', 'authtoken', 'auth-token', 'jwt'];
-      cookiesToClear.forEach((cookieName) => {
-        // Clear for current domain
-        document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${window.location.hostname}`;
-        document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
-        // Clear for parent domain (in case of subdomain)
-        const domain = window.location.hostname.split('.').slice(-2).join('.');
-        if (domain !== window.location.hostname) {
-          document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${domain}`;
-        }
-      });
-
-      // Force redirect to login page with a slight delay to ensure cleanup
-      setTimeout(() => {
-        window.location.href = '/login';
-      }, 100);
-    }
-  };
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 10);
     window.addEventListener('scroll', onScroll);
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  // Close user menu when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (isUserMenuOpen && !event.target.closest('.user-menu-container')) {
-        setIsUserMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isUserMenuOpen]);
 
   return (
     <header
@@ -299,230 +239,100 @@ export default function Header() {
       <div className='border-b border-white/5'>
         <div className='w-full px-4 lg:px-8'>
           <div className='flex justify-between items-center py-4 w-full'>
-            {/* Logo Section - Always visible */}
+            {/* Logo Section */}
             <div className='flex items-center group'>
               <Link href='/' className='flex items-center'>
-              <div className='relative'>
-                <div className='h-10 w-10 bg-safety-yellow rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform'>
-                  <Image
-                    src='/images/logo.png'
-                    alt='INVENTORY Logo'
-                    width={24}
-                    height={24}
-                    className='h-6 w-6 object-contain'
-                  />
+                <div className='relative'>
+                  <div className='h-10 w-10 bg-safety-yellow rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform'>
+                    <Image
+                      src='/images/logo.png'
+                      alt='INVENTORY Logo'
+                      width={24}
+                      height={24}
+                      className='h-6 w-6 object-contain'
+                    />
+                  </div>
                 </div>
-              </div>
-              <div className='ml-3'>
-                <span className='font-bold text-xl text-white'>INVENTORY</span>
-                <div className='text-xs text-safety-yellow font-medium'>
-                  Inventory Simplified
+                <div className='ml-3'>
+                  <span className='font-bold text-xl text-white'>INVENTORY</span>
+                  <div className='text-xs text-safety-yellow font-medium'>
+                    Inventory Simplified
+                  </div>
                 </div>
-              </div>
               </Link>
             </div>
 
+            {/* Centered Navigation */}
             <div className='flex-1 relative'>
               <div className='absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 lg:block hidden w-max pointer-events-none'>
-                {!user && (
-                  <nav className='pointer-events-auto'>
-                    <ul className='flex items-center bg-white/5 rounded-full px-2 py-1 backdrop-blur-sm'>
-                      {MENU.map((item, i) => (
-                        <li key={item.title} className='relative'>
-                          <button
-                            className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${
-                              activeMenu === i
-                                ? 'bg-safety-yellow text-charcoal'
-                                : 'text-white hover:bg-white/10 hover:text-safety-yellow'
-                            }`}
-                            onMouseEnter={() => setActiveMenu(i)}
-                            onMouseLeave={() => setActiveMenu(null)}
-                          >
-                            {item.title}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </nav>
-                )}
+                <nav className='pointer-events-auto'>
+                  <ul className='flex items-center bg-white/5 rounded-full px-2 py-1 backdrop-blur-sm'>
+                    {MENU.map((item, i) => (
+                      <li key={item.title} className='relative'>
+                        <button
+                          className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${
+                            activeMenu === i
+                              ? 'bg-safety-yellow text-charcoal'
+                              : 'text-white hover:bg-white/10 hover:text-safety-yellow'
+                          }`}
+                          onMouseEnter={() => setActiveMenu(i)}
+                          onMouseLeave={() => setActiveMenu(null)}
+                        >
+                          {item.title}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
               </div>
             </div>
 
-            {/* Signed-in Header - Sign out + user dropdown (logo stays left) */}
-            {user ? (
-              <div className='flex items-center space-x-3'>
-                {/* Logout Button */}
-                <button
-                    onClick={handleLogout}
-                    className='bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center space-x-2'
-                  >
-                  <svg
-                    className='w-4 h-4'
-                    fill='none'
-                    stroke='currentColor'
-                    viewBox='0 0 24 24'
-                  >
-                    <path
-                      strokeLinecap='round'
-                      strokeLinejoin='round'
-                      strokeWidth={2}
-                      d='M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1'
-                    />
-                  </svg>
-                  <span>Logout</span>
-                </button>
+            {/* Right Actions */}
+            <div className='flex items-center space-x-3'>
+              <Link
+                href='/login'
+                className='hidden md:block text-sm text-white/80 hover:text-white transition-colors border border-white/20 px-10 py-2 rounded-full hover:bg-white/10 hover:shadow-lg '
+              >
+                Log in
+              </Link>
+              <Link
+                href='/demo'
+                className='bg-safety-yellow text-charcoal hover:text-white font-semibold px-6 py-2 rounded-full text-sm hover:shadow-lg transition-all hover:scale-105'
+              >
+                Start Free Trial
+              </Link>
 
-                {/* User Icon Dropdown */}
-                <div className='relative user-menu-container'>
-                  <button
-                    onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                    className='flex items-center space-x-2 bg-white/10 hover:bg-white/20 px-2 py-2 rounded-lg transition-colors'
-                  >
-                    <div className='w-8 h-8 bg-safety-yellow rounded-full flex items-center justify-center'>
-                      <svg
-                        className='w-4 h-4 text-charcoal'
-                        fill='none'
-                        stroke='currentColor'
-                        viewBox='0 0 24 24'
-                      >
-                        <path
-                          strokeLinecap='round'
-                          strokeLinejoin='round'
-                          strokeWidth={2}
-                          d='M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'
-                        />
-                      </svg>
-                    </div>
-                    <svg
-                      className={`w-4 h-4 text-white transition-transform ${
-                        isUserMenuOpen ? 'rotate-180' : ''
-                      }`}
-                      fill='none'
-                      stroke='currentColor'
-                      viewBox='0 0 24 24'
-                    >
-                      <path
-                        strokeLinecap='round'
-                        strokeLinejoin='round'
-                        strokeWidth={2}
-                        d='M19 9l-7 7-7-7'
+              {/* Mobile Menu Button */}
+              <button
+                className='lg:hidden p-2 rounded-lg hover:bg-white/10'
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+              >
+                <div className='w-5 h-5 flex flex-col justify-center space-y-1'>
+                  {Array(3)
+                    .fill(0)
+                    .map((_, idx) => (
+                      <span
+                        key={idx}
+                        className={`block h-0.5 w-5 bg-white rounded transition-all ${
+                          isMenuOpen
+                            ? idx === 0
+                              ? 'rotate-45 translate-y-1.5'
+                              : idx === 1
+                              ? 'opacity-0'
+                              : '-rotate-45 -translate-y-1.5'
+                            : ''
+                        }`}
                       />
-                    </svg>
-                  </button>
-
-                  {/* User Dropdown Menu - No logout, just other options */}
-                  {isUserMenuOpen && (
-                    <div className='absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50'>
-                      <button className='w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center space-x-2'>
-                        <svg
-                          className='w-4 h-4'
-                          fill='none'
-                          stroke='currentColor'
-                          viewBox='0 0 24 24'
-                        >
-                          <path
-                            strokeLinecap='round'
-                            strokeLinejoin='round'
-                            strokeWidth={2}
-                            d='M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'
-                          />
-                        </svg>
-                        <span>Profile</span>
-                      </button>
-                      <button className='w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center space-x-2'>
-                        <svg
-                          className='w-4 h-4'
-                          fill='none'
-                          stroke='currentColor'
-                          viewBox='0 0 24 24'
-                        >
-                          <path
-                            strokeLinecap='round'
-                            strokeLinejoin='round'
-                            strokeWidth={2}
-                            d='M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z'
-                          />
-                          <path
-                            strokeLinecap='round'
-                            strokeLinejoin='round'
-                            strokeWidth={2}
-                            d='M15 12a3 3 0 11-6 0 3 3 0 016 0z'
-                          />
-                        </svg>
-                        <span>Settings</span>
-                      </button>
-                      <button className='w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center space-x-2'>
-                        <svg
-                          className='w-4 h-4'
-                          fill='none'
-                          stroke='currentColor'
-                          viewBox='0 0 24 24'
-                        >
-                          <path
-                            strokeLinecap='round'
-                            strokeLinejoin='round'
-                            strokeWidth={2}
-                            d='M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
-                          />
-                        </svg>
-                        <span>Help</span>
-                      </button>
-                    </div>
-                  )}
+                    ))}
                 </div>
-              </div>
-            ) : (
-              <>
-                {/* Public Header - Centered navigation (rendered in absolute container above) */}
-
-                {/* Right Actions - Sortly style */}
-                <div className='flex items-center space-x-3'>
-                  <Link
-                    href='/login'
-                    className='hidden md:block text-sm text-white/80 hover:text-white transition-colors border border-white/20 px-10 py-2 rounded-full hover:bg-white/10 hover:shadow-lg '
-                  >
-                    Log in
-                  </Link>
-                  <Link
-                    href='/demo'
-                    className='bg-safety-yellow text-charcoal hover:text-white font-semibold px-6 py-2 rounded-full text-sm hover:shadow-lg transition-all hover:scale-105'
-                  >
-                    Start Free Trial
-                  </Link>
-
-                  {/* Mobile Menu Button */}
-                  <button
-                    className='lg:hidden p-2 rounded-lg hover:bg-white/10'
-                    onClick={() => setIsMenuOpen(!isMenuOpen)}
-                  >
-                    <div className='w-5 h-5 flex flex-col justify-center space-y-1'>
-                      {Array(3)
-                        .fill(0)
-                        .map((_, idx) => (
-                          <span
-                            key={idx}
-                            className={`block h-0.5 w-5 bg-white rounded transition-all ${
-                              isMenuOpen
-                                ? idx === 0
-                                  ? 'rotate-45 translate-y-1.5'
-                                  : idx === 1
-                                  ? 'opacity-0'
-                                  : '-rotate-45 -translate-y-1.5'
-                                : ''
-                            }`}
-                          />
-                        ))}
-                    </div>
-                  </button>
-                </div>
-              </>
-            )}
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-  {/* Mega Menu Dropdown - Only show for public pages */}
-  {activeMenu !== null && !user && (
+      {/* Mega Menu Dropdown */}
+      {activeMenu !== null && (
         <div
           className='absolute top-full left-0 right-0 bg-white shadow-2xl border-t border-gray-100'
           onMouseEnter={() => setActiveMenu(activeMenu)}
@@ -536,8 +346,8 @@ export default function Header() {
         </div>
       )}
 
-  {/* Mobile menu - Only show for public pages */}
-  {isMenuOpen && !user && (
+      {/* Mobile menu */}
+      {isMenuOpen && (
         <div className='lg:hidden fixed inset-0 top-[73px] bg-white z-40 overflow-y-auto'>
           <div className='w-full px-4 py-6'>
             {/* Quick Actions */}
@@ -642,8 +452,6 @@ export default function Header() {
           </div>
         </div>
       )}
-
-      
     </header>
   );
 }
