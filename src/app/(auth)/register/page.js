@@ -6,10 +6,13 @@ import { useRouter } from "next/navigation";
 import { register } from "@/lib/api-clients/auth";
 import useUserStore from "@/store/userStore";
 import toast from "react-hot-toast";
+import { useSearchParams } from "next/navigation";
 
 export default function RegisterPage() {
   const router = useRouter();
   const { setAuth } = useUserStore();
+  const searchParams = useSearchParams();
+  const invitation = searchParams.get("invitation");
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -59,7 +62,8 @@ export default function RegisterPage() {
         formData.firstName,
         formData.lastName,
         formData.email,
-        formData.password
+        formData.password,
+        invitation
       );
 
       if (response && response.data) {
