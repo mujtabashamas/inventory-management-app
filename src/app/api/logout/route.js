@@ -9,7 +9,7 @@ export async function POST() {
     });
 
     // Clear the auth token cookie
-    response.cookies.set('auth-token', '', {
+    response.cookies.set('auth_token', '', {
       domain: process.env.NEXT_PUBLIC_DOMAIN,
       httpOnly: true,
       secure: process.env.NEXT_PUBLIC_ENV === 'prod',

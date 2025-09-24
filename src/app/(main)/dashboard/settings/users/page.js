@@ -1,54 +1,35 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getWorkspaceInvitations } from "@/lib/api-clients/workspace";
+import {
+  getWorkspaceById,
+  addUserToWorkspace,
+  removeUserFromWorkspace,
+  removeInvitedMemberFromWorkspace,
+} from "@/lib/api-clients/workspace";
 import toast from "react-hot-toast";
+import useUserStore from "@/store/userStore";
 
 export default function UserManagementPage() {
+  const { user } = useUserStore();
   const [isLoading, setIsLoading] = useState(true);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [members, setMembers] = useState([]);
   const [inviteEmails, setInviteEmails] = useState([""]);
   const [selectedRole, setSelectedRole] = useState("member");
   const [isInviting, setIsInviting] = useState(false);
+  const [invitedMembers, setInvitedMembers] = useState([]);
 
+  console.log("members", members);
   useEffect(() => {
     fetchMembers();
   }, []);
 
   const fetchMembers = async () => {
     try {
-      // Mock data - replace with actual API call when available
-      const mockMembers = [
-        {
-          id: 1,
-          email: "user@example.com",
-          firstName: "John",
-          lastName: "Doe",
-          role: "admin",
-          status: "active",
-          joinedAt: "2024-01-15",
-        },
-        {
-          id: 2,
-          email: "user@example.com",
-          firstName: "Jane",
-          lastName: "Smith",
-          role: "member",
-          status: "active",
-          joinedAt: "2024-01-20",
-        },
-        {
-          id: 3,
-          email: "user@example.com",
-          firstName: null,
-          lastName: null,
-          role: "member",
-          status: "pending",
-          joinedAt: null,
-        },
-      ];
-      setMembers(mockMembers);
+      const res = await getWorkspaceById(user?.workspaces[0].id);
+      setMembers(res.data.workspace.members);
+      setInvitedMembers(res.data.workspace.invitedMembers);
     } catch (error) {
       toast.error("Failed to load team members");
     } finally {
@@ -84,8 +65,8 @@ export default function UserManagementPage() {
 
     setIsInviting(true);
     try {
-      // Simulate API call - replace with actual invitation endpoint
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      const res = await addUserToWorkspace(user?.workspaces[0].id, validEmails);
+      console.log("res", res);
 
       toast.success(`Invitations sent to ${validEmails.length} user(s)`);
       setShowInviteModal(false);
@@ -114,14 +95,52 @@ export default function UserManagementPage() {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case "active":
+      case true:
         return "bg-green-100 text-green-800";
       case "pending":
         return "bg-yellow-100 text-yellow-800";
-      case "inactive":
+      case false:
         return "bg-red-100 text-red-800";
       default:
         return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  const removeMember = async (member) => {
+    // confirm
+    const isConfirmed = window.confirm(
+      `Are you sure you want to remove ${member.firstName} ${member.lastName}?`
+    );
+    if (!isConfirmed) return;
+    try {
+      const res = await removeUserFromWorkspace(
+        user?.workspaces[0].id,
+        member.id
+      );
+      console.log("res", res);
+      toast.success(`Removed ${member.firstName} ${member.lastName}`);
+      await fetchMembers();
+    } catch (error) {
+      toast.error("Failed to remove member");
+    }
+  };
+
+  const removeInvitedMember = async (member) => {
+    // confirm
+    const isConfirmed = window.confirm(
+      `Are you sure you want to remove ${member.firstName} ${member.lastName}?`
+    );
+    if (!isConfirmed) return;
+    try {
+      const res = await removeInvitedMemberFromWorkspace(
+        user?.workspaces[0].id,
+        member
+      );
+      console.log("res", res);
+      toast.success(`Removed ${member}`);
+      await fetchMembers();
+    } catch (error) {
+      toast.error("Failed to remove member");
     }
   };
 
@@ -220,9 +239,8 @@ export default function UserManagementPage() {
                         <div className="w-10 h-10 bg-primary-blue rounded-full flex items-center justify-center">
                           <span className="text-white font-semibold text-sm">
                             {member.firstName
-                              ? `${member.firstName.charAt(0)}${
-                                  member.lastName?.charAt(0) || ""
-                                }`
+                              ? `${member.firstName.charAt(0)}${member.lastName?.charAt(0) || ""
+                              }`
                               : member.email.charAt(0).toUpperCase()}
                           </span>
                         </div>
@@ -239,39 +257,92 @@ export default function UserManagementPage() {
                     <td className="px-6 py-4">
                       <span
                         className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getRoleColor(
-                          member.role
+                          member.userType
                         )}`}
                       >
-                        {member.role.charAt(0).toUpperCase() +
-                          member.role.slice(1)}
+                        {member.userType.charAt(0).toUpperCase() +
+                          member.userType.slice(1)}
                       </span>
                     </td>
                     <td className="px-6 py-4">
                       <span
                         className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(
-                          member.status
+                          member.isActive
                         )}`}
                       >
-                        {member.status.charAt(0).toUpperCase() +
-                          member.status.slice(1)}
+                        {member.isActive ? "Active" : "Inactive"}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-secondary-gray">
-                      {member.joinedAt
-                        ? new Date(member.joinedAt).toLocaleDateString()
+                      {member.createdAt
+                        ? new Date(member.createdAt).toLocaleDateString()
                         : "-"}
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center">
-                        {member.role !== "admin" && (
-                          <button className="px-3 py-1 border border-red-600 text-red-600 hover:bg-red-50 rounded text-sm font-medium">
-                            Remove
-                          </button>
-                        )}
+                        {member.role !== "admin" &&
+                          member.userType !== "owner" && (
+                            <button
+                              onClick={() => removeMember(member)}
+                              className="px-3 py-1 border border-red-600 text-red-600 hover:bg-red-50 rounded text-sm font-medium"
+                            >
+                              Remove
+                            </button>
+                          )}
                       </div>
                     </td>
                   </tr>
                 ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* invitation member table */}
+        <div className="bg-container-primary rounded-2xl shadow-lg border border-light-gray mt-4 overflow-hidden">
+          <div className="p-6 border-b border-light-gray">
+            <h2 className="text-xl font-semibold text-charcoal">
+              Invitated Members
+            </h2>
+            <p className="text-secondary-gray text-sm mt-1">
+              {invitedMembers ? invitedMembers.length : 0} member(s) in your workspace
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50 border-b border-light-gray">
+                <tr>
+                  <th className="px-6 py-4 text-left text-sm font-medium text-charcoal">
+                    Email
+                  </th>
+                  <th className="px-6 py-4 text-left text-sm font-medium text-charcoal">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-light-gray">
+                {invitedMembers && (
+                  <>
+                    {invitedMembers.map((member) => (
+                      <tr
+                        key={member}
+                        className="hover:bg-gray-50/50 transition-colors text-secondary-gray"
+                      >
+                        <td className="px-6 py-4">{member}</td>
+                        <td className="px-6 py-4">
+                          <div className="flex items-center">
+                            <button
+                              onClick={() => removeInvitedMember(member)}
+                              className="px-3 py-1 border border-red-600 text-red-600 hover:bg-red-50 rounded text-sm font-medium"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </>
+                )}
               </tbody>
             </table>
           </div>
@@ -322,8 +393,9 @@ export default function UserManagementPage() {
                       onChange={(e) => setSelectedRole(e.target.value)}
                       className="w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-blue text-charcoal"
                     >
-                      <option value="owner">Owner</option>
                       <option value="technician">Technician</option>
+
+                      <option value="owner">Owner</option>
                     </select>
                   </div>
 

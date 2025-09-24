@@ -7,6 +7,7 @@ import Link from "next/link";
 import Image from "next/image";
 import useUserStore from "@/store/userStore";
 import { logoutUser } from "@/lib/api-clients/auth";
+import { redirect } from "next/dist/server/api-utils";
 
 export default function AdminLayout({ children }) {
   const router = useRouter();
@@ -14,37 +15,24 @@ export default function AdminLayout({ children }) {
   const { user, isInitialized, isLoading, initializeAuth } = useUserStore();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
-  // useEffect(() => {
-  //   // Initialize authentication when component mounts
-  //   if (!isInitialized && !isLoading) {
-  //     console.log("🚀 Starting auth initialization from admin layout");
-  //     initializeAuth();
-  //     return;
-  //   }
+  // Initialize auth on mount - always fetch fresh data
+  useEffect(() => {
+    console.log("🔄 Starting auth initialization...");
+    // Always force refresh to get latest user data on page load/refresh
+    initializeAuth(true);
+  }, [initializeAuth]);
 
-  //   // Wait for auth initialization first
-  //   if (!isInitialized) {
-  //     console.log("⏳ Auth not initialized yet, waiting...");
-  //     return;
-  //   }
-
-  //   // Now we can safely check user state
-  //   if (user === null) {
-  //     console.log(
-  //       "❌ No user found after initialization, redirecting to login"
-  //     );
-  //     router.push("/login");
-  //     return;
-  //   }
-
-  //   if (user && user.role !== "admin") {
-  //     console.log("❌ User is not admin, redirecting to dashboard");
-  //     router.push("/dashboard"); // non-admin should use regular dashboard
-  //     return;
-  //   }
-
-  //   console.log("✅ User authenticated:", { user: !!user, role: user?.role });
-  // }, [user, router, isInitialized, isLoading, initializeAuth]);
+  // Show loading screen while auth is initializing
+  if (!isInitialized || isLoading) {
+    return (
+      <div className="min-h-screen bg-page flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-blue mx-auto mb-4"></div>
+          <p className="text-secondary-gray">Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   // Helper function to determine if a route is active
   const isActiveRoute = (route) => {
@@ -134,48 +122,10 @@ export default function AdminLayout({ children }) {
                       }
 
                       console.log("Logout API successful");
+                      router.push("/login");
                     } catch (error) {
                       console.error("Backend logout failed:", error);
                       // Continue with frontend logout even if backend fails
-                    }
-
-                    // Clear frontend state
-                    const { logout } = useUserStore.getState();
-                    logout();
-
-                    // Clear localStorage and sessionStorage completely
-                    if (typeof window !== "undefined") {
-                      // Clear all localStorage
-                      localStorage.clear();
-
-                      // Clear sessionStorage as well
-                      sessionStorage.clear();
-
-                      // Clear all possible auth-related cookies on client side
-                      const cookiesToClear = [
-                        "token",
-                        "authtoken",
-                        "auth-token",
-                        "jwt",
-                      ];
-                      cookiesToClear.forEach((cookieName) => {
-                        // Clear for current domain
-                        document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${window.location.hostname}`;
-                        document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
-                        // Clear for parent domain (in case of subdomain)
-                        const domain = window.location.hostname
-                          .split(".")
-                          .slice(-2)
-                          .join(".");
-                        if (domain !== window.location.hostname) {
-                          document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${domain}`;
-                        }
-                      });
-
-                      // Force redirect to login page with a slight delay to ensure cleanup
-                      setTimeout(() => {
-                        window.location.href = "/login";
-                      }, 100);
                     }
                   }}
                   className="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center space-x-2"

@@ -185,7 +185,7 @@ export default function DashboardPage() {
                 <label className="text-sm font-medium text-secondary-gray">
                   Role
                 </label>
-                <p className="text-charcoal capitalize">{user?.role}</p>
+                <p className="text-charcoal capitalize">{user?.userType}</p>
               </div>
             </div>
           </div>

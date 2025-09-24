@@ -18,7 +18,7 @@ export async function POST(request) {
     });
 
     // Set HTTP-only cookie for security
-    response.cookies.set('auth-token', token, {
+    response.cookies.set('auth_token', token, {
       domain: process.env.NEXT_PUBLIC_DOMAIN,
       httpOnly: true,
       secure: process.env.NEXT_PUBLIC_ENV === 'prod',

@@ -1,45 +1,49 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { register } from '@/lib/api-clients/auth';
-import useUserStore from '@/store/userStore';
-import toast from 'react-hot-toast';
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { register } from "@/lib/api-clients/auth";
+import useUserStore from "@/store/userStore";
+import toast from "react-hot-toast";
+import { useSearchParams } from "next/navigation";
 
 export default function RegisterPage() {
   const router = useRouter();
   const { setAuth } = useUserStore();
+  const searchParams = useSearchParams();
+  const invitation = searchParams.get("invitation");
   const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-    terms: false
+    firstName: "",
+    lastName: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+    terms: false,
   });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const handleChange = (e) => {
-    const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    const value =
+      e.target.type === "checkbox" ? e.target.checked : e.target.value;
     setFormData({
       ...formData,
-      [e.target.name]: value
+      [e.target.name]: value,
     });
   };
 
   const validateForm = () => {
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
+      setError("Passwords do not match");
       return false;
     }
     if (formData.password.length < 8) {
-      setError('Password must be at least 8 characters long');
+      setError("Password must be at least 8 characters long");
       return false;
     }
     if (!formData.terms) {
-      setError('You must accept the terms and conditions');
+      setError("You must accept the terms and conditions");
       return false;
     }
     return true;
@@ -47,7 +51,7 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     if (!validateForm()) return;
 
@@ -58,7 +62,8 @@ export default function RegisterPage() {
         formData.firstName,
         formData.lastName,
         formData.email,
-        formData.password
+        formData.password,
+        invitation
       );
 
       if (response && response.data) {
@@ -67,31 +72,39 @@ export default function RegisterPage() {
         if (token) {
           setAuth(user, token);
           try {
-            await fetch('/api/set-token', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+            await fetch("/api/set-token", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ token }),
             });
           } catch (err) {
-            console.warn('Failed to set token cookie', err);
+            console.warn("Failed to set token cookie", err);
           }
         }
 
-        toast.success(response.message || 'Account registered successfully! 🎉');
+        toast.success(
+          response.message || "Account registered successfully! 🎉"
+        );
         // If the backend requires email verification, route to verification page
         if (user && user.isVerified === false) {
-          router.push('/email-verification?email=' + encodeURIComponent(user.email));
+          router.push(
+            "/email-verification?email=" + encodeURIComponent(user.email)
+          );
         } else if (user) {
-          // If already verified for some reason, proceed to onboarding or dashboard
-          router.push('/onboarding');
+          if (user.isOnboarded) {
+            router.push("/dashboard");
+          } else {
+            router.push("/onboarding");
+          }
         }
       } else {
-        const errorMsg = response?.error || response?.message || 'Registration failed';
+        const errorMsg =
+          response?.error || response?.message || "Registration failed";
         setError(errorMsg);
         toast.error(errorMsg);
       }
     } catch (error) {
-      const errorMsg = error.message || 'Network error. Please try again.';
+      const errorMsg = error.message || "Network error. Please try again.";
       setError(errorMsg);
       toast.error(errorMsg);
     } finally {
@@ -103,9 +116,7 @@ export default function RegisterPage() {
     <div>
       {/* Logo/Brand */}
       <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold text-primary-blue">
-          INVENTORY
-        </h1>
+        <h1 className="text-3xl font-bold text-primary-blue">INVENTORY</h1>
         <p className="text-secondary-gray mt-2">Create your account</p>
       </div>
 
@@ -120,7 +131,10 @@ export default function RegisterPage() {
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="firstName" className="block text-sm font-medium text-charcoal mb-2">
+            <label
+              htmlFor="firstName"
+              className="block text-sm font-medium text-charcoal mb-2"
+            >
               First Name
             </label>
             <input
@@ -135,7 +149,10 @@ export default function RegisterPage() {
             />
           </div>
           <div>
-            <label htmlFor="lastName" className="block text-sm font-medium text-charcoal mb-2">
+            <label
+              htmlFor="lastName"
+              className="block text-sm font-medium text-charcoal mb-2"
+            >
               Last Name
             </label>
             <input
@@ -152,7 +169,10 @@ export default function RegisterPage() {
         </div>
 
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-charcoal mb-2">
+          <label
+            htmlFor="email"
+            className="block text-sm font-medium text-charcoal mb-2"
+          >
             Email Address
           </label>
           <input
@@ -168,7 +188,10 @@ export default function RegisterPage() {
         </div>
 
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-charcoal mb-2">
+          <label
+            htmlFor="password"
+            className="block text-sm font-medium text-charcoal mb-2"
+          >
             Password
           </label>
           <input
@@ -181,11 +204,16 @@ export default function RegisterPage() {
             className="w-full px-4 py-3 border border-light-gray rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition-colors text-gray-800 focus:outline-none"
             placeholder="Create a password"
           />
-          <p className="text-xs text-secondary-gray mt-1">Must be at least 8 characters long</p>
+          <p className="text-xs text-secondary-gray mt-1">
+            Must be at least 8 characters long
+          </p>
         </div>
 
         <div>
-          <label htmlFor="confirmPassword" className="block text-sm font-medium text-charcoal mb-2">
+          <label
+            htmlFor="confirmPassword"
+            className="block text-sm font-medium text-charcoal mb-2"
+          >
             Confirm Password
           </label>
           <input
@@ -210,13 +238,22 @@ export default function RegisterPage() {
             required
             className="h-4 w-4 text-teal-accent focus:ring-teal-accent border-light-gray rounded"
           />
-          <label htmlFor="terms" className="ml-2 block text-sm text-secondary-gray">
-            I agree to the{' '}
-            <Link href="/terms" className="text-teal-accent hover:text-teal-light font-medium">
+          <label
+            htmlFor="terms"
+            className="ml-2 block text-sm text-secondary-gray"
+          >
+            I agree to the{" "}
+            <Link
+              href="/terms"
+              className="text-teal-accent hover:text-teal-light font-medium"
+            >
               Terms of Service
-            </Link>
-            {' '}and{' '}
-            <Link href="/privacy" className="text-teal-accent hover:text-teal-light font-medium">
+            </Link>{" "}
+            and{" "}
+            <Link
+              href="/privacy"
+              className="text-teal-accent hover:text-teal-light font-medium"
+            >
               Privacy Policy
             </Link>
           </label>
@@ -233,7 +270,7 @@ export default function RegisterPage() {
               Creating account...
             </div>
           ) : (
-            'Create Account'
+            "Create Account"
           )}
         </button>
       </form>
@@ -241,8 +278,11 @@ export default function RegisterPage() {
       {/* Sign in link */}
       <div className="mt-6 text-center">
         <p className="text-secondary-gray">
-          Already have an account?{' '}
-          <Link href="/login" className="text-teal-accent hover:text-teal-light font-medium">
+          Already have an account?{" "}
+          <Link
+            href="/login"
+            className="text-teal-accent hover:text-teal-light font-medium"
+          >
             Sign in
           </Link>
         </p>
