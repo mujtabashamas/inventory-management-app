@@ -239,9 +239,8 @@ export default function UserManagementPage() {
                         <div className="w-10 h-10 bg-primary-blue rounded-full flex items-center justify-center">
                           <span className="text-white font-semibold text-sm">
                             {member.firstName
-                              ? `${member.firstName.charAt(0)}${
-                                  member.lastName?.charAt(0) || ""
-                                }`
+                              ? `${member.firstName.charAt(0)}${member.lastName?.charAt(0) || ""
+                              }`
                               : member.email.charAt(0).toUpperCase()}
                           </span>
                         </div>
@@ -299,7 +298,6 @@ export default function UserManagementPage() {
           </div>
         </div>
 
-        {console.log(invitedMembers.map((member) => member))}
         {/* invitation member table */}
         <div className="bg-container-primary rounded-2xl shadow-lg border border-light-gray mt-4 overflow-hidden">
           <div className="p-6 border-b border-light-gray">
@@ -307,7 +305,7 @@ export default function UserManagementPage() {
               Invitated Members
             </h2>
             <p className="text-secondary-gray text-sm mt-1">
-              {invitedMembers.length} member(s) in your workspace
+              {invitedMembers ? invitedMembers.length : 0} member(s) in your workspace
             </p>
           </div>
           <div className="overflow-x-auto">
@@ -323,24 +321,28 @@ export default function UserManagementPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-light-gray">
-                {invitedMembers.map((member) => (
-                  <tr
-                    key={member}
-                    className="hover:bg-gray-50/50 transition-colors text-secondary-gray"
-                  >
-                    <td className="px-6 py-4">{member}</td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center">
-                        <button
-                          onClick={() => removeInvitedMember(member)}
-                          className="px-3 py-1 border border-red-600 text-red-600 hover:bg-red-50 rounded text-sm font-medium"
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {invitedMembers && (
+                  <>
+                    {invitedMembers.map((member) => (
+                      <tr
+                        key={member}
+                        className="hover:bg-gray-50/50 transition-colors text-secondary-gray"
+                      >
+                        <td className="px-6 py-4">{member}</td>
+                        <td className="px-6 py-4">
+                          <div className="flex items-center">
+                            <button
+                              onClick={() => removeInvitedMember(member)}
+                              className="px-3 py-1 border border-red-600 text-red-600 hover:bg-red-50 rounded text-sm font-medium"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </>
+                )}
               </tbody>
             </table>
           </div>

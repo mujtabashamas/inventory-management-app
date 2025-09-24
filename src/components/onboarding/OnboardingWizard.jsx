@@ -22,13 +22,7 @@ const OnboardingWizard = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [setupData, setSetupData] = useState({
-    // Personal Information
-    personalInfo: {
-      role: "", // admin, manager, technician
-      department: "",
-      phone: "",
-    },
-    // Company Information (if admin/manager)
+    // Company Information
     companyInfo: {
       name: "",
       description: "",
@@ -63,20 +57,8 @@ const OnboardingWizard = () => {
     },
   });
 
-  const totalSteps = 4;
+  const totalSteps = 3;
 
-  const availableRoles = [
-    {
-      id: "owner",
-      name: "Owner",
-      description: "Full system access and management",
-    },
-    {
-      id: "technician",
-      name: "Technician",
-      description: "Daily inventory operations",
-    },
-  ];
 
   const availableStorerooms = [
     { id: "main-warehouse", name: "Main Warehouse", location: "Building A" },
@@ -166,8 +148,8 @@ const OnboardingWizard = () => {
   };
 
   const nextStep = async () => {
-    // If moving from step 2 (Company Information), validate and create workspace
-    if (currentStep === 2) {
+    // If moving from step 1 (Company Information), validate and create workspace
+    if (currentStep === 1) {
       // validate required fields before calling API
       const required = [
         { key: "name", label: "Company name" },
@@ -280,11 +262,11 @@ const OnboardingWizard = () => {
 
       // ✅ Show toast
       toast.success(
-        `Onboarding completed! 🎉 You earned ${bonusPoints} bonus points.`
+        `Onboarding completed!`
       );
 
       // Redirect to dashboard with success
-      router.push("/dashboard?onboarding=completed&bonus=" + bonusPoints);
+      router.push("/dashboard?onboarding=completed");
     } catch (error) {
       console.error("Onboarding setup failed:", error);
       toast.error("Onboarding setup failed. Please try again.");
@@ -297,97 +279,13 @@ const OnboardingWizard = () => {
     switch (currentStep) {
       case 1:
         return (
-          <div className="space-y-6 ">
-            <div className="text-center mb-20">
-              <h2 className="text-2xl font-bold text-charcoal mb-2">
-                Welcome to INVENTORY!
-              </h2>
-              <p className="text-secondary-gray">
-                Let's get you set up. First, tell us about your role.
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <h3 className="font-semibold text-charcoal">What's your role?</h3>
-              {availableRoles.map((role) => (
-                <div
-                  key={role.id}
-                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                    setupData.personalInfo.role === role.id
-                      ? "border-primary-blue bg-primary-blue/5"
-                      : "border-light-gray hover:border-primary-blue/50"
-                  }`}
-                  onClick={() => handleChange("personalInfo", "role", role.id)}
-                >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="font-semibold text-charcoal">
-                        {role.name}
-                      </h4>
-                      <p className="text-secondary-gray text-sm">
-                        {role.description}
-                      </p>
-                    </div>
-                    <div
-                      className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
-                        setupData.personalInfo.role === role.id
-                          ? "border-primary-blue bg-primary-blue"
-                          : "border-light-gray"
-                      }`}
-                    >
-                      {setupData.personalInfo.role === role.id && (
-                        <div className="w-2 h-2 bg-white rounded-full"></div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-charcoal mb-2">
-                  Department
-                </label>
-                <input
-                  type="text"
-                  value={setupData.personalInfo.department}
-                  onChange={(e) =>
-                    handleChange("personalInfo", "department", e.target.value)
-                  }
-                  className="w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue"
-                  placeholder="IT, Operations, Maintenance, etc."
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-charcoal mb-2">
-                  Phone Number
-                </label>
-                <input
-                  type="tel"
-                  value={setupData.personalInfo.phone}
-                  onChange={(e) =>
-                    handleChange("personalInfo", "phone", e.target.value)
-                  }
-                  className="w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue"
-                  placeholder="+1 (555) 123-4567"
-                />
-              </div>
-            </div>
-          </div>
-        );
-
-      case 2:
-        return (
           <div className="space-y-6">
-            <div className="text-center mb-8">
+            <div className="text-center mb-2">
               <h2 className="text-2xl font-bold text-charcoal mb-4">
                 Company Information
               </h2>
               <p className="text-secondary-gray">
-                {setupData.personalInfo.role === "admin"
-                  ? "Set up your company details"
-                  : "Verify your company information"}
+                Set up your company details
               </p>
             </div>
 
@@ -515,21 +413,10 @@ const OnboardingWizard = () => {
               </div>
             </div>
 
-            {setupData.personalInfo.role === "technician" && (
-              <div className="bg-info-light border border-info/30 rounded-lg p-4">
-                <div className="flex items-center space-x-2">
-                  <span className="text-info">💡</span>
-                  <p className="text-info-dark text-sm">
-                    As a technician, you can verify this information with your
-                    administrator.
-                  </p>
-                </div>
-              </div>
-            )}
           </div>
         );
 
-      case 3:
+      case 2:
         return (
           <div className="space-y-6">
             <div className="text-center mb-8">
@@ -548,11 +435,10 @@ const OnboardingWizard = () => {
               {availableStorerooms.map((storeroom) => (
                 <div
                   key={storeroom.id}
-                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                    setupData.storeroom.defaultStoreroom === storeroom.id
-                      ? "border-primary-blue bg-primary-blue/5"
-                      : "border-light-gray hover:border-primary-blue/50"
-                  }`}
+                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${setupData.storeroom.defaultStoreroom === storeroom.id
+                    ? "border-primary-blue bg-primary-blue/5"
+                    : "border-light-gray hover:border-primary-blue/50"
+                    }`}
                   onClick={() =>
                     handleChange("storeroom", "defaultStoreroom", storeroom.id)
                   }
@@ -567,80 +453,77 @@ const OnboardingWizard = () => {
                       </p>
                     </div>
                     <div
-                      className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
-                        setupData.storeroom.defaultStoreroom === storeroom.id
-                          ? "border-primary-blue bg-primary-blue"
-                          : "border-light-gray"
-                      }`}
+                      className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${setupData.storeroom.defaultStoreroom === storeroom.id
+                        ? "border-primary-blue bg-primary-blue"
+                        : "border-light-gray"
+                        }`}
                     >
                       {setupData.storeroom.defaultStoreroom ===
                         storeroom.id && (
-                        <div className="w-2 h-2 bg-white rounded-full"></div>
-                      )}
+                          <div className="w-2 h-2 bg-white rounded-full"></div>
+                        )}
                     </div>
                   </div>
                 </div>
               ))}
             </div>
 
-            {setupData.personalInfo.role === "admin" && (
-              <div className="space-y-4">
-                <div className="flex items-center space-x-2">
-                  <input
-                    type="checkbox"
-                    checked={setupData.storeroom.createNew}
-                    onChange={(e) =>
-                      handleChange("storeroom", "createNew", e.target.checked)
-                    }
-                    className="h-4 w-4 text-primary-blue focus:ring-primary-blue border-light-gray rounded"
-                  />
-                  <label className="text-sm font-medium text-charcoal">
-                    Create a new storeroom
-                  </label>
-                </div>
-
-                {setupData.storeroom.createNew && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                    <div>
-                      <label className="block text-sm font-medium text-charcoal mb-2">
-                        Storeroom Name
-                      </label>
-                      <input
-                        type="text"
-                        value={setupData.storeroom.newStoreroomName}
-                        onChange={(e) =>
-                          handleChange(
-                            "storeroom",
-                            "newStoreroomName",
-                            e.target.value
-                          )
-                        }
-                        className="w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue"
-                        placeholder="New storeroom name"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-charcoal mb-2">
-                        Location
-                      </label>
-                      <input
-                        type="text"
-                        value={setupData.storeroom.location}
-                        onChange={(e) =>
-                          handleChange("storeroom", "location", e.target.value)
-                        }
-                        className="w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue"
-                        placeholder="Building, floor, room"
-                      />
-                    </div>
-                  </div>
-                )}
+            <div className="space-y-4">
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  checked={setupData.storeroom.createNew}
+                  onChange={(e) =>
+                    handleChange("storeroom", "createNew", e.target.checked)
+                  }
+                  className="h-4 w-4 text-primary-blue focus:ring-primary-blue border-light-gray rounded"
+                />
+                <label className="text-sm font-medium text-charcoal">
+                  Create a new storeroom
+                </label>
               </div>
-            )}
+
+              {setupData.storeroom.createNew && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                  <div>
+                    <label className="block text-sm font-medium text-charcoal mb-2">
+                      Storeroom Name
+                    </label>
+                    <input
+                      type="text"
+                      value={setupData.storeroom.newStoreroomName}
+                      onChange={(e) =>
+                        handleChange(
+                          "storeroom",
+                          "newStoreroomName",
+                          e.target.value
+                        )
+                      }
+                      className="w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue"
+                      placeholder="New storeroom name"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-charcoal mb-2">
+                      Location
+                    </label>
+                    <input
+                      type="text"
+                      value={setupData.storeroom.location}
+                      onChange={(e) =>
+                        handleChange("storeroom", "location", e.target.value)
+                      }
+                      className="w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue"
+                      placeholder="Building, floor, room"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         );
 
-      case 4:
+      case 3:
         return (
           <div className="space-y-6">
             <div className="text-center mb-8">
@@ -709,11 +592,10 @@ const OnboardingWizard = () => {
                   {quickActionOptions.map((action) => (
                     <div
                       key={action.id}
-                      className={`p-3 border-2 rounded-lg cursor-pointer transition-all text-center ${
-                        setupData.preferences.quickActions.includes(action.id)
-                          ? "border-primary-blue bg-primary-blue/5"
-                          : "border-light-gray hover:border-primary-blue/50"
-                      }`}
+                      className={`p-3 border-2 rounded-lg cursor-pointer transition-all text-center ${setupData.preferences.quickActions.includes(action.id)
+                        ? "border-primary-blue bg-primary-blue/5"
+                        : "border-light-gray hover:border-primary-blue/50"
+                        }`}
                       onClick={() => {
                         const isSelected =
                           setupData.preferences.quickActions.includes(
@@ -811,45 +693,8 @@ const OnboardingWizard = () => {
   return (
     <div className="min-h-screen bg-page rounded-tl-lg flex items-center justify-center p-4">
       <div className="w-full max-w-4xl">
-        {/* Header */}
-        <div className="text-center mb-8">
-          {/* <div className='inline-flex items-center space-x-3 mb-4'>
-            <div className='h-12 w-12 bg-safety-yellow rounded-lg flex items-center justify-center'>
-              <span className='text-charcoal font-bold text-xl'>S</span>
-            </div>
-            <span className='text-2xl font-bold text-white'>INVENTORY Setup</span>
-          </div> */}
-
-          {/* Progress Bar */}
-          {/* <div className='max-w-md mx-auto'>
-            <div className='flex items-center justify-between mb-2'>
-              {[1, 2, 3, 4].map((step) => (
-                <div
-                  key={step}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                    step <= currentStep
-                      ? 'bg-safety-yellow text-charcoal'
-                      : 'bg-white/20 text-white/60'
-                  }`}
-                >
-                  {step < currentStep ? '✓' : step}
-                </div>
-              ))}
-            </div>
-            <div className='w-full bg-white/20 rounded-full h-2'>
-              <div
-                className='bg-safety-yellow h-2 rounded-full transition-all duration-300'
-                style={{ width: `${(currentStep / totalSteps) * 100}%` }}
-              ></div>
-            </div>
-            <p className='text-white/80 text-sm mt-2'>
-              Step {currentStep} of {totalSteps}
-            </p>
-          </div> */}
-        </div>
-
         {/* Form Container */}
-        <div className="bg-white rounded-2xl shadow-2xl p-8">
+        <div className="bg-white rounded-2xl shadow-2xl p-8 mt-16">
           {renderStepContent()}
 
           {/* Navigation Buttons */}
@@ -871,8 +716,7 @@ const OnboardingWizard = () => {
                 onClick={nextStep}
                 disabled={
                   isLoading ||
-                  (currentStep === 1 && !setupData.personalInfo.role) ||
-                  (currentStep === 2 && !setupData.companyInfo.name.trim())
+                  (currentStep === 1 && !setupData.companyInfo.name.trim())
                 }
                 className="px-9 py-3 bg-primary-blue hover:bg-secondary-blue disabled:bg-secondary-gray text-white font-semibold rounded-lg transition-colors duration-200"
               >
@@ -894,14 +738,14 @@ const OnboardingWizard = () => {
         </div>
 
         {/* Skip Option */}
-        <div className="text-center mt-6">
+        {/* <div className="text-center mt-6">
           <button
             onClick={() => router.push("/dashboard")}
             className="text-white/80 hover:text-white text-sm underline"
           >
             Skip setup for now
           </button>
-        </div>
+        </div> */}
       </div>
     </div>
   );

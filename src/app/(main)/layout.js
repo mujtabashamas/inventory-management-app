@@ -45,9 +45,23 @@ export default function DashboardLayout({ children }) {
     return pathname?.startsWith("/dashboard/settings");
   };
 
+  const isOnboardingPage = () => {
+    return pathname === "/onboarding";
+  };
+
+  // Special handling for onboarding page
+  if (isOnboardingPage()) {
+    return (
+      <div className="min-h-screen w-full bg-page">
+        {children}
+      </div>
+    );
+  }
+
+  // Regular dashboard layout
   return (
-    <div className="min-h-screen bg-page">
-      {/* Header - Same as admin */}
+    <div className="min-h-screen bg-[#1E3A5F]">
+      {/* Header */}
       <header className="fixed w-full z-50 bg-[#1E3A5F] text-white shadow-lg">
         <div className="border-b border-white/5">
           <div className="w-full px-4 lg:px-8">
@@ -109,28 +123,19 @@ export default function DashboardLayout({ children }) {
                   </svg>
                   <span>Logout</span>
                 </button>
-                {/* <div className="flex items-center space-x-2 bg-white/10 px-2 py-2 rounded-lg">
-                  <div className="w-8 h-8 bg-safety-yellow rounded-full flex items-center justify-center">
-                    <span className="text-charcoal font-semibold text-xs">
-                      {user?.firstName?.charAt(0)}
-                      {user?.lastName?.charAt(0)}
-                    </span>
-                  </div>
-                </div> */}
               </div>
             </div>
           </div>
         </div>
       </header>
 
-      <div className="flex">
+      <div className="flex pt-20">
         <aside
-          className={`${
-            sidebarCollapsed ? "w-16" : "w-64"
-          } bg-gradient-to-b from-primary-blue via-primary-blue to-primary-blue/90 transition-all duration-300 ease-in-out flex flex-col h-screen sticky top-0 overflow-hidden flex-shrink-0 shadow-xl border-r border-primary-blue/30`}
+          className={`${sidebarCollapsed ? "w-16" : "w-64"
+            } bg-gradient-to-b from-primary-blue via-primary-blue to-primary-blue/90 transition-all duration-300 ease-in-out flex flex-col h-screen sticky top-0 overflow-hidden flex-shrink-0 shadow-xl rounded-tr-2xl`}
         >
           {/* Sidebar Header - Enhanced */}
-          <div className="p-4 border-b border-white/10 bg-gradient-to-r from-primary-blue/50 to-teal-accent/20 mt-20">
+          <div className="p-4 border-b border-white/10 bg-gradient-to-r from-primary-blue/50 to-teal-accent/20 rounded-tr-2xl">
             <div className="flex items-center justify-between">
               {!sidebarCollapsed && (
                 <div>
@@ -146,9 +151,8 @@ export default function DashboardLayout({ children }) {
                 }
               >
                 <svg
-                  className={`w-5 h-5 transition-transform duration-300 ${
-                    sidebarCollapsed ? "rotate-180" : ""
-                  }`}
+                  className={`w-5 h-5 transition-transform duration-300 ${sidebarCollapsed ? "rotate-180" : ""
+                    }`}
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -166,9 +170,8 @@ export default function DashboardLayout({ children }) {
 
           {/* Navigation Menu */}
           <nav
-            className={`flex-1 overflow-y-auto ${
-              sidebarCollapsed ? "p-2" : "p-4"
-            }`}
+            className={`flex-1 overflow-y-auto ${sidebarCollapsed ? "p-2" : "p-4"
+              }`}
           >
             {!sidebarCollapsed && (
               <div className="mb-4">
@@ -183,19 +186,17 @@ export default function DashboardLayout({ children }) {
                 href="/dashboard"
                 className={`group flex items-center rounded-xl font-medium transition-all duration-200 relative overflow-hidden
     ${sidebarCollapsed ? "justify-center p-3" : "space-x-3 px-4 py-3"}
-    ${
-      isActive("/dashboard")
-        ? "text-white bg-gradient-to-r from-teal-accent/30 to-safety-yellow/20 shadow-lg border border-teal-accent/30"
-        : "text-white/80 hover:text-white hover:bg-white/10 hover:shadow-lg hover:border hover:border-white/20"
-    }
+    ${isActive("/dashboard")
+                    ? "text-white bg-gradient-to-r from-teal-accent/30 to-safety-yellow/20 shadow-lg border border-teal-accent/30"
+                    : "text-white/80 hover:text-white hover:bg-white/10 hover:shadow-lg hover:border hover:border-white/20"
+                  }
   `}
               >
                 <div
-                  className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
-                    isActive("/dashboard")
-                      ? "bg-teal-accent/20"
-                      : "group-hover:bg-white/10"
-                  }`}
+                  className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${isActive("/dashboard")
+                    ? "bg-teal-accent/20"
+                    : "group-hover:bg-white/10"
+                    }`}
                 >
                   <svg
                     className="w-5 h-5"
@@ -222,19 +223,17 @@ export default function DashboardLayout({ children }) {
                 href="/dashboard/profile"
                 className={`group flex items-center rounded-xl font-medium transition-all duration-200 relative overflow-hidden
     ${sidebarCollapsed ? "justify-center p-3" : "space-x-3 px-4 py-3"}
-    ${
-      isActive("/dashboard/profile")
-        ? "text-white bg-gradient-to-r from-teal-accent/30 to-safety-yellow/20 shadow-lg border border-teal-accent/30"
-        : "text-white/80 hover:text-white hover:bg-white/10 hover:shadow-lg hover:border hover:border-white/20"
-    }
+    ${isActive("/dashboard/profile")
+                    ? "text-white bg-gradient-to-r from-teal-accent/30 to-safety-yellow/20 shadow-lg border border-teal-accent/30"
+                    : "text-white/80 hover:text-white hover:bg-white/10 hover:shadow-lg hover:border hover:border-white/20"
+                  }
   `}
               >
                 <div
-                  className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
-                    isActive("/dashboard/profile")
-                      ? "bg-teal-accent/20"
-                      : "group-hover:bg-white/10"
-                  }`}
+                  className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${isActive("/dashboard/profile")
+                    ? "bg-teal-accent/20"
+                    : "group-hover:bg-white/10"
+                    }`}
                 >
                   <svg
                     className="w-5 h-5"
@@ -265,20 +264,20 @@ export default function DashboardLayout({ children }) {
                     onClick={() =>
                       setSettingsDropdownOpen(!settingsDropdownOpen)
                     }
-                    className={
-                      `group w-full flex items-center justify-between px-4 py-3 rounded-xl font-medium transition-all duration-200 ` +
-                      (isSettingsActive()
+                    className={`group w-full flex items-center rounded-xl font-medium transition-all duration-200 relative overflow-hidden
+    ${sidebarCollapsed ? "justify-center p-3" : "justify-between px-4 py-3"}
+    ${isSettingsActive()
                         ? "text-white bg-gradient-to-r from-teal-accent/30 to-safety-yellow/20 shadow-lg border border-teal-accent/30"
-                        : "text-white/80 hover:text-white hover:bg-white/10 hover:shadow-lg hover:border hover:border-white/20")
-                    }
+                        : "text-white/80 hover:text-white hover:bg-white/10 hover:shadow-lg hover:border hover:border-white/20"
+                      }
+  `}
                   >
-                    <div className="flex items-center space-x-3">
+                    <div className={`flex items-center ${sidebarCollapsed ? "" : "space-x-3"}`}>
                       <div
-                        className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
-                          isSettingsActive()
-                            ? "bg-teal-accent/20"
-                            : "group-hover:bg-white/10"
-                        }`}
+                        className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${isSettingsActive()
+                          ? "bg-teal-accent/20"
+                          : "group-hover:bg-white/10"
+                          }`}
                       >
                         <svg
                           className="w-5 h-5"
@@ -310,9 +309,8 @@ export default function DashboardLayout({ children }) {
                           <div className="w-2 h-2 bg-teal-accent rounded-full"></div>
                         )}
                         <svg
-                          className={`w-4 h-4 transition-transform ${
-                            settingsDropdownOpen ? "rotate-180" : ""
-                          }`}
+                          className={`w-4 h-4 transition-transform ${settingsDropdownOpen ? "rotate-180" : ""
+                            }`}
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -423,7 +421,7 @@ export default function DashboardLayout({ children }) {
         {/* Main Content */}
         <main className="flex-1 overflow-auto min-w-0">
           <div className="w-full bg-[#1E3A5F] p-1">
-            <div className="bg-page rounded-tl-lg">{children}</div>
+            <div className="bg-page rounded-tl-2xl min-h-screen">{children}</div>
           </div>
         </main>
       </div>
