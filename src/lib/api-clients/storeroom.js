@@ -1,0 +1,52 @@
+import { privateAxios } from '../axios';
+
+// Create a new storeroom
+export const createStoreroom = async (storeroomData) => {
+  try {
+    const response = await privateAxios.post('/storerooms', storeroomData);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+// Get storeroom by ID
+export const getStoreroomById = async (storeroomId) => {
+  try {
+    const response = await privateAxios.get(`/storerooms/${storeroomId}`);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+// Update storeroom
+export const updateStoreroom = async (storeroomId, updateData) => {
+  try {
+    console.log("STOREID",storeroomId, updateData);
+    const response = await privateAxios.put(`/storerooms/${storeroomId}`, updateData);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+// Delete storeroom
+export const deleteStoreroom = async (storeroomId) => {
+  try {
+    const response = await privateAxios.delete(`/storerooms/${storeroomId}`);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+// Get all storerooms for a workspace (you might want to add this backend endpoint)
+export const getStoreroomsByWorkspace = async (workspaceId) => {
+  try {
+    const response = await privateAxios.get(`/storeroom?workspaceId=${workspaceId}`);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
