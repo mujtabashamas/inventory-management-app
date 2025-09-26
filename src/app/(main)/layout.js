@@ -296,7 +296,7 @@ export default function DashboardLayout({ children }) {
               </Link>
 
               {/* Settings Section with Dropdown */}
-              {user.userType === "owner" && (
+              {user && user.userType === "owner" && (
                 <div className="relative">
                   <button
                     onClick={() =>

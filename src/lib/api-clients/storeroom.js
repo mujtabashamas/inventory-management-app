@@ -10,6 +10,16 @@ export const createStoreroom = async (storeroomData) => {
   }
 };
 
+// Get user's stormerooms
+export const getUserStorerooms = async (params = {}) => {
+  try {
+    const response = await privateAxios.get('/storerooms', { params });
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
 // Get storeroom by ID
 export const getStoreroomById = async (storeroomId) => {
   try {
@@ -42,11 +52,3 @@ export const deleteStoreroom = async (storeroomId) => {
 };
 
 // Get all storerooms for a workspace (you might want to add this backend endpoint)
-export const getStoreroomsByWorkspace = async (workspaceId) => {
-  try {
-    const response = await privateAxios.get(`/storeroom?workspaceId=${workspaceId}`);
-    return response.data;
-  } catch (error) {
-    throw error.response?.data || error.message;
-  }
-};

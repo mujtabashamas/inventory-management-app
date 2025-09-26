@@ -27,7 +27,7 @@ export default function UserManagementPage() {
 
   const fetchMembers = async () => {
     try {
-      const res = await getWorkspaceById(user?.workspaces[0].id);
+      const res = await getWorkspaceById(user?.workspace?.id);
       setMembers(res.data.workspace.members);
       setInvitedMembers(res.data.workspace.invitedMembers);
     } catch (error) {
@@ -65,7 +65,7 @@ export default function UserManagementPage() {
 
     setIsInviting(true);
     try {
-      const res = await addUserToWorkspace(user?.workspaces[0].id, validEmails);
+      const res = await addUserToWorkspace(user?.workspace?.id, validEmails);
       console.log("res", res);
 
       toast.success(`Invitations sent to ${validEmails.length} user(s)`);
@@ -114,7 +114,7 @@ export default function UserManagementPage() {
     if (!isConfirmed) return;
     try {
       const res = await removeUserFromWorkspace(
-        user?.workspaces[0].id,
+        user?.workspace?.id,
         member.id
       );
       console.log("res", res);
@@ -133,7 +133,7 @@ export default function UserManagementPage() {
     if (!isConfirmed) return;
     try {
       const res = await removeInvitedMemberFromWorkspace(
-        user?.workspaces[0].id,
+        user?.workspace?.id,
         member
       );
       console.log("res", res);

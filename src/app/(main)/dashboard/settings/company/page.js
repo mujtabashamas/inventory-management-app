@@ -8,38 +8,13 @@ import toast from "react-hot-toast";
 export default function WorkspaceSettingsPage() {
   const { user } = useUserStore();
   const [isSaving, setIsSaving] = useState(false);
-  const [currentWorkspace, setCurrentWorkspace] = useState(null);
-  const [workspaceData, setWorkspaceData] = useState({
-    name: "",
-    description: "",
-    industry: "",
-    address: "",
-    phone: "",
-    email: "",
-    website: "",
-  });
-
-  console.log("user", user);
+  const [currentWorkspace, setCurrentWorkspace] = useState(null)
 
   useEffect(() => {
-    if (user) {
-      if (user.userType === "owner") {
-        setCurrentWorkspace(user?.workspaces[0]);
-        console.log("currentWorkspace", currentWorkspace);
-      }
-      if (user?.workspaces.length > 0) {
-        setWorkspaceData({
-          name: user?.workspaces[0].name || "",
-          description: user?.workspaces[0].description || "",
-          industry: user?.workspaces[0].industry || "",
-          address: user?.workspaces[0].address || "",
-          phone: user?.workspaces[0].phone || "",
-          email: user?.workspaces[0].email || "",
-          website: user?.workspaces[0].website || "",
-        });
-      }
+    if (user && user?.workspace) {
+      setCurrentWorkspace(user?.workspace)
     }
-  }, [user, currentWorkspace]);
+  }, [user]);
 
   const handleChange = (field, value) => {
     // Validate phone number input - only allow digits, spaces, parentheses, hyphens, and plus
@@ -50,7 +25,7 @@ export default function WorkspaceSettingsPage() {
       }
     }
 
-    setWorkspaceData((prev) => ({
+    setCurrentWorkspace((prev) => ({
       ...prev,
       [field]: value,
     }));
@@ -63,13 +38,13 @@ export default function WorkspaceSettingsPage() {
     // Validate required fields
     const requiredFields = [
       { key: "name", label: "Company Name" },
-      { key: "email", label: "Contact Email" },
+      // { key: "email", label: "Contact Email" },
       { key: "phone", label: "Phone Number" },
       { key: "address", label: "Address" },
     ];
 
     const missingFields = requiredFields.filter((field) => {
-      const value = (workspaceData[field.key] || "").toString().trim();
+      const value = (currentWorkspace[field.key] || "").toString().trim();
       return !value;
     });
 
@@ -81,17 +56,10 @@ export default function WorkspaceSettingsPage() {
       return;
     }
 
-    // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(workspaceData.email)) {
-      toast.error("Please enter a valid email address");
-      return;
-    }
-
     // Validate website URL if provided
-    if (workspaceData.website && workspaceData.website.trim()) {
+    if (currentWorkspace.website && currentWorkspace.website.trim()) {
       try {
-        new URL(workspaceData.website);
+        new URL(currentWorkspace.website);
       } catch {
         toast.error(
           "Please enter a valid website URL (include http:// or https://)"
@@ -102,9 +70,9 @@ export default function WorkspaceSettingsPage() {
 
     setIsSaving(true);
     try {
-      console.log("Updating workspace with data:", workspaceData);
+      console.log("Updating workspace with data:",  currentWorkspace);
       console.log("Workspace ID:", currentWorkspace.id);
-      const result = await updateWorkspace(currentWorkspace.id, workspaceData);
+      const result = await updateWorkspace(currentWorkspace.id, currentWorkspace);
       console.log("Update result:", result);
       toast.success("Company updated successfully!");
     } catch (error) {
@@ -116,20 +84,20 @@ export default function WorkspaceSettingsPage() {
   };
 
   // Show loading if user or workspace data is not available yet
-  // if (!user || !currentWorkspace) {
-  //   return (
-  //     <div className="min-h-screen bg-page p-6">
-  //       <div className="max-w-4xl mx-auto">
-  //         <div className="flex items-center justify-center py-12">
-  //           <div className="flex items-center space-x-2 text-secondary-gray">
-  //             <div className="w-5 h-5 border-2 border-secondary-gray/30 border-t-secondary-gray rounded-full animate-spin"></div>
-  //             <span>Loading workspace...</span>
-  //           </div>
-  //         </div>
-  //       </div>
-  //     </div>
-  //   );
-  // }
+  if (!user || !currentWorkspace) {
+    return (
+      <div className="min-h-screen bg-page p-6">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex items-center justify-center py-12">
+            <div className="flex items-center space-x-2 text-secondary-gray">
+              <div className="w-5 h-5 border-2 border-secondary-gray/30 border-t-secondary-gray rounded-full animate-spin"></div>
+              <span>Loading workspace...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-page">
@@ -180,7 +148,7 @@ export default function WorkspaceSettingsPage() {
                 <input
                   type="text"
                   id="name"
-                  value={workspaceData.name}
+                  value={currentWorkspace.name}
                   onChange={(e) => handleChange("name", e.target.value)}
                   className="w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-colors text-charcoal"
                   placeholder="Enter company name"
@@ -197,7 +165,7 @@ export default function WorkspaceSettingsPage() {
                 </label>
                 <select
                   id="industry"
-                  value={workspaceData.industry}
+                  value={currentWorkspace.industry}
                   onChange={(e) => handleChange("industry", e.target.value)}
                   className="w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-colors text-charcoal"
                 >
@@ -224,7 +192,7 @@ export default function WorkspaceSettingsPage() {
               <textarea
                 id="description"
                 rows={4}
-                value={workspaceData.description}
+                value={currentWorkspace.description}
                 onChange={(e) => handleChange("description", e.target.value)}
                 className="w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-colors resize-none text-charcoal"
                 placeholder="Describe your company and its purpose..."
@@ -242,7 +210,8 @@ export default function WorkspaceSettingsPage() {
                 <input
                   type="email"
                   id="email"
-                  value={workspaceData.email}
+                  disabled={true}
+                  value={currentWorkspace.email}
                   onChange={(e) => handleChange("email", e.target.value)}
                   className="w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-colors text-charcoal"
                   placeholder="user@example.com"
@@ -260,7 +229,7 @@ export default function WorkspaceSettingsPage() {
                 <input
                   type="tel"
                   id="phone"
-                  value={workspaceData.phone}
+                  value={currentWorkspace.phone}
                   onChange={(e) => handleChange("phone", e.target.value)}
                   className="w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-colors text-charcoal"
                   placeholder="+1 (555) 123-4567"
@@ -279,7 +248,7 @@ export default function WorkspaceSettingsPage() {
               <input
                 type="text"
                 id="address"
-                value={workspaceData.address}
+                value={currentWorkspace.address}
                 onChange={(e) => handleChange("address", e.target.value)}
                 className="w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-colors text-charcoal"
                 placeholder="123 Main St, City, State, ZIP"
@@ -297,7 +266,7 @@ export default function WorkspaceSettingsPage() {
               <input
                 type="url"
                 id="website"
-                value={workspaceData.website}
+                value={currentWorkspace.website}
                 onChange={(e) => handleChange("website", e.target.value)}
                 className="w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-colors text-charcoal"
                 placeholder="https://www.company.com"
@@ -308,7 +277,7 @@ export default function WorkspaceSettingsPage() {
             <div className="flex justify-end pt-6 border-t border-light-gray">
               <button
                 type="submit"
-                disabled={isSaving || !workspaceData.name.trim()}
+                disabled={isSaving || !currentWorkspace.name.trim()}
                 className="px-8 py-3 bg-primary-blue hover:bg-secondary-blue disabled:bg-secondary-gray text-white font-semibold rounded-lg transition-colors duration-200 disabled:cursor-not-allowed"
               >
                 {isSaving ? (

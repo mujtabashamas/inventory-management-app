@@ -1,19 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, use } from "react";
 import { useRouter } from "next/navigation";
 import useUserStore from "@/store/userStore";
 import {
+  getUserStorerooms,
   getStoreroomById,
   createStoreroom,
   updateStoreroom,
-  deleteStoreroom,
-  getStoreroomsByWorkspace
+  deleteStoreroom
 } from "@/lib/api-clients/storeroom";
 import { toast } from "react-hot-toast";
 
 
 export default function StorePage() {
+
+
+
+  
 
 
   const { user, isInitialized, isLoading, initializeAuth } = useUserStore();
@@ -25,6 +29,8 @@ export default function StorePage() {
   const [filterType, setFilterType] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editingStore, setEditingStore] = useState(null);
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -32,32 +38,39 @@ export default function StorePage() {
   const [formData, setFormData] = useState({
     name: '',
     description: '',
-    location: '',
-    workspaceId: ''
+    workspaceId: '',
+    icon: '',
+    image: ''
   });
 
-  // Mock store data - replace with real data later
-  const generateStoreData = (count) => {
-    return Array.from({ length: count }, (_, index) => ({
-      id: index + 1,
-      name: `St${index + 1}`,
-      type: ["Warehouse", "Retail", "Distribution", "Storage"][index % 4],
-      location: ["New York", "Los Angeles", "Chicago", "Houston", "Phoenix"][index % 5],
-      capacity: `${Math.floor(Math.random() * 1000) + 100} items`,
-      status: ["Active", "Inactive", "Maintenance"][index % 3],
-      manager: `Manager ${index + 1}`,
-      lastUpdated: new Date(Date.now() - Math.floor(Math.random() * 30) * 24 * 60 * 60 * 1000).toLocaleDateString()
-    }));
-  };
 
-  const allStores = generateStoreData(50); // Generate 50 stores for demo
+  useEffect(() => {
+    const fetchStorerooms = async () => {
+      try {
+        const res = await getUserStorerooms();
+        if (res?.data?.storerooms) {
+          setStores(res.data.storerooms);
+        } else {
+          setStores([]);
+        }
+      } catch (error) {
+        console.error("Error fetching storerooms:", error);
+        setStores([]);
+      }
+    };
+
+    fetchStorerooms();
+  }, []);
+
+  // Note: Stores will be fetched individually using getStoreroomById when needed
+
+
   
   // Filter and search logic
-  const filteredStores = allStores.filter(store => {
-    const matchesSearch = store.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         store.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         store.type.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesFilter = filterType === "all" || store.type.toLowerCase() === filterType.toLowerCase();
+  const filteredStores = stores.filter(store => {
+    const matchesSearch = store?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (store?.description && store?.description.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesFilter = filterType === "all"; // Remove type filtering since storeroom doesn't have type field
     return matchesSearch && matchesFilter;
   });
 
@@ -82,6 +95,98 @@ export default function StorePage() {
     }
   };
 
+  const handleStoreImageUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        toast.error('Please select a valid image file');
+        return;
+      }
+      
+      // Validate file size (limit to 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error('Image size should be less than 5MB');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setFormData(prev => ({ ...prev, image: e.target.result }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleEditImageUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        toast.error('Please select a valid image file');
+        return;
+      }
+      
+      // Validate file size (limit to 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error('Image size should be less than 5MB');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setEditingStore(prev => ({ ...prev, image: e.target.result }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleStoreIconUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        toast.error('Please select a valid image file');
+        return;
+      }
+      
+      // Validate file size (limit to 2MB for icons)
+      if (file.size > 2 * 1024 * 1024) {
+        toast.error('Icon size should be less than 2MB');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setFormData(prev => ({ ...prev, icon: e.target.result }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleEditIconUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        toast.error('Please select a valid image file');
+        return;
+      }
+      
+      // Validate file size (limit to 2MB for icons)
+      if (file.size > 2 * 1024 * 1024) {
+        toast.error('Icon size should be less than 2MB');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setEditingStore(prev => ({ ...prev, icon: e.target.result }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
 
   const handleAddStore = async (e) => {
     e.preventDefault();
@@ -95,16 +200,18 @@ export default function StorePage() {
       const storeData = {
         name: formData.name.trim(),
         description: formData.description?.trim() || null,
-        location: formData.location?.trim() || null,
-        workspaceId: user.workspaces[0].id
-        // user.workspace[0].id
+        workspaceId: user?.workspace?.id,
+        icon: formData.icon?.trim() || null,
+        image: formData.image?.trim() || null,
+        
       };
       
       const response = await createStoreroom(storeData);
       toast.success("Store added successfully!");
       setShowAddModal(false);
-      setFormData({ name: '', description: '', location: ''});
-      // Refresh the stores list if you implement real data fetching
+      setFormData({ name: '', description: '', workspaceId: '', icon: '', image: '' });
+      response.data && setStores(prev => [...prev, response.data.storeroom]);
+      // Store created successfully - individual store fetching will be used as needed
     } catch (error) {
       console.error("Error adding store:", error);
       toast.error(error.message || "Failed to add store. Please try again.");
@@ -118,13 +225,14 @@ export default function StorePage() {
     try {
       const response = await updateStoreroom(storeId, updatedData);
       toast.success("Store updated successfully!");
+      response.data && setStores(prev => prev.map(s => s.id === storeId ? response.data.storeroom : s));
       
-      // Refresh the stores list if you implement real data fetching
+      // Store updated successfully - individual store details will be fetched as needed
     } catch (error) {
       console.error("Error updating store:", error);
       toast.error(error.message || "Failed to update store. Please try again.");
     } finally {
-      response.data && setFormData({ ...formData, ...response.data });
+      // response.data && setFormData({ ...formData, ...response.data });
       setLoading(false);
     }
   };
@@ -139,7 +247,8 @@ export default function StorePage() {
     try {
       await deleteStoreroom(storeId);
       toast.success("Store deleted successfully!");
-      // Refresh the stores list if you implement real data fetching
+      setStores(prev => prev.filter(s => s.id !== storeId));
+      // Store deleted successfully - page will be updated accordingly
     } catch (error) {
       console.error("Error deleting store:", error);
       toast.error(error.message || "Failed to delete store. Please try again.");
@@ -162,31 +271,55 @@ export default function StorePage() {
     }
   };
 
-  // const fetchStoresByWorkspace = async (workspaceId) => {
-  //   setLoading(true);
-  //   try {
-  //     const response = await getStoreroomsByWorkspace(workspaceId);
-  //     setStores(response.data || []);
-  //   } catch (error) {
-  //     console.error("Error fetching stores:", error);
-  //     toast.error(error.message || "Failed to fetch stores. Please try again.");
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
+
 
   const handleEditStore = async (store) => {
-    // For now, we'll show an alert. You can implement edit modal later
-    const newName = prompt('Enter new store name:', store.name);
-    if (newName && newName.trim() !== store.name) {
-      await handleUpdateStore(store.id, { name: newName.trim() });
+    setEditingStore({
+      id: store.id,
+      name: store.name,
+      description: store.description || '',
+      icon: store.icon || '',
+      image: store.image || ''
+    });
+    setShowEditModal(true);
+  };
+
+  const handleUpdateStoreSubmit = async (e) => {
+    e.preventDefault();
+    if (!editingStore.name.trim()) {
+      toast.error("Store name is required");
+      return;
+    }
+    
+    setLoading(true);
+    try {
+      const updateData = {
+        name: editingStore.name.trim(),
+        description: editingStore.description?.trim() || null,
+        icon: editingStore.icon?.trim() || null,
+        image: editingStore.image?.trim() || null,
+      };
+      
+      await handleUpdateStore(editingStore.id, updateData);
+      setShowEditModal(false);
+      setEditingStore(null);
+      // Refresh stores list
+      const response = await getUserStorerooms();
+      if (response?.data?.storerooms) {
+        setStores(response.data.storerooms);
+      }
+    } catch (error) {
+      console.error("Error updating store:", error);
+      toast.error(error.message || "Failed to update store. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleViewDetails = async (store) => {
     const storeDetails = await handleGetStoreById(store.id);
     if (storeDetails) {
-      alert(`Store Details:\nName: ${storeDetails.name}\nDescription: ${storeDetails.description || 'N/A'}\nLocation: ${storeDetails.location || 'N/A'}`);
+      alert(`Store Details:\nName: ${storeDetails.name}\nDescription: ${storeDetails.description || 'N/A'}\nWorkspace ID: ${storeDetails.workspaceId || 'N/A'}`);
     }
   };
 
@@ -218,42 +351,10 @@ export default function StorePage() {
       <div className="bg-white border-b border-light-gray sticky top-0 z-40 shadow-sm">
         <div className="px-6 py-6">
           <div className="flex items-center justify-between">
-            {/* Profile Section with Edit Button */}
-            <div className="flex items-center ">
-              <div className="relative">
-                <div className="w-16 h-16 bg-gradient-to-br from-primary-blue to-teal-accent rounded-full flex items-center justify-center shadow-lg overflow-hidden">
-                  {profileImage ? (
-                    <img 
-                      src={profileImage} 
-                      alt="Profile" 
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
-                  )}
-                </div>
-                <button 
-                  onClick={triggerFileUpload}
-                  className="absolute -bottom-1 -right-1 w-6 h-6 bg-safety-yellow rounded-full flex items-center justify-center shadow-md hover:bg-yellow-400 transition-colors cursor-pointer"
-                >
-                  <svg className="w-3 h-3 text-charcoal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                  </svg>
-                </button>
-                <input 
-                  id="profileImageInput"
-                  type="file" 
-                  accept="image/*" 
-                  onChange={handleProfileImageUpload}
-                  className="hidden"
-                />
-              </div>
-            </div>
+           
 
             {/* Page Title - Center Left */}
-            <div className="flex items-center space-x-4 flex-1 justify-center mr-110">
+            <div className="flex items-center space-x-4 flex-1 justify-center mr-150">
               <div className="p-3 bg-primary-blue rounded-xl shadow-lg">
                 <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
@@ -261,7 +362,7 @@ export default function StorePage() {
               </div>
               <div>
                 <h1 className="text-4xl font-bold text-charcoal">
-                  Store
+                  Store Room
                 </h1>
                 <p className="text-secondary-gray mt-1">Manage your store locations and inventory</p>
               </div>
@@ -340,7 +441,13 @@ export default function StorePage() {
 
       {/* Store Cards Grid */}
       <div className="px-6 py-8 relative z-10">
-        {currentStores.length > 0 ? (
+        {loading && stores.length === 0 ? (
+          <div className="text-center py-16">
+            <div className="w-16 h-16 border-4 border-primary-blue border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <h3 className="text-xl font-semibold text-charcoal mb-2">Loading stores...</h3>
+            <p className="text-secondary-gray">Please wait while we fetch your stores</p>
+          </div>
+        ) : currentStores.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {currentStores.map((store, index) => (
               <div
@@ -349,20 +456,35 @@ export default function StorePage() {
               >
                 {/* Card Header */}
                 <div className="relative">
-                  <div className="h-32 bg-primary-blue relative overflow-hidden">
+                  <div 
+                    className="h-32 relative overflow-hidden"
+                    style={{
+                      background: store.image 
+                        ? `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url(${store.image}) center/cover`
+                        : 'linear-gradient(135deg, #1e40af 0%, #3b82f6 100%)'
+                    }}
+                  >
                     <div className="absolute top-4 left-4">
-                      <div className="flex items-center space-x-2">
-                        <div className="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center">
-                          <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                          </svg>
+                      <div className="flex items-center space-x-3">
+                        <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center overflow-hidden border-2 border-white/30">
+                          {store.icon ? (
+                            <img 
+                              src={store.icon} 
+                              alt="Store icon" 
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                            </svg>
+                          )}
                         </div>
                         <h3 className="text-xl font-bold text-white">{store.name}</h3>
                       </div>
                     </div>
                     <div className="absolute top-4 right-4">
-                      <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${getStatusColor(store.status)}`}>
-                        {store.status}
+                      <span className="px-3 py-1 rounded-full text-xs font-semibold border bg-green-100 text-green-800 border-green-200">
+                        Active
                       </span>
                     </div>
                     {/* Decorative elements */}
@@ -375,30 +497,26 @@ export default function StorePage() {
                 <div className="p-6">
                   <div className="space-y-4">
                     {/* Store Info */}
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4">
                       <div>
-                        <p className="text-sm text-secondary-gray font-medium">Type</p>
-                        <p className="text-charcoal font-semibold">{store.type}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-secondary-gray font-medium">Location</p>
-                        <p className="text-charcoal font-semibold">{store.location}</p>
+                        <p className="text-sm text-secondary-gray font-medium">Description</p>
+                        <p className="text-charcoal font-semibold">{store.description || 'N/A'}</p>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    {/* <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <p className="text-sm text-secondary-gray font-medium">Capacity</p>
-                        <p className="text-charcoal font-semibold">{store.capacity}</p>
+                        <p className="text-sm text-secondary-gray font-medium">Workspace ID</p>
+                        <p className="text-charcoal font-semibold text-xs">{store.workspaceId || 'N/A'}</p>
                       </div>
                       <div>
-                        <p className="text-sm text-secondary-gray font-medium">Manager</p>
-                        <p className="text-charcoal font-semibold">{store.manager}</p>
+                        <p className="text-sm text-secondary-gray font-medium">Store ID</p>
+                        <p className="text-charcoal font-semibold text-xs">{store.id}</p>
                       </div>
-                    </div>
+                    </div> */}
 
                     <div className="pt-2 border-t border-light-gray">
-                      <p className="text-xs text-secondary-gray">Last updated: {store.lastUpdated}</p>
+                      <p className="text-xs text-secondary-gray">Created: {new Date(store.createdAt || Date.now()).toLocaleDateString()}</p>
                     </div>
                   </div>
 
@@ -554,33 +672,73 @@ export default function StorePage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Location</label>
-                  <input
-                    type="text"
-                    value={formData.location}
-                    onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 text-black focus:border-transparent"
-                    placeholder="Enter location"
-                  />
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Store Icon</label>
+                  <div className="space-y-3">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleStoreIconUpload}
+                      className="w-full px-4 py-3 border text-black border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                    />
+                    <p className="text-xs text-gray-500">Upload an icon image (max 2MB). This will appear as a rounded icon on the store card.</p>
+                    {formData.icon && (
+                      <div className="mt-3">
+                        <p className="text-sm text-green-600 mb-2">✓ Icon uploaded successfully</p>
+                        <div className="flex items-center space-x-3">
+                          <img 
+                            src={formData.icon} 
+                            alt="Icon preview" 
+                            className="w-12 h-12 object-cover rounded-full border border-gray-200"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setFormData(prev => ({ ...prev, icon: '' }))}
+                            className="text-xs text-red-600 hover:text-red-800"
+                          >
+                            Remove icon
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                {/* <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Workspace ID</label>
-                  <input
-                    type="text"
-                    value={formData.workspaceId}
-                    onChange={(e) => setFormData(prev => ({ ...prev, workspaceId: e.target.value }))}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 text-black focus:border-transparent"
-                    placeholder="Enter workspace ID"
-                  />
-                </div> */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Banner Image</label>
+                  <div className="space-y-3">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleStoreImageUpload}
+                      className="w-full px-4 py-3 border text-black border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                    />
+                    <p className="text-xs text-gray-500">Upload a banner image (max 5MB). This will be the background of your store card. Supported formats: JPG, PNG, GIF, WebP</p>
+                    {formData.image && (
+                      <div className="mt-3">
+                        <p className="text-sm text-green-600 mb-2">✓ Banner uploaded successfully</p>
+                        <img 
+                          src={formData.image} 
+                          alt="Banner preview" 
+                          className="w-full h-20 object-cover rounded-lg border border-gray-200"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setFormData(prev => ({ ...prev, image: '' }))}
+                          className="mt-2 text-xs text-red-600 hover:text-red-800"
+                        >
+                          Remove banner
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
 
                 <div className="flex space-x-3 pt-6">
                   <button
                     type="button"
                     onClick={() => {
                       setShowAddModal(false);
-                      setFormData({ name: '', description: '', location: '' });
+                      setFormData({ name: '', description: '', workspaceId: '', icon: '', image: '' });
                     }}
                     disabled={loading}
                     className="flex-1 px-4 py-3 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors font-medium disabled:opacity-50"
@@ -593,6 +751,138 @@ export default function StorePage() {
                     className="flex-1 px-4 py-3 bg-primary-blue text-white rounded-lg hover:from-indigo-600 hover:to-purple-700 transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {loading ? 'Adding...' : 'Add Store'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Store Modal */}
+      {showEditModal && editingStore && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-gray-900">Edit Store</h2>
+                <button
+                  onClick={() => {
+                    setShowEditModal(false);
+                    setEditingStore(null);
+                  }}
+                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <form onSubmit={handleUpdateStoreSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Store Name *</label>
+                  <input
+                    type="text"
+                    value={editingStore.name}
+                    onChange={(e) => setEditingStore(prev => ({ ...prev, name: e.target.value }))}
+                    className="w-full px-4 py-3 border text-black border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    placeholder="Enter store name"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                  <textarea
+                    value={editingStore.description}
+                    onChange={(e) => setEditingStore(prev => ({ ...prev, description: e.target.value }))}
+                    className="w-full px-4 py-3 border border-gray-200 text-black rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    placeholder="Enter store description"
+                    rows={3}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Store Icon</label>
+                  <div className="space-y-3">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleEditIconUpload}
+                      className="w-full px-4 py-3 border text-black border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                    />
+                    <p className="text-xs text-gray-500">Upload a new icon image (max 2MB). This will appear as a rounded icon on the store card.</p>
+                    {editingStore.icon && (
+                      <div className="mt-3">
+                        <p className="text-sm text-green-600 mb-2">✓ Icon available</p>
+                        <div className="flex items-center space-x-3">
+                          <img 
+                            src={editingStore.icon} 
+                            alt="Icon preview" 
+                            className="w-12 h-12 object-cover rounded-full border border-gray-200"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setEditingStore(prev => ({ ...prev, icon: '' }))}
+                            className="text-xs text-red-600 hover:text-red-800"
+                          >
+                            Remove icon
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Banner Image</label>
+                  <div className="space-y-3">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleEditImageUpload}
+                      className="w-full px-4 py-3 border text-black border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                    />
+                    <p className="text-xs text-gray-500">Upload a new banner image (max 5MB). This will be the background of your store card. Supported formats: JPG, PNG, GIF, WebP</p>
+                    {editingStore.image && (
+                      <div className="mt-3">
+                        <p className="text-sm text-green-600 mb-2">✓ Banner available</p>
+                        <img 
+                          src={editingStore.image} 
+                          alt="Banner preview" 
+                          className="w-full h-20 object-cover rounded-lg border border-gray-200"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setEditingStore(prev => ({ ...prev, image: '' }))}
+                          className="mt-2 text-xs text-red-600 hover:text-red-800"
+                        >
+                          Remove banner
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex space-x-3 pt-6">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowEditModal(false);
+                      setEditingStore(null);
+                    }}
+                    disabled={loading}
+                    className="flex-1 px-4 py-3 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors font-medium disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={loading || !editingStore.name.trim()}
+                    className="flex-1 px-4 py-3 bg-primary-blue text-white rounded-lg hover:from-indigo-600 hover:to-purple-700 transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {loading ? 'Updating...' : 'Update Store'}
                   </button>
                 </div>
               </form>
