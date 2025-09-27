@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import useUserStore from "@/store/userStore";
 import { createWorkspace } from "@/lib/api-clients/workspace";
+import { createStoreroom } from "@/lib/api-clients/storeroom";
 import toast from "react-hot-toast";
 
 const OnboardingWizard = () => {
@@ -21,6 +22,7 @@ const OnboardingWizard = () => {
 
   const [currentStep, setCurrentStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [workspaceId, setWorkspaceId] = useState(null);
   const [setupData, setSetupData] = useState({
     // Company Information
     companyInfo: {
@@ -36,7 +38,8 @@ const OnboardingWizard = () => {
     storeroom: {
       defaultStoreroom: "",
       createNew: false,
-      newStoreroomName: "",
+      storeroomName: "",
+
       // location: "",
     },
     // Preferences
@@ -57,6 +60,7 @@ const OnboardingWizard = () => {
     },
   });
 
+  console.log("storeroom", setupData.storeroom);
   const totalSteps = 3;
 
   const availableStorerooms = [
@@ -218,6 +222,8 @@ const OnboardingWizard = () => {
         // Call createWorkspace API
         const response = await createWorkspace(workspaceData);
 
+        setWorkspaceId(response.data.id);
+
         toast.success("Workspace created successfully!");
 
         // Continue to next step
@@ -228,6 +234,22 @@ const OnboardingWizard = () => {
         }
       } catch (error) {
         toast.error(error?.message || "Failed to create workspace");
+      } finally {
+        setIsLoading(false);
+      }
+    } else if (currentStep === 2) {
+      try {
+        setIsLoading(true);
+        console.log("storeroom name", setupData.storeroom.storeroomName);
+        const response = await createStoreroom(
+          setupData.storeroom.storeroomName,
+          workspaceId
+        );
+        console.log(response);
+        toast.success("Storeroom created successfully!");
+        setCurrentStep(currentStep + 1);
+      } catch (error) {
+        toast.error(error?.message || "Failed to create storeroom");
       } finally {
         setIsLoading(false);
       }
@@ -442,9 +464,10 @@ const OnboardingWizard = () => {
                       ? "border-primary-blue bg-primary-blue/5"
                       : "border-light-gray hover:border-primary-blue/50"
                   }`}
-                  onClick={() =>
-                    handleChange("storeroom", "defaultStoreroom", storeroom.id)
-                  }
+                  onClick={() => {
+                    handleChange("storeroom", "defaultStoreroom", storeroom.id);
+                    handleChange("storeroom", "storeroomName", storeroom.name);
+                  }}
                 >
                   <div className="flex items-center justify-between">
                     <div>
@@ -477,9 +500,11 @@ const OnboardingWizard = () => {
                 <input
                   type="checkbox"
                   checked={setupData.storeroom.createNew}
-                  onChange={(e) =>
-                    handleChange("storeroom", "createNew", e.target.checked)
-                  }
+                  onChange={(e) => {
+                    handleChange("storeroom", "createNew", e.target.checked);
+                    handleChange("storeroom", "storeroomName", "");
+                    handleChange("storeroom", "defaultStoreroom", "");
+                  }}
                   className="h-4 w-4 text-primary-blue focus:ring-primary-blue border-light-gray rounded"
                 />
                 <label className="text-sm font-medium text-charcoal">
@@ -495,11 +520,11 @@ const OnboardingWizard = () => {
                     </label>
                     <input
                       type="text"
-                      value={setupData.storeroom.newStoreroomName}
+                      value={setupData.storeroom.storeroomName}
                       onChange={(e) =>
                         handleChange(
                           "storeroom",
-                          "newStoreroomName",
+                          "storeroomName",
                           e.target.value
                         )
                       }

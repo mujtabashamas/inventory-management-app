@@ -23,7 +23,8 @@ export const register = async (
   lastName,
   email,
   password,
-  invitation
+  invitation,
+  workspaceRole
 ) => {
   console.log("invitation", invitation);
   try {
@@ -33,6 +34,7 @@ export const register = async (
       email,
       password,
       invitation,
+      workspaceRole,
     });
 
     return response.data;
