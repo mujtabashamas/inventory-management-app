@@ -120,7 +120,10 @@ export default function UserManagementPage() {
     );
     if (!isConfirmed) return;
     try {
-      const res = await removeUserFromWorkspace(user?.workspace?.id, member.id);
+      const res = await removeUserFromWorkspace(
+        user?.workspaces[0]?.id,
+        member.id
+      );
       console.log("res", res);
       toast.success(`Removed ${member.firstName} ${member.lastName}`);
       await fetchMembers();

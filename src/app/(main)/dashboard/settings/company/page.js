@@ -8,11 +8,11 @@ import toast from "react-hot-toast";
 export default function WorkspaceSettingsPage() {
   const { user } = useUserStore();
   const [isSaving, setIsSaving] = useState(false);
-  const [currentWorkspace, setCurrentWorkspace] = useState(null)
+  const [currentWorkspace, setCurrentWorkspace] = useState(null);
 
   useEffect(() => {
-    if (user && user?.workspace) {
-      setCurrentWorkspace(user?.workspace)
+    if (user && user?.workspaces.length > 0) {
+      setCurrentWorkspace(user?.workspaces[0]);
     }
   }, [user]);
 
@@ -70,9 +70,12 @@ export default function WorkspaceSettingsPage() {
 
     setIsSaving(true);
     try {
-      console.log("Updating workspace with data:",  currentWorkspace);
+      console.log("Updating workspace with data:", currentWorkspace);
       console.log("Workspace ID:", currentWorkspace.id);
-      const result = await updateWorkspace(currentWorkspace.id, currentWorkspace);
+      const result = await updateWorkspace(
+        currentWorkspace.id,
+        currentWorkspace
+      );
       console.log("Update result:", result);
       toast.success("Company updated successfully!");
     } catch (error) {

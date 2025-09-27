@@ -54,4 +54,14 @@ export const deleteStoreroom = async (storeroomId) => {
   }
 };
 
-// Get all storerooms for a workspace (you might want to add this backend endpoint)
+export const getStoreroomLocations = async (storeroomId, params = {}) => {
+  try {
+    const response = await privateAxios.get(
+      `/storerooms/${storeroomId}/locations`,
+      { params } // 👈 send query params properly
+    );
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};

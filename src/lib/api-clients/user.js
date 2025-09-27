@@ -1,9 +1,9 @@
-import { privateAxios,publicAxios } from "../axios";
+import { privateAxios, publicAxios } from "../axios";
 
 // Get user profile
 export const getProfile = async () => {
   try {
-    const response = await privateAxios.get('/users/profile');
+    const response = await privateAxios.get("/users/profile");
     return response.data;
   } catch (error) {
     const errorMessage =
@@ -18,7 +18,7 @@ export const getProfile = async () => {
 export const updateProfile = async (profileData) => {
   try {
     // Since backend updateProfile is commented out, we'll call the auth endpoint for now
-    const response = await privateAxios.put('/users/profile', profileData);
+    const response = await privateAxios.put("/users/profile", profileData);
     return response.data;
   } catch (error) {
     const errorMessage =
@@ -32,7 +32,7 @@ export const updateProfile = async (profileData) => {
 // Change user password
 export const changePassword = async (currentPassword, newPassword) => {
   try {
-    const response = await privateAxios.post('/users/change-password', {
+    const response = await privateAxios.post("/users/change-password", {
       currentPassword,
       newPassword,
     });
@@ -42,6 +42,21 @@ export const changePassword = async (currentPassword, newPassword) => {
       error.response?.data?.error ||
       error.response?.data?.message ||
       "Failed to change password";
+    throw new Error(errorMessage);
+  }
+};
+
+export const getStoreroomLocations = async (storeroomId) => {
+  try {
+    const response = await privateAxios.get(
+      `/storerooms/${storeroomId}/locations`
+    );
+    return response.data;
+  } catch (error) {
+    const errorMessage =
+      error.response?.data?.error ||
+      error.response?.data?.message ||
+      "Failed to fetch storeroom locations";
     throw new Error(errorMessage);
   }
 };

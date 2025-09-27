@@ -149,3 +149,18 @@ export const getWorkspaceMembers = async (workspaceId) => {
     throw new Error(errorMessage);
   }
 };
+
+export const getWorkspaceStorerooms = async (workspaceId) => {
+  try {
+    const response = await privateAxios.get(
+      `/workspaces/${workspaceId}/storerooms`
+    );
+    return response.data;
+  } catch (error) {
+    const errorMessage =
+      error.response?.data?.error ||
+      error.response?.data?.message ||
+      "Failed to get workspace storerooms";
+    throw new Error(errorMessage);
+  }
+};
