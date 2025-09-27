@@ -122,7 +122,6 @@ const useUserStore = create(
       // New Onboarding Actions
       setOnboardingData: (data) => set({ onboardingData: data }),
       setOnboarded: () => set({ onboarded: true }),
-      setBonusPoints: (points) => set({ bonusPoints: points }),
 
       // Computed getters
       isLoggedIn: () => !!get().user && !!get().token,
@@ -136,7 +135,6 @@ const useUserStore = create(
         token: state.token,
         onboardingData: state.onboardingData,
         onboarded: state.onboarded,
-        bonusPoints: state.bonusPoints,
         isInitialized: state.isInitialized,
         isLoading: state.isLoading,
       }),

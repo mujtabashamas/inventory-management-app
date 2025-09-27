@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import useUserStore from "@/store/userStore";
 import {
-  getProfile,
   updateProfile,
   changePassword,
 } from "@/lib/api-clients/user";
@@ -15,7 +14,6 @@ export default function ProfilePage() {
   const { user, isInitialized, isLoading, initializeAuth } = useUserStore();
 
   // Profile state
-  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [editMode, setEditMode] = useState(false);
   const [updating, setUpdating] = useState(false);
@@ -40,52 +38,21 @@ export default function ProfilePage() {
     confirmPassword: "",
   });
 
-  // Initialize auth on mount
-  // useEffect(() => {
-  //   if (!isInitialized) {
-  //     initializeAuth();
-  //   }
-  // }, [isInitialized, initializeAuth]);
-
-  // Redirect if not logged in (only after initialization)
-  // useEffect(() => {
-  //   if (!isInitialized || isLoading) return; // Wait for initialization
-
-  //   if (!user) {
-  //     router.push("/login");
-  //   }
-  // }, [user, router, isInitialized, isLoading]);
-
   // Fetch profile data on mount
   useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        setLoading(true);
-        const response = await getProfile();
-        const profileData = response.data;
-
-        setProfile(profileData);
-        setProfileForm({
-          firstName: profileData.firstName || "",
-          lastName: profileData.lastName || "",
-          bio: profileData.bio || "",
-          phone: profileData.phone || "",
-          dateOfBirth: profileData.dateOfBirth
-            ? profileData.dateOfBirth.split("T")[0]
-            : "",
-          address: profileData.address || "",
-          isPublic: profileData.isPublic || false,
-        });
-      } catch (error) {
-        console.error("error.message", error.message);
-        toast.error(error.message || "Failed to load profile");
-      } finally {
-        setLoading(false);
-      }
-    };
-
     if (user) {
-      fetchProfile();
+     setProfileForm({
+        firstName: user.firstName || "",
+        lastName: user.lastName || "",
+        bio: user.bio || "",
+        phone: user.phone || "",
+        dateOfBirth: user.dateOfBirth
+          ? user.dateOfBirth.split("T")[0]
+          : "",
+        address: user.address || "",
+        isPublic: user.isPublic || false,
+      });
+      setLoading(false); 
     }
   }, [user]);
 
@@ -177,7 +144,7 @@ export default function ProfilePage() {
     );
   }
 
-  if (!user || !profile) {
+  if (!user) {
     return null;
   }
 
@@ -198,8 +165,8 @@ export default function ProfilePage() {
               </div>
               <div className="w-20 h-20 bg-gradient-to-br from-primary-blue to-teal-accent rounded-full flex items-center justify-center">
                 <span className="text-white font-bold text-2xl">
-                  {profile?.firstName?.charAt(0)}
-                  {profile?.lastName?.charAt(0)}
+                  {profileForm?.firstName?.charAt(0)}
+                  {profileForm?.lastName?.charAt(0)}
                 </span>
               </div>
             </div>
@@ -220,15 +187,15 @@ export default function ProfilePage() {
                     if (editMode) {
                       // Reset form when canceling
                       setProfileForm({
-                        firstName: profile.firstName || "",
-                        lastName: profile.lastName || "",
-                        bio: profile.bio || "",
-                        phone: profile.phone || "",
-                        dateOfBirth: profile.dateOfBirth
-                          ? profile.dateOfBirth.split("T")[0]
+                        firstName: profileForm.firstName || "",
+                        lastName: profileForm.lastName || "",
+                        bio: profileForm.bio || "",
+                        phone: profileForm.phone || "",
+                        dateOfBirth: profileForm.dateOfBirth
+                          ? profileForm.dateOfBirth.split("T")[0]
                           : "",
-                        address: profile.address || "",
-                        isPublic: profile.isPublic || false,
+                        address: profileForm.address || "",
+                        isPublic: profileForm.isPublic || false,
                       });
                     }
                   }}
@@ -382,7 +349,7 @@ export default function ProfilePage() {
                         First Name
                       </label>
                       <p className="text-charcoal">
-                        {profile.firstName || "Not provided"}
+                        {profileForm.firstName || "Not provided"}
                       </p>
                     </div>
                     <div>
@@ -390,7 +357,7 @@ export default function ProfilePage() {
                         Last Name
                       </label>
                       <p className="text-charcoal">
-                        {profile.lastName || "Not provided"}
+                        {profileForm.lastName || "Not provided"}
                       </p>
                     </div>
                   </div>
@@ -399,7 +366,7 @@ export default function ProfilePage() {
                     <label className="block text-sm font-medium text-secondary-gray mb-1">
                       Email
                     </label>
-                    <p className="text-charcoal">{profile.email}</p>
+                    <p className="text-charcoal">{profileForm.email}</p>
                   </div>
 
                   <div>
@@ -407,7 +374,7 @@ export default function ProfilePage() {
                       Bio
                     </label>
                     <p className="text-charcoal">
-                      {profile.bio || "No bio provided"}
+                      {profileForm.bio || "No bio provided"}
                     </p>
                   </div>
 
@@ -417,7 +384,7 @@ export default function ProfilePage() {
                         Phone
                       </label>
                       <p className="text-charcoal">
-                        {profile.phone || "Not provided"}
+                        {profileForm.phone || "Not provided"}
                       </p>
                     </div>
                     <div>
@@ -425,8 +392,8 @@ export default function ProfilePage() {
                         Date of Birth
                       </label>
                       <p className="text-charcoal">
-                        {profile.dateOfBirth
-                          ? new Date(profile.dateOfBirth).toLocaleDateString()
+                        {profileForm.dateOfBirth
+                          ? new Date(profileForm.dateOfBirth).toLocaleDateString()
                           : "Not provided"}
                       </p>
                     </div>
@@ -437,7 +404,7 @@ export default function ProfilePage() {
                       Address
                     </label>
                     <p className="text-charcoal">
-                      {profile.address || "Not provided"}
+                      {profileForm.address || "Not provided"}
                     </p>
                   </div>
                 </div>

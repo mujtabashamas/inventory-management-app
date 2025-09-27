@@ -68,13 +68,11 @@ export default function UserManagementPage() {
 
     setIsInviting(true);
     try {
-      console.log("selectedRole", selectedRole);
       const res = await addUserToWorkspace(
         user?.workspaces[0].id,
         validEmails,
         selectedRole
       );
-      console.log("res", res);
 
       toast.success(`Invitations sent to ${validEmails.length} user(s)`);
       setShowInviteModal(false);
@@ -122,10 +120,7 @@ export default function UserManagementPage() {
     );
     if (!isConfirmed) return;
     try {
-      const res = await removeUserFromWorkspace(
-        user?.workspaces[0].id,
-        member.id
-      );
+      const res = await removeUserFromWorkspace(user?.workspace?.id, member.id);
       console.log("res", res);
       toast.success(`Removed ${member.firstName} ${member.lastName}`);
       await fetchMembers();

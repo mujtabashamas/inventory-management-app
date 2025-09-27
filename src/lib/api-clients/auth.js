@@ -26,8 +26,8 @@ export const register = async (
   invitation,
   workspaceRole
 ) => {
-  console.log("invitation", invitation);
   try {
+    console.log("publicacios", publicAxios);
     const response = await publicAxios.post("/auth/register", {
       firstName,
       lastName,

@@ -260,15 +260,54 @@ export default function DashboardLayout({ children }) {
                 )}
               </Link>
 
+              <Link
+                href="/dashboard/store"
+                className={`group flex items-center rounded-xl font-medium transition-all duration-200 relative overflow-hidden
+    ${sidebarCollapsed ? "justify-center p-3" : "space-x-3 px-4 py-3"}
+    ${
+      isActive("/dashboard/store")
+        ? "text-white bg-gradient-to-r from-teal-accent/30 to-safety-yellow/20 shadow-lg border border-teal-accent/30"
+        : "text-white/80 hover:text-white hover:bg-white/10 hover:shadow-lg hover:border hover:border-white/20"
+    }
+  `}
+              >
+                <div
+                  className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
+                    isActive("/dashboard/store")
+                      ? "bg-teal-accent/20"
+                      : "group-hover:bg-white/10"
+                  }`}
+                >
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                    />
+                  </svg>
+                </div>
+                {!sidebarCollapsed && (
+                  <span className="truncate flex-1">Store</span>
+                )}
+                {!sidebarCollapsed && isActive("/dashboard/store") && (
+                  <div className="w-2 h-2 bg-teal-accent rounded-full"></div>
+                )}
+              </Link>
+
               {/* Settings Section with Dropdown */}
-              {user.userType === "owner" ||
-                (user.userType === "admin" && (
-                  <div className="relative">
-                    <button
-                      onClick={() =>
-                        setSettingsDropdownOpen(!settingsDropdownOpen)
-                      }
-                      className={`group w-full flex items-center rounded-xl font-medium transition-all duration-200 relative overflow-hidden
+              {user && user.userType === "owner" && (
+                <div className="relative">
+                  <button
+                    onClick={() =>
+                      setSettingsDropdownOpen(!settingsDropdownOpen)
+                    }
+                    className={`group w-full flex items-center rounded-xl font-medium transition-all duration-200 relative overflow-hidden
     ${sidebarCollapsed ? "justify-center p-3" : "justify-between px-4 py-3"}
     ${
       isSettingsActive()
@@ -276,96 +315,96 @@ export default function DashboardLayout({ children }) {
         : "text-white/80 hover:text-white hover:bg-white/10 hover:shadow-lg hover:border hover:border-white/20"
     }
   `}
+                  >
+                    <div
+                      className={`flex items-center ${
+                        sidebarCollapsed ? "" : "space-x-3"
+                      }`}
                     >
                       <div
-                        className={`flex items-center ${
-                          sidebarCollapsed ? "" : "space-x-3"
+                        className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
+                          isSettingsActive()
+                            ? "bg-teal-accent/20"
+                            : "group-hover:bg-white/10"
                         }`}
                       >
-                        <div
-                          className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
-                            isSettingsActive()
-                              ? "bg-teal-accent/20"
-                              : "group-hover:bg-white/10"
-                          }`}
+                        <svg
+                          className="w-5 h-5"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
                         >
-                          <svg
-                            className="w-5 h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                            />
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                            />
-                          </svg>
-                        </div>
-                        {!sidebarCollapsed && (
-                          <span className="truncate flex-1">Settings</span>
-                        )}
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                          />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
+                        </svg>
                       </div>
                       {!sidebarCollapsed && (
-                        <div className="flex items-center space-x-2">
-                          {isSettingsActive() && (
-                            <div className="w-2 h-2 bg-teal-accent rounded-full"></div>
-                          )}
-                          <svg
-                            className={`w-4 h-4 transition-transform ${
-                              settingsDropdownOpen ? "rotate-180" : ""
-                            }`}
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M19 9l-7 7-7-7"
-                            />
-                          </svg>
-                        </div>
+                        <span className="truncate flex-1">Settings</span>
                       )}
-                    </button>
-
-                    {/* Dropdown Menu */}
-                    {settingsDropdownOpen && !sidebarCollapsed && (
-                      <div className="mt-2 ml-8 space-y-1">
-                        <Link
-                          href="/dashboard/settings/company"
-                          className={
-                            `block px-3 py-2 rounded-lg text-sm transition-colors ` +
-                            (isActive("/dashboard/settings/company")
-                              ? "text-white bg-teal-accent/20 font-medium"
-                              : "text-white/70 hover:text-white hover:bg-primary-blue/20")
-                          }
+                    </div>
+                    {!sidebarCollapsed && (
+                      <div className="flex items-center space-x-2">
+                        {isSettingsActive() && (
+                          <div className="w-2 h-2 bg-teal-accent rounded-full"></div>
+                        )}
+                        <svg
+                          className={`w-4 h-4 transition-transform ${
+                            settingsDropdownOpen ? "rotate-180" : ""
+                          }`}
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
                         >
-                          Company
-                        </Link>
-                        <Link
-                          href="/dashboard/settings/users"
-                          className={
-                            `block px-3 py-2 rounded-lg text-sm transition-colors ` +
-                            (isActive("/dashboard/settings/users")
-                              ? "text-white bg-teal-accent/20 font-medium"
-                              : "text-white/70 hover:text-white hover:bg-primary-blue/20")
-                          }
-                        >
-                          Users
-                        </Link>
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M19 9l-7 7-7-7"
+                          />
+                        </svg>
                       </div>
                     )}
-                  </div>
-                ))}
+                  </button>
+
+                  {/* Dropdown Menu */}
+                  {settingsDropdownOpen && !sidebarCollapsed && (
+                    <div className="mt-2 ml-8 space-y-1">
+                      <Link
+                        href="/dashboard/settings/company"
+                        className={
+                          `block px-3 py-2 rounded-lg text-sm transition-colors ` +
+                          (isActive("/dashboard/settings/company")
+                            ? "text-white bg-teal-accent/20 font-medium"
+                            : "text-white/70 hover:text-white hover:bg-primary-blue/20")
+                        }
+                      >
+                        Company
+                      </Link>
+                      <Link
+                        href="/dashboard/settings/users"
+                        className={
+                          `block px-3 py-2 rounded-lg text-sm transition-colors ` +
+                          (isActive("/dashboard/settings/users")
+                            ? "text-white bg-teal-accent/20 font-medium"
+                            : "text-white/70 hover:text-white hover:bg-primary-blue/20")
+                        }
+                      >
+                        Users
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Divider */}

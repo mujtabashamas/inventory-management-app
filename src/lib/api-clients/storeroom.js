@@ -1,56 +1,57 @@
-import { privateAxios, publicAxios } from "../axios";
+import { privateAxios } from "../axios";
 
-export const createStoreroom = async (name, workspaceId) => {
+// Create a new storeroom
+export const createStoreroom = async (storeroomData) => {
   try {
-    const response = await privateAxios.post("/storerooms", {
-      name,
-      workspaceId,
-    });
+    const response = await privateAxios.post("/storerooms", storeroomData);
     return response.data;
   } catch (error) {
-    const errorMessage =
-      error.response?.data?.error ||
-      error.response?.data?.message ||
-      "Failed to create storeroom";
-    throw new Error(errorMessage);
+    throw error.response?.data || error.message;
   }
 };
 
-export const getStoreroomById = async (id) => {
+// Get user's stormerooms
+export const getUserStorerooms = async (params = {}) => {
   try {
-    const response = await privateAxios.get(`/storerooms/${id}`);
+    const response = await privateAxios.get("/storerooms", { params });
     return response.data;
   } catch (error) {
-    const errorMessage =
-      error.response?.data?.error ||
-      error.response?.data?.message ||
-      "Failed to get storerooms";
-    throw new Error(errorMessage);
+    throw error.response?.data || error.message;
   }
 };
 
-export const updateStoreroom = async (id, body) => {
+// Get storeroom by ID
+export const getStoreroomById = async (storeroomId) => {
   try {
-    const response = await privateAxios.put(`/storerooms/${id}`, body);
+    const response = await privateAxios.get(`/storerooms/${storeroomId}`);
     return response.data;
   } catch (error) {
-    const errorMessage =
-      error.response?.data?.error ||
-      error.response?.data?.message ||
-      "Failed to update storeroom";
-    throw new Error(errorMessage);
+    throw error.response?.data || error.message;
   }
 };
 
-export const deleteStoreroom = async (id) => {
+// Update storeroom
+export const updateStoreroom = async (storeroomId, updateData) => {
   try {
-    const response = await privateAxios.delete(`/storerooms/${id}`);
+    console.log("STOREID", storeroomId, updateData);
+    const response = await privateAxios.put(
+      `/storerooms/${storeroomId}`,
+      updateData
+    );
     return response.data;
   } catch (error) {
-    const errorMessage =
-      error.response?.data?.error ||
-      error.response?.data?.message ||
-      "Failed to delete storeroom";
-    throw new Error(errorMessage);
+    throw error.response?.data || error.message;
   }
 };
+
+// Delete storeroom
+export const deleteStoreroom = async (storeroomId) => {
+  try {
+    const response = await privateAxios.delete(`/storerooms/${storeroomId}`);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+// Get all storerooms for a workspace (you might want to add this backend endpoint)
