@@ -13,6 +13,30 @@ export const createItem = async (locationId, itemData) => {
   }
 };
 
+export const createItemFromScraper = async (url, locationId) => {
+  try {
+    const response = await privateAxios.post(`/items/scrape`, {
+      url,
+      locationId,
+    });
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const createItemFromAI = async (description, locationId) => {
+  try {
+    const response = await privateAxios.post(`/items/generate`, {
+      description,
+      locationId,
+    });
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
 // Update item
 export const updateItem = async (itemId, itemData) => {
   try {

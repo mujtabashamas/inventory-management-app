@@ -8,7 +8,19 @@ import {
   getItemsByLocationId,
 } from "@/lib/api-clients/location";
 import { createItem, updateItem, deleteItem } from "@/lib/api-clients/items";
-import { FaSearch, FaPlus, FaEdit, FaTrash } from "react-icons/fa";
+import {
+  FaSearch,
+  FaPlus,
+  FaEdit,
+  FaTrash,
+  FaGamepad,
+  FaCube,
+  FaCoins,
+} from "react-icons/fa";
+import {
+  createItemFromScraper,
+  createItemFromAI,
+} from "@/lib/api-clients/items";
 
 export default function LocationItemsPage() {
   const { id: locationId } = useParams();
@@ -22,6 +34,8 @@ export default function LocationItemsPage() {
 
   // CRUD modal state
   const [showAddModal, setShowAddModal] = useState(false);
+  const [activeTab, setActiveTab] = useState("manual"); // "manual" | "scraper" | "ai"
+
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [formData, setFormData] = useState({
@@ -34,11 +48,12 @@ export default function LocationItemsPage() {
     price: "",
     currency: "",
     image: "",
+    url: "",
+    descriptionPrompt: "",
   });
 
   const fetchData = async () => {
     try {
-      console.log("locationId", locationId);
       setLoading(true);
       const [locRes, itemsRes] = await Promise.all([
         getLocationById(locationId),
@@ -50,8 +65,6 @@ export default function LocationItemsPage() {
           brand: brandFilter,
         }),
       ]);
-      console.log("locRes", locRes);
-      console.log("itemsRes", itemsRes);
       if (locRes?.data) setLocation(locRes.data);
       if (itemsRes?.data?.items) setItems(itemsRes.data.items);
     } catch (err) {
@@ -143,10 +156,12 @@ export default function LocationItemsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-page">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-primary-blue border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-charcoal font-medium">Loading...</p>
+          <p className="font-bold text-xl text-charcoal">
+            Loading Inventory...
+          </p>
         </div>
       </div>
     );
@@ -154,414 +169,818 @@ export default function LocationItemsPage() {
 
   if (!location) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-page">
-        <p className="text-red-500 font-semibold">Location not found</p>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+        <p className="text-red-600 font-semibold text-lg">Location not found</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-page relative">
-      {/* Decorative BG */}
-      <div className="absolute inset-0 bg-gradient-to-br from-primary-blue/5 via-teal-accent/5 to-safety-yellow/10 pointer-events-none"></div>
+    <div
+      className="min-h-screen relative bg-cover bg-center"
+      style={{
+        backgroundImage: location.image
+          ? `url(${location.image})`
+          : "linear-gradient(to bottom right, #eff6ff, #ffffff, #e0e7ff)",
+      }}
+    >
+      <div className="absolute inset-0 bg-white/70 backdrop-blur-sm z-0"></div>
+      <div className="relative z-10">
+        {/* Gaming UI Elements */}
+        <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary-blue via-teal-accent to-safety-yellow"></div>
+        {/* Header Section */}
+        <div className="relative pt-8 px-6">
+          <div className="max-w-7xl mx-auto">
+            {/* Location Header Card */}
+            <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 mb-8 relative overflow-hidden">
+              {/* Background Pattern */}
+              <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-l from-primary-blue/5 to-transparent rounded-full -translate-y-32 translate-x-32"></div>
 
-      {/* Banner */}
-      <div className="relative h-64 rounded-3xl overflow-hidden shadow-xl m-6">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url(${location.image || "/location-bg.jpg"})`,
-          }}
-        ></div>
-        <div className="absolute inset-0 bg-black/50"></div>
-        <div className="relative h-full flex items-end p-8">
-          <div className="text-white">
-            <h1 className="text-3xl font-bold">{location.name}</h1>
-            <p className="text-white/80">
-              {location.description || "No description"}
-            </p>
-            <div className="flex gap-4 mt-3">
-              <span className="px-3 py-1 bg-white/20 rounded-full text-sm">
-                {items.length} Items
-              </span>
-              <span className="px-3 py-1 bg-white/20 rounded-full text-sm capitalize">
-                {location.type}
-              </span>
+              <div className="relative z-10">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-6">
+                    <div className="p-4 bg-primary-blue rounded-2xl shadow-lg">
+                      <FaGamepad className="text-3xl text-white" />
+                    </div>
+                    <div>
+                      <h1 className="text-4xl font-bold text-charcoal mb-2">
+                        {location.name}
+                      </h1>
+                      <p className="text-secondary-gray text-lg">
+                        {location.description || "Your gaming inventory hub"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center space-x-4">
+                    <div className="text-center bg-light-gray rounded-xl px-6 py-3">
+                      <div className="text-2xl font-bold text-primary-blue">
+                        {items.length}
+                      </div>
+                      <div className="text-sm text-secondary-gray">Items</div>
+                    </div>
+                    <div className="text-center bg-light-gray rounded-xl px-6 py-3">
+                      <div className="text-2xl font-bold text-teal-accent">
+                        {items.reduce(
+                          (total, item) =>
+                            total + (parseInt(item.quantity) || 0),
+                          0
+                        )}
+                      </div>
+                      <div className="text-sm text-secondary-gray">
+                        Total Stock
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </div>
 
-      {/* Controls */}
-      <div className="bg-white rounded-2xl shadow-lg p-6 mx-6 mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="relative flex-1">
-          <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Search items..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:outline-none"
-          />
-        </div>
-        <select
-          value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
-          className="px-4 py-3 border border-gray-200 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:outline-none"
-        >
-          <option value="">All Categories</option>
-          <option value="electronics">Electronics</option>
-          <option value="consumables">Consumables</option>
-        </select>
-        <select
-          value={brandFilter}
-          onChange={(e) => setBrandFilter(e.target.value)}
-          className="px-4 py-3 border border-gray-200 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:outline-none"
-        >
-          <option value="">All Brands</option>
-          <option value="brandA">Brand A</option>
-          <option value="brandB">Brand B</option>
-        </select>
-        <button
-          onClick={() => {
-            setFormData({
-              name: "",
-              description: "",
-              category: "",
-              brand: "",
-              quantity: "",
-              unit: "",
-              price: "",
-              currency: "",
-              image: "",
-            });
-            setShowAddModal(true);
-          }}
-          className="flex items-center gap-2 px-5 py-3 bg-primary-blue text-white font-semibold rounded-xl hover:bg-secondary-blue transition focus:outline-none"
-        >
-          <FaPlus /> Add Item
-        </button>
-      </div>
-
-      {/* Items Grid */}
-      <div className="px-6 pb-12">
-        {items.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition overflow-hidden flex flex-col border border-gray-200"
-              >
-                <div className="h-40 bg-gray-100 flex items-center justify-center overflow-hidden">
-                  {item.image ? (
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="w-full h-full object-cover"
+            {/* Controls Bar */}
+            <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 mb-8">
+              <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
+                {/* Search Bar */}
+                <div className="flex-1 w-full lg:w-auto">
+                  <div className="relative">
+                    <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary-gray" />
+                    <input
+                      type="text"
+                      placeholder="Search items..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="w-full pl-12 pr-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal placeholder-secondary-gray focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-all"
                     />
-                  ) : (
-                    <span className="text-gray-400 text-3xl">📦</span>
-                  )}
-                </div>
-                <div className="p-6 flex-1 flex flex-col">
-                  <h3 className="text-lg font-bold text-charcoal mb-1">
-                    {item.name}
-                  </h3>
-                  <p className="text-sm text-gray-600 line-clamp-2 mb-3">
-                    {item.description || "No description"}
-                  </p>
-                  <div className="flex flex-wrap gap-2 text-xs mb-3">
-                    {item.category && (
-                      <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full">
-                        {item.category}
-                      </span>
-                    )}
-                    {item.brand && (
-                      <span className="px-2 py-1 bg-green-100 text-green-800 rounded-full">
-                        {item.brand}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-auto flex justify-between items-center">
-                    <span className="text-sm font-medium text-gray-700">
-                      {item.quantity} {item.unit}
-                    </span>
-                    <span className="text-sm font-bold text-gray-900">
-                      {item.price} {item.currency}
-                    </span>
                   </div>
                 </div>
-                <div className="border-t bg-gray-50 p-3 flex justify-between text-sm">
-                  <button className="text-blue-600 hover:underline focus:outline-none">
-                    View
-                  </button>
+
+                {/* Filters */}
+                <div className="flex flex-wrap gap-4">
+                  <select
+                    value={categoryFilter}
+                    onChange={(e) => setCategoryFilter(e.target.value)}
+                    className="px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-all"
+                  >
+                    <option value="">All Categories</option>
+                    <option value="electronics">⚡ Electronics</option>
+                    <option value="consumables">🍫 Consumables</option>
+                    <option value="weapons">⚔️ Weapons</option>
+                    <option value="armor">🛡️ Armor</option>
+                    <option value="potions">🧪 Potions</option>
+                  </select>
+
+                  <select
+                    value={brandFilter}
+                    onChange={(e) => setBrandFilter(e.target.value)}
+                    className="px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-all"
+                  >
+                    <option value="">All Brands</option>
+                    <option value="brandA">🛠️ Epic Gear</option>
+                    <option value="brandB">🚀 Legendary Items</option>
+                    <option value="brandC">🌟 Mythical Crafts</option>
+                  </select>
+
                   <button
-                    className="text-yellow-600 hover:underline focus:outline-none"
                     onClick={() => {
-                      setEditingItem(item);
-                      setFormData(item);
-                      setShowEditModal(true);
+                      setFormData({
+                        name: "",
+                        description: "",
+                        category: "",
+                        brand: "",
+                        quantity: "",
+                        unit: "",
+                        price: "",
+                        currency: "",
+                        image: "",
+                      });
+                      setShowAddModal(true);
                     }}
+                    className="flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
                   >
-                    <FaEdit className="inline mr-1" /> Edit
-                  </button>
-                  <button
-                    className="text-red-600 hover:underline focus:outline-none"
-                    onClick={() => handleDeleteItem(item.id)}
-                  >
-                    <FaTrash className="inline mr-1" /> Delete
+                    <FaPlus className="text-lg" />
+                    <span>Add Item</span>
                   </button>
                 </div>
               </div>
-            ))}
+            </div>
           </div>
-        ) : (
-          <div className="bg-white shadow rounded-2xl p-10 text-center">
-            <p className="text-gray-600">No items found in this location</p>
+        </div>
+        {/* Items Grid */}
+        <div className="px-6 pb-12">
+          <div className="max-w-7xl mx-auto">
+            {items.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {items.map((item, index) => (
+                  <div
+                    key={item.id}
+                    className="group bg-white rounded-2xl shadow-lg border border-gray-200 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden"
+                  >
+                    {/* Item Image/Icon */}
+                    <div className="relative h-48 bg-gradient-to-br from-light-gray to-gray-100 flex items-center justify-center overflow-hidden">
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="text-6xl">
+                          {item.category === "electronics" && "⚡"}
+                          {item.category === "consumables" && "🍫"}
+                          {item.category === "weapons" && "⚔️"}
+                          {item.category === "armor" && "🛡️"}
+                          {item.category === "potions" && "🧪"}
+                          {!item.category && "🎮"}
+                        </div>
+                      )}
+
+                      {/* Rarity Border Effect */}
+                      <div className="absolute inset-0 border-2 border-transparent group-hover:border-primary-blue/20 rounded-2xl transition-colors"></div>
+
+                      {/* Quick Actions Overlay */}
+                      <div className="absolute top-3 right-3 flex space-x-2">
+                        <button
+                          onClick={() => {
+                            setEditingItem(item);
+                            setFormData(item);
+                            setShowEditModal(true);
+                          }}
+                          className="p-2 rounded-lg bg-primary-blue text-white hover:text-primary-blue hover:bg-white border border-primary-blue transition-colors"
+                        >
+                          <FaEdit className="text-sm" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteItem(item.id)}
+                          className="p-2 rounded-lg bg-red-500 text-white hover:text-red-500 hover:bg-white border border-red-500 transition-colors"
+                        >
+                          <FaTrash className="text-sm" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Item Info */}
+                    <div className="p-6">
+                      <div className="mb-4">
+                        <h3 className="text-xl font-bold text-charcoal mb-2 line-clamp-1">
+                          {item.name}
+                        </h3>
+                        <p className="text-secondary-gray text-sm line-clamp-2">
+                          {item.description || "No description available"}
+                        </p>
+                      </div>
+
+                      {/* Tags */}
+                      <div className="flex flex-wrap gap-2 mb-4">
+                        {item.category && (
+                          <span className="px-3 py-1 bg-primary-blue/10 text-primary-blue text-xs font-medium rounded-full border border-primary-blue/20">
+                            {item.category}
+                          </span>
+                        )}
+                        {item.brand && (
+                          <span className="px-3 py-1 bg-teal-accent/10 text-teal-accent text-xs font-medium rounded-full border border-teal-accent/20">
+                            {item.brand}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Stats */}
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-4">
+                          <div className="flex items-center space-x-1 text-charcoal">
+                            <FaCube className="text-primary-blue" />
+                            <span className="font-bold">{item.quantity}</span>
+                            <span className="text-secondary-gray text-sm">
+                              {item.unit}
+                            </span>
+                          </div>
+
+                          {item.price && (
+                            <div className="flex items-center space-x-1 text-charcoal">
+                              <FaCoins className="text-safety-yellow" />
+                              <span className="font-bold">{item.price}</span>
+                              <span className="text-secondary-gray text-sm">
+                                {item.currency}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        <button className="px-4 py-2 bg-light-gray text-charcoal rounded-lg bhover:g-primary-blue hover:text-white transition-colors text-sm font-medium">
+                          View
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-16 text-center">
+                <div className="w-24 h-24 bg-light-gray rounded-full flex items-center justify-center mx-auto mb-6">
+                  <FaGamepad className="text-4xl text-secondary-gray" />
+                </div>
+                <h3 className="text-2xl font-bold text-charcoal mb-3">
+                  No Items Found
+                </h3>
+                <p className="text-secondary-gray mb-6 max-w-md mx-auto">
+                  This location is empty. Start by adding your first item to
+                  build your inventory!
+                </p>
+                <button
+                  onClick={() => setShowAddModal(true)}
+                  className="px-8 py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
+                >
+                  Add Your First Item
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+        {/* Add Item Modal */}
+        {showAddModal && (
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+              <div className="p-6">
+                {/* Header */}
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-2xl font-bold text-charcoal">
+                    Add New Item
+                  </h2>
+                  <button
+                    onClick={() => setShowAddModal(false)}
+                    className="text-secondary-gray hover:text-charcoal transition-colors"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                {/* Tabs */}
+                <div className="flex border-b mb-6">
+                  {["manual", "scraper", "ai"].map((tab) => (
+                    <button
+                      key={tab}
+                      onClick={() => setActiveTab(tab)}
+                      className={`flex-1 py-2 text-center font-medium capitalize ${
+                        activeTab === tab
+                          ? "border-b-2 border-primary-blue text-primary-blue"
+                          : "text-secondary-gray hover:text-charcoal"
+                      }`}
+                    >
+                      {tab}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Manual Form (Existing) */}
+                {activeTab === "manual" && (
+                  <form onSubmit={handleAddItem} className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-charcoal mb-2">
+                        Item Name *
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.name}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            name: e.target.value,
+                          }))
+                        }
+                        className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                        placeholder="Enter item name"
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-charcoal mb-2">
+                        Description
+                      </label>
+                      <textarea
+                        value={formData.description}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            description: e.target.value,
+                          }))
+                        }
+                        className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                        placeholder="Enter item description"
+                        rows={3}
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium text-charcoal mb-2">
+                          Category
+                        </label>
+                        <select
+                          value={formData.category}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              category: e.target.value,
+                            }))
+                          }
+                          className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                        >
+                          <option value="">Select Category</option>
+                          <option value="electronics">⚡ Electronics</option>
+                          <option value="consumables">🍫 Consumables</option>
+                          <option value="weapons">⚔️ Weapons</option>
+                          <option value="armor">🛡️ Armor</option>
+                          <option value="potions">🧪 Potions</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-charcoal mb-2">
+                          Brand
+                        </label>
+                        <select
+                          value={formData.brand}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              brand: e.target.value,
+                            }))
+                          }
+                          className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                        >
+                          <option value="">Select Brand</option>
+                          <option value="brandA">🛠️ Epic Gear</option>
+                          <option value="brandB">🚀 Legendary Items</option>
+                          <option value="brandC">🌟 Mythical Crafts</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium text-charcoal mb-2">
+                          Quantity
+                        </label>
+                        <input
+                          type="number"
+                          value={formData.quantity}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              quantity: e.target.value,
+                            }))
+                          }
+                          className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                          placeholder="0"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-charcoal mb-2">
+                          Unit
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.unit}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              unit: e.target.value,
+                            }))
+                          }
+                          className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                          placeholder="pcs, kg, etc."
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium text-charcoal mb-2">
+                          Price
+                        </label>
+                        <input
+                          type="number"
+                          value={formData.price}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              price: e.target.value,
+                            }))
+                          }
+                          className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                          placeholder="0.00"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-charcoal mb-2">
+                          Currency
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.currency}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              currency: e.target.value,
+                            }))
+                          }
+                          className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                          placeholder="USD, EUR, etc."
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-charcoal mb-2">
+                        Item Image
+                      </label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageUpload}
+                        className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary-blue file:text-white hover:file:bg-secondary-blue"
+                      />
+                    </div>
+
+                    <div className="flex space-x-3 pt-6">
+                      <button
+                        type="button"
+                        onClick={() => setShowAddModal(false)}
+                        className="flex-1 px-4 py-3 bg-light-gray text-charcoal rounded-xl hover:bg-gray-200 transition-colors font-medium"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        className="flex-1 px-4 py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white rounded-xl hover:shadow-lg transition-all font-medium"
+                      >
+                        Add Item
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {/* Scraper Form */}
+                {activeTab === "scraper" && (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      try {
+                        const res = await createItemFromScraper(
+                          formData.url,
+                          locationId
+                        );
+                        toast.success("Item scraped successfully!");
+                        setShowAddModal(false);
+                        fetchData();
+                      } catch (err) {
+                        console.error(err);
+                        toast.error("Scraping failed");
+                      }
+                    }}
+                    className="space-y-4"
+                  >
+                    <div>
+                      <label className="block text-sm font-medium text-charcoal mb-2">
+                        Product URL *
+                      </label>
+                      <input
+                        type="url"
+                        value={formData.url || ""}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            url: e.target.value,
+                          }))
+                        }
+                        className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal"
+                        placeholder="Enter product page URL"
+                        required
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="w-full py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white font-bold rounded-xl"
+                    >
+                      Scrape Item
+                    </button>
+                  </form>
+                )}
+
+                {/* AI Generate Form */}
+                {activeTab === "ai" && (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      try {
+                        const res = await createItemFromAI(
+                          formData.descriptionPrompt,
+                          locationId
+                        );
+                        toast.success("Item generated by AI!");
+                        setShowAddModal(false);
+                        fetchData();
+                      } catch (err) {
+                        console.error(err);
+                        toast.error("AI generation failed");
+                      }
+                    }}
+                    className="space-y-4"
+                  >
+                    <div>
+                      <label className="block text-sm font-medium text-charcoal mb-2">
+                        Item Description *
+                      </label>
+                      <textarea
+                        value={formData.descriptionPrompt || ""}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            descriptionPrompt: e.target.value,
+                          }))
+                        }
+                        className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal"
+                        placeholder="Describe the item you want AI to generate..."
+                        rows={4}
+                        required
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="w-full py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white font-bold rounded-xl"
+                    >
+                      Generate Item
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
           </div>
         )}
-      </div>
 
-      {/* Add Item Modal */}
-      {showAddModal && (
-        <ItemModal
-          title="Add Item"
-          formData={formData}
-          setFormData={setFormData}
-          onClose={() => setShowAddModal(false)}
-          onSubmit={handleAddItem}
-          handleImageUpload={handleImageUpload}
-        />
-      )}
+        {/* Edit Item Modal */}
+        {showEditModal && editingItem && (
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-2xl font-bold text-charcoal">
+                    Edit Item
+                  </h2>
+                  <button
+                    onClick={() => {
+                      setShowEditModal(false);
+                      setEditingItem(null);
+                    }}
+                    className="text-secondary-gray hover:text-charcoal transition-colors"
+                  >
+                    <svg
+                      className="w-6 h-6"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M6 18L18 6M6 6l12 12"
+                      />
+                    </svg>
+                  </button>
+                </div>
 
-      {/* Edit Item Modal */}
-      {showEditModal && editingItem && (
-        <ItemModal
-          title="Edit Item"
-          formData={formData}
-          setFormData={setFormData}
-          onClose={() => {
-            setShowEditModal(false);
-            setEditingItem(null);
-          }}
-          onSubmit={handleEditItem}
-          handleImageUpload={handleImageUpload}
-        />
-      )}
-    </div>
-  );
-}
+                <form onSubmit={handleEditItem} className="space-y-4">
+                  {/* Same form structure as Add Modal, but with editingItem data */}
+                  <div>
+                    <label className="block text-sm font-medium text-charcoal mb-2">
+                      Item Name *
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          name: e.target.value,
+                        }))
+                      }
+                      className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                      required
+                    />
+                  </div>
 
-function ItemModal({
-  title,
-  formData,
-  setFormData,
-  onClose,
-  onSubmit,
-  handleImageUpload,
-}) {
-  const [activeTab, setActiveTab] = useState("manual"); // manual | scrape | ai
-  const [scrapeUrl, setScrapeUrl] = useState("");
-  const [aiPrompt, setAiPrompt] = useState("");
+                  <div>
+                    <label className="block text-sm font-medium text-charcoal mb-2">
+                      Description
+                    </label>
+                    <textarea
+                      value={formData.description}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          description: e.target.value,
+                        }))
+                      }
+                      className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                      rows={3}
+                    />
+                  </div>
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (activeTab === "manual") {
-      await onSubmit(e, "manual", formData);
-    } else if (activeTab === "scrape") {
-      await onSubmit(e, "scrape", { url: scrapeUrl });
-    } else if (activeTab === "ai") {
-      await onSubmit(e, "ai", { prompt: aiPrompt });
-    }
-  };
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-charcoal mb-2">
+                        Category
+                      </label>
+                      <select
+                        value={formData.category}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            category: e.target.value,
+                          }))
+                        }
+                        className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                      >
+                        <option value="">Select Category</option>
+                        <option value="electronics">⚡ Electronics</option>
+                        <option value="consumables">🍫 Consumables</option>
+                        <option value="weapons">⚔️ Weapons</option>
+                        <option value="armor">🛡️ Armor</option>
+                        <option value="potions">🧪 Potions</option>
+                      </select>
+                    </div>
 
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-charcoal">{title}</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 focus:outline-none"
-          >
-            ✕
-          </button>
-        </div>
+                    <div>
+                      <label className="block text-sm font-medium text-charcoal mb-2">
+                        Brand
+                      </label>
+                      <select
+                        value={formData.brand}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            brand: e.target.value,
+                          }))
+                        }
+                        className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                      >
+                        <option value="">Select Brand</option>
+                        <option value="brandA">🛠️ Epic Gear</option>
+                        <option value="brandB">🚀 Legendary Items</option>
+                        <option value="brandC">🌟 Mythical Crafts</option>
+                      </select>
+                    </div>
+                  </div>
 
-        {/* Tabs */}
-        <div className="flex border-b border-gray-200 mb-6">
-          {["manual", "scrape", "ai"].map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2 text-sm font-medium capitalize border-b-2 ${
-                activeTab === tab
-                  ? "border-primary-blue text-primary-blue"
-                  : "border-transparent text-gray-500 hover:text-charcoal"
-              }`}
-            >
-              {tab === "manual"
-                ? "Manual Entry"
-                : tab === "scrape"
-                ? "Scrape from Link"
-                : "AI Generate"}
-            </button>
-          ))}
-        </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-charcoal mb-2">
+                        Quantity
+                      </label>
+                      <input
+                        type="number"
+                        value={formData.quantity}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            quantity: e.target.value,
+                          }))
+                        }
+                        className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                      />
+                    </div>
 
-        {/* Content */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {activeTab === "manual" && (
-            <>
-              <input
-                type="text"
-                placeholder="Item name"
-                value={formData.name}
-                onChange={(e) =>
-                  setFormData((p) => ({ ...p, name: e.target.value }))
-                }
-                required
-                className="w-full px-4 py-3 border rounded-lg text-charcoal focus:ring-2 focus:ring-primary-blue focus:outline-none"
-              />
-              <textarea
-                placeholder="Description"
-                value={formData.description}
-                onChange={(e) =>
-                  setFormData((p) => ({ ...p, description: e.target.value }))
-                }
-                className="w-full px-4 py-3 border rounded-lg text-charcoal focus:ring-2 focus:ring-primary-blue focus:outline-none"
-              />
-              <div className="grid grid-cols-2 gap-4">
-                <input
-                  type="text"
-                  placeholder="Category"
-                  value={formData.category}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, category: e.target.value }))
-                  }
-                  className="w-full px-4 py-3 border rounded-lg text-charcoal focus:outline-none"
-                />
-                <input
-                  type="text"
-                  placeholder="Brand"
-                  value={formData.brand}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, brand: e.target.value }))
-                  }
-                  className="w-full px-4 py-3 border rounded-lg text-charcoal focus:outline-none"
-                />
+                    <div>
+                      <label className="block text-sm font-medium text-charcoal mb-2">
+                        Unit
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.unit}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            unit: e.target.value,
+                          }))
+                        }
+                        className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-charcoal mb-2">
+                        Price
+                      </label>
+                      <input
+                        type="number"
+                        value={formData.price}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            price: e.target.value,
+                          }))
+                        }
+                        className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-charcoal mb-2">
+                        Currency
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.currency}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            currency: e.target.value,
+                          }))
+                        }
+                        className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-charcoal mb-2">
+                      Item Image
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary-blue file:text-white hover:file:bg-secondary-blue"
+                    />
+                  </div>
+
+                  <div className="flex space-x-3 pt-6">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowEditModal(false);
+                        setEditingItem(null);
+                      }}
+                      className="flex-1 px-4 py-3 bg-light-gray text-charcoal rounded-xl hover:bg-gray-200 transition-colors font-medium"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="flex-1 px-4 py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white rounded-xl hover:shadow-lg transition-all font-medium"
+                    >
+                      Update Item
+                    </button>
+                  </div>
+                </form>
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <input
-                  type="number"
-                  placeholder="Quantity"
-                  value={formData.quantity}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, quantity: e.target.value }))
-                  }
-                  className="w-full px-4 py-3 border rounded-lg text-charcoal focus:outline-none"
-                />
-                <input
-                  type="text"
-                  placeholder="Unit"
-                  value={formData.unit}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, unit: e.target.value }))
-                  }
-                  className="w-full px-4 py-3 border rounded-lg text-charcoal focus:outline-none"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <input
-                  type="number"
-                  placeholder="Price"
-                  value={formData.price}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, price: e.target.value }))
-                  }
-                  className="w-full px-4 py-3 border rounded-lg text-charcoal focus:outline-none"
-                />
-                <input
-                  type="text"
-                  placeholder="Currency"
-                  value={formData.currency}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, currency: e.target.value }))
-                  }
-                  className="w-full px-4 py-3 border rounded-lg text-charcoal focus:outline-none"
-                />
-              </div>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageUpload}
-                className="w-full text-charcoal focus:outline-none"
-              />
-              {formData.image && (
-                <img
-                  src={formData.image}
-                  alt="Preview"
-                  className="w-full h-32 object-cover rounded-lg"
-                />
-              )}
-            </>
-          )}
-
-          {activeTab === "scrape" && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Product URL
-              </label>
-              <input
-                type="url"
-                placeholder="Paste product link..."
-                value={scrapeUrl}
-                onChange={(e) => setScrapeUrl(e.target.value)}
-                className="w-full px-4 py-3 border rounded-lg text-charcoal focus:ring-2 focus:ring-primary-blue focus:outline-none"
-              />
-              <p className="text-xs text-gray-500 mt-2">
-                The system will scrape details from this product link.
-              </p>
             </div>
-          )}
-
-          {activeTab === "ai" && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Item Description
-              </label>
-              <textarea
-                placeholder="Describe your item in detail..."
-                value={aiPrompt}
-                onChange={(e) => setAiPrompt(e.target.value)}
-                rows={5}
-                className="w-full px-4 py-3 border rounded-lg text-charcoal focus:ring-2 focus:ring-primary-blue focus:outline-none"
-              />
-              <p className="text-xs text-gray-500 mt-2">
-                AI will generate the item’s details (category, brand, price,
-                etc.) from your description.
-              </p>
-            </div>
-          )}
-
-          {/* Actions */}
-          <div className="flex gap-4 mt-6">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 px-4 py-3 border rounded-lg text-gray-600 focus:outline-none"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="flex-1 px-4 py-3 bg-primary-blue text-white rounded-lg focus:outline-none"
-            >
-              Save
-            </button>
           </div>
-        </form>
+        )}
       </div>
     </div>
   );

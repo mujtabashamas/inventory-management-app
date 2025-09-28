@@ -13,10 +13,14 @@ import {
 } from "@/lib/api-clients/location";
 import {
   FaPlus,
-  FaChevronDown,
-  FaChevronRight,
   FaSearch,
-  FaFilter,
+  FaGamepad,
+  FaMapMarkerAlt,
+  FaCube,
+  FaCoins,
+  FaEdit,
+  FaTrash,
+  FaEye,
 } from "react-icons/fa";
 
 export default function StoreroomPage() {
@@ -35,8 +39,6 @@ export default function StoreroomPage() {
     type: "",
   });
 
-  // Collapse state for locations
-  const [expandedLocations, setExpandedLocations] = useState(new Set());
   const [searchTerm, setSearchTerm] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
 
@@ -71,11 +73,9 @@ export default function StoreroomPage() {
   }, [id]);
 
   useEffect(() => {
-    // Debounced search
     const timeoutId = setTimeout(() => {
       if (id) fetchData();
     }, 300);
-
     return () => clearTimeout(timeoutId);
   }, [searchTerm, typeFilter]);
 
@@ -130,35 +130,28 @@ export default function StoreroomPage() {
     }
   };
 
-  const toggleLocation = (locId) => {
-    const newExpanded = new Set(expandedLocations);
-    if (newExpanded.has(locId)) {
-      newExpanded.delete(locId);
-    } else {
-      newExpanded.add(locId);
-    }
-    setExpandedLocations(newExpanded);
-  };
-
   const getTypeStyles = (type) => {
     const styles = {
       shelf: {
         bg: "bg-blue-50 border-blue-200",
         headerBg: "bg-blue-100 border-blue-300",
         text: "text-blue-800",
-        badge: "bg-blue-200 text-blue-800",
+        badge: "bg-blue-500 text-white",
+        icon: "📚",
       },
       drawer: {
         bg: "bg-green-50 border-green-200",
         headerBg: "bg-green-100 border-green-300",
         text: "text-green-800",
-        badge: "bg-green-200 text-green-800",
+        badge: "bg-green-500 text-white",
+        icon: "🗄️",
       },
       bin: {
         bg: "bg-orange-50 border-orange-200",
         headerBg: "bg-orange-100 border-orange-300",
         text: "text-orange-800",
-        badge: "bg-orange-200 text-orange-800",
+        badge: "bg-orange-500 text-white",
+        icon: "🧺",
       },
     };
     return (
@@ -166,7 +159,8 @@ export default function StoreroomPage() {
         bg: "bg-gray-50 border-gray-200",
         headerBg: "bg-gray-100 border-gray-300",
         text: "text-gray-800",
-        badge: "bg-gray-200 text-gray-800",
+        badge: "bg-gray-500 text-white",
+        icon: "📍",
       }
     );
   };
@@ -177,20 +171,17 @@ export default function StoreroomPage() {
       drawer: "Drawer",
       bin: "Bin",
     };
-    return names[type] || "Unknown";
+    return names[type] || "Location";
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-16 h-16 border-4 border-primary-blue/20 border-t-primary-blue rounded-full animate-spin"></div>
-          <div className="text-center">
-            <p className="text-lg font-semibold text-charcoal">
-              Loading Storeroom...
-            </p>
-            <p className="text-secondary-gray">Preparing your inventory</p>
-          </div>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-primary-blue border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="font-bold text-xl text-charcoal">
+            Loading Storeroom...
+          </p>
         </div>
       </div>
     );
@@ -198,19 +189,10 @@ export default function StoreroomPage() {
 
   if (!storeroom) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex flex-col items-center justify-center p-8">
-        <div className="text-center max-w-md">
-          <div className="w-24 h-24 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <span className="text-4xl">📦</span>
-          </div>
-          <h3 className="text-2xl font-bold text-red-600 mb-2">
-            Storeroom Not Found
-          </h3>
-          <p className="text-secondary-gray">
-            This storeroom doesn't exist. Please check the storeroom ID and try
-            again.
-          </p>
-        </div>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <p className="text-red-600 font-semibold text-lg">
+          Storeroom not found
+        </p>
       </div>
     );
   }
@@ -223,265 +205,350 @@ export default function StoreroomPage() {
     return matchesSearch && matchesType;
   });
 
+  const totalItems = locations.reduce(
+    (total, loc) => total + (loc.items?.length || 0),
+    0
+  );
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 w-full px-4 sm:px-6 lg:px-8 py-6">
-      {/* Enhanced Banner */}
-      <div className="relative h-64 rounded-3xl overflow-hidden shadow-lg mb-8 border-2 border-white/20">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url(${
-              storeroom.image || "/storeroom-bg-light.jpg"
-            })`,
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-black/40 backdrop-blur-[1px]"></div>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-100 relative">
+      {/* Gaming UI Elements */}
+      <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary-blue via-teal-accent to-safety-yellow"></div>
 
-        <div className="relative h-full flex items-end p-8">
-          <div className="flex items-center gap-6">
-            <div className="relative">
-              <div className="w-20 h-20 rounded-2xl border-4 border-white/30 bg-white/10 backdrop-blur-sm flex items-center justify-center shadow-2xl">
-                <img
-                  src={storeroom.icon || "/storeroom-icon-light.png"}
-                  alt="Storeroom Icon"
-                  className="w-12 h-12 object-contain"
-                />
-              </div>
-              <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-primary-blue rounded-full border-4 border-white flex items-center justify-center">
-                <span className="text-white text-sm font-bold">
-                  {locations.length}
-                </span>
-              </div>
-            </div>
-
-            <div className="text-white">
-              <h1 className="text-3xl font-bold mb-2 drop-shadow-lg">
-                {storeroom.name}
-              </h1>
-              <p className="text-white/90 max-w-2xl drop-shadow">
-                {storeroom.description || "Inventory management system"}
-              </p>
-              <div className="flex gap-4 mt-3">
-                <span className="px-3 py-1 bg-white/20 rounded-full text-sm backdrop-blur-sm">
-                  {locations.length} Locations
-                </span>
-                <span className="px-3 py-1 bg-white/20 rounded-full text-sm backdrop-blur-sm">
-                  Active
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Controls Section */}
-      <div className="bg-white rounded-2xl shadow-lg p-6 mb-8 border border-gray-200">
-        <div className="flex flex-col lg:flex-row gap-4 justify-between items-start lg:items-center">
-          <div>
-            <h2 className="text-2xl font-bold text-charcoal mb-2">
-              Location Inventory
-            </h2>
-            <p className="text-secondary-gray">
-              Manage your storage locations and their contents
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-            {/* Search */}
-            <div className="relative flex-1 sm:w-64">
-              <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search locations..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-blue focus:border-transparent"
-              />
-            </div>
-
-            {/* Filter */}
-            <select
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              className="px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-blue focus:border-transparent"
-            >
-              <option value="">All Types</option>
-              <option value="shelf">Shelf</option>
-              <option value="drawer">Drawer</option>
-              <option value="bin">Bin</option>
-            </select>
-
-            <button
-              onClick={() => {
-                setShowForm(true);
-                setFormData({ name: "", description: "", image: "", type: "" });
-                setEditingLoc(null);
-              }}
-              className="flex items-center px-6 py-3 bg-primary-blue text-white font-semibold rounded-xl hover:bg-secondary-blue transition-all duration-200"
-            >
-              <FaPlus className="mr-2" /> Add Location
-            </button>
-          </div>
-        </div>
-
-        {/* Filter Tags */}
-        {(searchTerm || typeFilter) && (
-          <div className="flex flex-wrap gap-2 mt-4">
-            {searchTerm && (
-              <span className="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
-                Search: "{searchTerm}"
-                <button
-                  onClick={() => setSearchTerm("")}
-                  className="ml-2 hover:text-blue-600"
-                >
-                  ×
-                </button>
-              </span>
-            )}
-            {typeFilter && (
-              <span className="inline-flex items-center px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">
-                Type: {getTypeDisplayName(typeFilter)}
-                <button
-                  onClick={() => setTypeFilter("")}
-                  className="ml-2 hover:text-green-600"
-                >
-                  ×
-                </button>
-              </span>
-            )}
-            {(searchTerm || typeFilter) && (
-              <button
-                onClick={() => {
-                  setSearchTerm("");
-                  setTypeFilter("");
-                }}
-                className="text-sm text-gray-600 hover:text-gray-800 underline"
-              >
-                Clear all filters
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {filteredLocations.length > 0 ? (
-          filteredLocations.map((loc) => {
-            const typeStyles = getTypeStyles(loc.type);
-
-            return (
+      {/* Header Section */}
+      <div className="relative pt-8 px-6">
+        <div className="max-w-7xl mx-auto">
+          {/* Storeroom Header Card */}
+          <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 mb-8 relative overflow-hidden">
+            {/* Background Image */}
+            {storeroom.image && (
               <div
-                key={loc.id}
-                className={`rounded-2xl shadow-lg border overflow-hidden transition transform hover:scale-[1.02] hover:shadow-xl flex flex-col h-[35rem] ${typeStyles.bg}`}
-              >
-                {/* Image or placeholder */}
-                <div className="h-[20rem] w-full border-b flex items-center justify-center overflow-hidden">
-                  {loc.image ? (
-                    <img
-                      src={loc.image}
-                      alt={loc.name}
-                      className="w-full h-full object-contain"
-                    />
-                  ) : (
-                    <div className="flex flex-col items-center justify-center text-gray-400">
+                className="absolute inset-0 bg-cover bg-center opacity-10"
+                style={{ backgroundImage: `url(${storeroom.image})` }}
+              ></div>
+            )}
+
+            {/* Background Pattern */}
+            <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-l from-primary-blue/5 to-transparent rounded-full -translate-y-32 translate-x-32"></div>
+
+            <div className="relative z-10">
+              <div className="flex items-start justify-between">
+                <div className="flex items-start space-x-6">
+                  {/* Storeroom Icon */}
+                  <div className="p-4 bg-primary-blue rounded-2xl shadow-lg">
+                    {storeroom.icon ? (
                       <img
-                        src="/location-placeholder.png"
-                        alt="Placeholder"
-                        className="w-16 h-16 opacity-40"
+                        src={storeroom.icon}
+                        alt={`${storeroom.name} icon`}
+                        className="w-12 h-12 object-cover"
                       />
-                      <span className="text-xs mt-2">No Image</span>
+                    ) : (
+                      <FaGamepad className="text-3xl text-white" />
+                    )}
+                  </div>
+
+                  {/* Storeroom Info */}
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-4 mb-4">
+                      <h1 className="text-4xl font-bold text-charcoal">
+                        {storeroom.name}
+                      </h1>
+                      <span className="px-3 py-1 bg-teal-accent/10 text-teal-accent text-sm font-medium rounded-full border border-teal-accent/20">
+                        {storeroom.type || "Storage"}
+                      </span>
                     </div>
-                  )}
-                </div>
 
-                {/* Content */}
-                <div className="flex-1 p-6 flex flex-col">
-                  {/* Type Badge */}
+                    <p className="text-secondary-gray text-lg mb-6 max-w-2xl">
+                      {storeroom.description ||
+                        "Your central storage hub for all inventory locations"}
+                    </p>
 
-                  <div className="flex items-center justify-between gap-4 text-xl font-bold text-gray-900 mb-2">
-                    {loc.name}{" "}
-                    <div
-                      className={`px-3 py-1 rounded-full text-xs font-semibold inline-block mb-3 ${typeStyles.badge}`}
-                    >
-                      {getTypeDisplayName(loc.type)}
+                    {/* Quick Stats */}
+                    <div className="flex items-center space-x-6">
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-primary-blue">
+                          {locations.length}
+                        </div>
+                        <div className="text-sm text-secondary-gray">
+                          Locations
+                        </div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-teal-accent">
+                          {totalItems}
+                        </div>
+                        <div className="text-sm text-secondary-gray">
+                          Total Items
+                        </div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-safety-yellow">
+                          {Math.round(totalItems / (locations.length || 1))}
+                        </div>
+                        <div className="text-sm text-secondary-gray">
+                          Avg per Location
+                        </div>
+                      </div>
                     </div>
                   </div>
-                  <p className="text-sm text-gray-600 mb-4 line-clamp-3">
-                    {loc.description || "No description provided"}
-                  </p>
-
-                  <p className="text-base font-semibold text-gray-800 mt-auto">
-                    📦 {loc.items?.length || 0} items
-                  </p>
                 </div>
 
-                {/* Footer Actions */}
-                {/* Footer Actions */}
-                <div className="flex justify-between items-center px-6 py-4 border-t bg-gray-50">
-                  <div className="flex gap-4">
-                    <button
-                      onClick={() => {
-                        // navigate to location details page
-                        window.open(`/dashboard/location/${loc.id}`, "_blank");
-                      }}
-                      className="text-blue-600 hover:underline text-sm font-medium"
-                    >
-                      👁️ See Location
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        setEditingLoc(loc);
-                        setFormData({
-                          name: loc.name,
-                          description: loc.description || "",
-                          image: loc.image || "",
-                          type: loc.type || "",
-                        });
-                        setShowForm(true);
-                      }}
-                      className="text-primary-blue hover:underline text-sm font-medium"
-                    >
-                      ✏️ Edit
-                    </button>
-
-                    <button
-                      onClick={() => handleDelete(loc.id)}
-                      className="text-red-600 hover:underline text-sm font-medium"
-                    >
-                      🗑️ Delete
-                    </button>
+                {/* Storeroom Image Preview */}
+                {storeroom.image && (
+                  <div className="hidden lg:block">
+                    <div className="w-32 h-32 rounded-2xl overflow-hidden border-4 border-white shadow-lg">
+                      <img
+                        src={storeroom.image}
+                        alt={storeroom.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
                   </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Controls Bar */}
+          <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 mb-8">
+            <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
+              {/* Search Bar */}
+              <div className="flex-1 w-full lg:w-auto">
+                <div className="relative">
+                  <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary-gray" />
+                  <input
+                    type="text"
+                    placeholder="Search locations..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-12 pr-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal placeholder-secondary-gray focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-all"
+                  />
                 </div>
               </div>
-            );
-          })
-        ) : (
-          <div className="col-span-full text-center py-12 bg-white rounded-xl shadow">
-            <h3 className="text-lg font-semibold text-charcoal mb-2">
-              No Locations Found
-            </h3>
-            <p className="text-gray-600">
-              {searchTerm || typeFilter
-                ? "Try adjusting your search filters"
-                : "Get started by creating your first location"}
-            </p>
+
+              {/* Filters */}
+              <div className="flex flex-wrap gap-4">
+                <select
+                  value={typeFilter}
+                  onChange={(e) => setTypeFilter(e.target.value)}
+                  className="px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-all"
+                >
+                  <option value="">All Types</option>
+                  <option value="shelf">📚 Shelf</option>
+                  <option value="drawer">🗄️ Drawer</option>
+                  <option value="bin">🧺 Bin</option>
+                </select>
+
+                <button
+                  onClick={() => {
+                    setShowForm(true);
+                    setFormData({
+                      name: "",
+                      description: "",
+                      image: "",
+                      type: "",
+                    });
+                    setEditingLoc(null);
+                  }}
+                  className="flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
+                >
+                  <FaPlus className="text-lg" />
+                  <span>Add Location</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Filter Tags */}
+            {(searchTerm || typeFilter) && (
+              <div className="flex flex-wrap gap-2 mt-4">
+                {searchTerm && (
+                  <span className="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
+                    Search: "{searchTerm}"
+                    <button
+                      onClick={() => setSearchTerm("")}
+                      className="ml-2 hover:text-blue-600"
+                    >
+                      ×
+                    </button>
+                  </span>
+                )}
+                {typeFilter && (
+                  <span className="inline-flex items-center px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">
+                    Type: {getTypeDisplayName(typeFilter)}
+                    <button
+                      onClick={() => setTypeFilter("")}
+                      className="ml-2 hover:text-green-600"
+                    >
+                      ×
+                    </button>
+                  </span>
+                )}
+                {(searchTerm || typeFilter) && (
+                  <button
+                    onClick={() => {
+                      setSearchTerm("");
+                      setTypeFilter("");
+                    }}
+                    className="text-sm text-gray-600 hover:text-gray-800 underline"
+                  >
+                    Clear all filters
+                  </button>
+                )}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
 
-      {/* Enhanced Modal */}
+      {/* Locations Grid */}
+      <div className="px-6 pb-12">
+        <div className="max-w-7xl mx-auto">
+          {filteredLocations.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {filteredLocations.map((loc) => {
+                const typeStyles = getTypeStyles(loc.type);
+                const itemCount = loc.items?.length || 0;
+
+                return (
+                  <div
+                    key={loc.id}
+                    className={`group rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden flex flex-col border ${typeStyles.headerBg}`}
+                  >
+                    {/* Location Image/Icon */}
+                    <div className="relative h-48 bg-gradient-to-br from-light-gray to-gray-100 flex items-center justify-center overflow-hidden">
+                      {loc.image ? (
+                        <img
+                          src={loc.image}
+                          alt={loc.name}
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="text-6xl text-gray-400">
+                          {typeStyles.icon}
+                        </div>
+                      )}
+
+                      {/* Type Badge */}
+                      <div className="absolute top-3 left-3">
+                        <span
+                          className={`px-3 py-1 ${typeStyles.badge} text-xs font-bold rounded-full shadow-lg`}
+                        >
+                          {getTypeDisplayName(loc.type)}
+                        </span>
+                      </div>
+
+                      {/* Quick Actions → Always visible */}
+                      <div className="absolute top-10 right-3 flex flex-col space-y-2">
+                        <button
+                          onClick={() =>
+                            window.open(
+                              `/dashboard/location/${loc.id}`,
+                              "_blank"
+                            )
+                          }
+                          className="p-2 bg-white/90 backdrop-blur-sm rounded-lg text-primary-blue hover:bg-primary-blue hover:text-white transition-colors"
+                          title="View Location"
+                        >
+                          <FaEye className="text-sm" />
+                        </button>
+                        <button
+                          onClick={() => {
+                            setEditingLoc(loc);
+                            setFormData({
+                              name: loc.name,
+                              description: loc.description || "",
+                              image: loc.image || "",
+                              type: loc.type || "",
+                            });
+                            setShowForm(true);
+                          }}
+                          className="p-2 bg-white/90 backdrop-blur-sm rounded-lg text-teal-accent hover:bg-teal-accent hover:text-white transition-colors"
+                          title="Edit Location"
+                        >
+                          <FaEdit className="text-sm" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(loc.id)}
+                          className="p-2 bg-white/90 backdrop-blur-sm rounded-lg text-red-500 hover:bg-red-500 hover:text-white transition-colors"
+                          title="Delete Location"
+                        >
+                          <FaTrash className="text-sm" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Location Info (kept white for readability) */}
+                    <div
+                      className={`p-6 flex-1 flex flex-col rounded-b-2xl ${typeStyles.headerBg}`}
+                    >
+                      <div className="mb-4">
+                        <h3 className="text-xl font-bold text-charcoal mb-2 line-clamp-1">
+                          {loc.name}
+                        </h3>
+                        <p className="text-secondary-gray text-sm line-clamp-2">
+                          {loc.description || "No description available"}
+                        </p>
+                      </div>
+
+                      {/* Stats */}
+                      <div className="mt-auto pt-4 border-t border-gray-200">
+                        <div className="flex items-center justify-between text-sm">
+                          <div className="flex items-center space-x-1 text-charcoal">
+                            <FaCube className="text-primary-blue" />
+                            <span className="font-bold">{itemCount}</span>
+                            <span className="text-secondary-gray">items</span>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <span className="text-xs text-secondary-gray">
+                              Created:{" "}
+                              {new Date(loc.createdAt).toLocaleDateString()}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-16 text-center">
+              <div className="w-24 h-24 bg-light-gray rounded-full flex items-center justify-center mx-auto mb-6">
+                <FaMapMarkerAlt className="text-4xl text-secondary-gray" />
+              </div>
+              <h3 className="text-2xl font-bold text-charcoal mb-3">
+                No Locations Found
+              </h3>
+              <p className="text-secondary-gray mb-6 max-w-md mx-auto">
+                {searchTerm || typeFilter
+                  ? "No locations match your search criteria. Try adjusting your filters."
+                  : "This storeroom is empty. Start by creating your first location!"}
+              </p>
+              {!(searchTerm || typeFilter) && (
+                <button
+                  onClick={() => setShowForm(true)}
+                  className="px-8 py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
+                >
+                  Create First Location
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Add/Edit Location Modal */}
       {showForm && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-8">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-gray-900">
+                <h2 className="text-2xl font-bold text-charcoal">
                   {editingLoc ? "Edit Location" : "Add New Location"}
                 </h2>
                 <button
                   onClick={() => setShowForm(false)}
-                  className="text-gray-400 hover:text-gray-600 transition-colors p-2 rounded-lg hover:bg-gray-100"
+                  className="text-secondary-gray hover:text-charcoal transition-colors"
                 >
                   <svg
                     className="w-6 h-6"
@@ -499,10 +566,9 @@ export default function StoreroomPage() {
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Name */}
+              <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-charcoal mb-2">
                     Location Name *
                   </label>
                   <input
@@ -511,15 +577,14 @@ export default function StoreroomPage() {
                     onChange={(e) =>
                       setFormData((prev) => ({ ...prev, name: e.target.value }))
                     }
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-all"
+                    className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
                     placeholder="Enter location name"
                     required
                   />
                 </div>
 
-                {/* Description */}
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-charcoal mb-2">
                     Description
                   </label>
                   <textarea
@@ -530,15 +595,14 @@ export default function StoreroomPage() {
                         description: e.target.value,
                       }))
                     }
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-all"
+                    className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
                     placeholder="Enter location description"
                     rows={3}
                   />
                 </div>
 
-                {/* Type */}
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-charcoal mb-2">
                     Location Type *
                   </label>
                   <select
@@ -546,19 +610,18 @@ export default function StoreroomPage() {
                     onChange={(e) =>
                       setFormData((prev) => ({ ...prev, type: e.target.value }))
                     }
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-all"
+                    className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
                     required
                   >
                     <option value="">Select type</option>
-                    <option value="shelf">Shelf</option>
-                    <option value="drawer">Drawer</option>
-                    <option value="bin">Bin</option>
+                    <option value="shelf">📚 Shelf</option>
+                    <option value="drawer">🗄️ Drawer</option>
+                    <option value="bin">🧺 Bin</option>
                   </select>
                 </div>
 
-                {/* Image Upload */}
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-charcoal mb-2">
                     Location Image
                   </label>
                   <div className="space-y-3">
@@ -566,24 +629,24 @@ export default function StoreroomPage() {
                       type="file"
                       accept="image/*"
                       onChange={handleLocationImageUpload}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary-blue/10 file:text-primary-blue hover:file:bg-primary-blue/20 transition-all"
+                      className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary-blue file:text-white hover:file:bg-secondary-blue"
                     />
                     {formData.image && (
-                      <div className="mt-3 p-4 bg-green-50 rounded-xl border border-green-200">
-                        <p className="text-sm text-green-700 font-medium mb-2">
-                          Image uploaded successfully
+                      <div className="mt-3">
+                        <p className="text-sm text-green-600 mb-2">
+                          ✓ Image uploaded successfully
                         </p>
                         <img
                           src={formData.image}
                           alt="Location preview"
-                          className="w-full h-24 object-cover rounded-lg border border-gray-200"
+                          className="w-full h-20 object-cover rounded-lg border border-gray-200"
                         />
                         <button
                           type="button"
                           onClick={() =>
                             setFormData((prev) => ({ ...prev, image: "" }))
                           }
-                          className="mt-2 text-sm text-red-600 hover:text-red-800 font-medium"
+                          className="mt-2 text-xs text-red-600 hover:text-red-800"
                         >
                           Remove image
                         </button>
@@ -592,8 +655,7 @@ export default function StoreroomPage() {
                   </div>
                 </div>
 
-                {/* Actions */}
-                <div className="flex gap-3 pt-4">
+                <div className="flex space-x-3 pt-6">
                   <button
                     type="button"
                     onClick={() => {
@@ -607,7 +669,7 @@ export default function StoreroomPage() {
                       setEditingLoc(null);
                     }}
                     disabled={submitting}
-                    className="flex-1 px-4 py-3 border border-gray-200 text-gray-600 rounded-xl hover:bg-gray-50 transition-all font-semibold disabled:opacity-50"
+                    className="flex-1 px-4 py-3 bg-light-gray text-charcoal rounded-xl hover:bg-gray-200 transition-colors font-medium"
                   >
                     Cancel
                   </button>
@@ -616,7 +678,7 @@ export default function StoreroomPage() {
                     disabled={
                       submitting || !formData.name.trim() || !formData.type
                     }
-                    className="flex-1 px-4 py-3 bg-primary-blue text-white rounded-xl hover:bg-secondary-blue transition-all font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 px-4 py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white rounded-xl hover:shadow-lg transition-all font-medium disabled:opacity-50"
                   >
                     {submitting
                       ? "Saving..."
