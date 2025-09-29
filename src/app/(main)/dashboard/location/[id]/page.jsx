@@ -156,12 +156,10 @@ export default function LocationItemsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+      <div className="min-h-screen bg-page flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-primary-blue border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="font-bold text-xl text-charcoal">
-            Loading Inventory...
-          </p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-blue mx-auto mb-4"></div>
+          <p className="text-secondary-gray">Loading Inventory...</p>
         </div>
       </div>
     );
@@ -169,7 +167,7 @@ export default function LocationItemsPage() {
 
   if (!location) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+      <div className="min-h-screen bg-page flex items-center justify-center">
         <p className="text-red-600 font-semibold text-lg">Location not found</p>
       </div>
     );
@@ -177,7 +175,7 @@ export default function LocationItemsPage() {
 
   return (
     <div
-      className="min-h-screen relative bg-cover bg-center"
+      className="min-h-screen bg-page relative"
       style={{
         backgroundImage: location.image
           ? `url(${location.image})`
@@ -248,7 +246,7 @@ export default function LocationItemsPage() {
                       placeholder="Search items..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-12 pr-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal placeholder-secondary-gray focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-all"
+                      className="w-full pl-12 pr-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal placeholder-secondary-gray focus:ring-2 focus:ring-teal-accent focus:border-transparent transition-all"
                     />
                   </div>
                 </div>
@@ -258,7 +256,7 @@ export default function LocationItemsPage() {
                   <select
                     value={categoryFilter}
                     onChange={(e) => setCategoryFilter(e.target.value)}
-                    className="px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-all"
+                    className="px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent transition-all"
                   >
                     <option value="">All Categories</option>
                     <option value="electronics">⚡ Electronics</option>
@@ -271,7 +269,7 @@ export default function LocationItemsPage() {
                   <select
                     value={brandFilter}
                     onChange={(e) => setBrandFilter(e.target.value)}
-                    className="px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-all"
+                    className="px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent transition-all"
                   >
                     <option value="">All Brands</option>
                     <option value="brandA">🛠️ Epic Gear</option>
@@ -294,7 +292,7 @@ export default function LocationItemsPage() {
                       });
                       setShowAddModal(true);
                     }}
-                    className="flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
+                    className="flex items-center gap-3 px-6 py-3 bg-primary-blue text-white font-bold rounded-xl shadow-lg hover:bg-secondary-blue hover:shadow-xl hover:scale-105 transition-all duration-200"
                   >
                     <FaPlus className="text-lg" />
                     <span>Add Item</span>
@@ -426,7 +424,7 @@ export default function LocationItemsPage() {
                 </p>
                 <button
                   onClick={() => setShowAddModal(true)}
-                  className="px-8 py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
+                  className="px-8 py-3 bg-primary-blue text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
                 >
                   Add Your First Item
                 </button>
@@ -437,7 +435,7 @@ export default function LocationItemsPage() {
         {/* Add Item Modal */}
         {showAddModal && (
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[85vh] overflow-y-auto">
               <div className="p-6">
                 {/* Header */}
                 <div className="flex items-center justify-between mb-6">
@@ -471,11 +469,12 @@ export default function LocationItemsPage() {
 
                 {/* Manual Form (Existing) */}
                 {activeTab === "manual" && (
-                  <form onSubmit={handleAddItem} className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-medium text-charcoal mb-2">
-                        Item Name *
-                      </label>
+                  <form onSubmit={handleAddItem} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-sm font-medium text-charcoal mb-2">
+                          Item Name *
+                        </label>
                       <input
                         type="text"
                         value={formData.name}
@@ -485,16 +484,16 @@ export default function LocationItemsPage() {
                             name: e.target.value,
                           }))
                         }
-                        className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                        className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
                         placeholder="Enter item name"
                         required
-                      />
-                    </div>
+                        />
+                      </div>
 
-                    <div>
-                      <label className="block text-sm font-medium text-charcoal mb-2">
-                        Description
-                      </label>
+                      <div>
+                        <label className="block text-sm font-medium text-charcoal mb-2">
+                          Description
+                        </label>
                       <textarea
                         value={formData.description}
                         onChange={(e) =>
@@ -503,13 +502,14 @@ export default function LocationItemsPage() {
                             description: e.target.value,
                           }))
                         }
-                        className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                        className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
                         placeholder="Enter item description"
                         rows={3}
-                      />
+                        />
+                      </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
                         <label className="block text-sm font-medium text-charcoal mb-2">
                           Category
@@ -522,7 +522,7 @@ export default function LocationItemsPage() {
                               category: e.target.value,
                             }))
                           }
-                          className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                          className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
                         >
                           <option value="">Select Category</option>
                           <option value="electronics">⚡ Electronics</option>
@@ -545,7 +545,7 @@ export default function LocationItemsPage() {
                               brand: e.target.value,
                             }))
                           }
-                          className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                          className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
                         >
                           <option value="">Select Brand</option>
                           <option value="brandA">🛠️ Epic Gear</option>
@@ -569,7 +569,7 @@ export default function LocationItemsPage() {
                               quantity: e.target.value,
                             }))
                           }
-                          className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                          className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
                           placeholder="0"
                         />
                       </div>
@@ -587,7 +587,7 @@ export default function LocationItemsPage() {
                               unit: e.target.value,
                             }))
                           }
-                          className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                          className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
                           placeholder="pcs, kg, etc."
                         />
                       </div>
@@ -607,7 +607,7 @@ export default function LocationItemsPage() {
                               price: e.target.value,
                             }))
                           }
-                          className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                          className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
                           placeholder="0.00"
                         />
                       </div>
@@ -625,7 +625,7 @@ export default function LocationItemsPage() {
                               currency: e.target.value,
                             }))
                           }
-                          className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                          className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
                           placeholder="USD, EUR, etc."
                         />
                       </div>
@@ -639,7 +639,7 @@ export default function LocationItemsPage() {
                         type="file"
                         accept="image/*"
                         onChange={handleImageUpload}
-                        className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary-blue file:text-white hover:file:bg-secondary-blue"
+                        className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary-blue file:text-white hover:file:bg-secondary-blue"
                       />
                     </div>
 
@@ -647,13 +647,13 @@ export default function LocationItemsPage() {
                       <button
                         type="button"
                         onClick={() => setShowAddModal(false)}
-                        className="flex-1 px-4 py-3 bg-light-gray text-charcoal rounded-xl hover:bg-gray-200 transition-colors font-medium"
+                        className="flex-1 px-4 py-3 bg-white border border-light-gray text-charcoal rounded-xl hover:bg-light-gray transition-colors font-medium"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
-                        className="flex-1 px-4 py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white rounded-xl hover:shadow-lg transition-all font-medium"
+                        className="flex-1 px-4 py-3 bg-primary-blue text-white rounded-xl hover:bg-secondary-blue hover:shadow-lg transition-all font-medium"
                       >
                         Add Item
                       </button>
@@ -701,7 +701,7 @@ export default function LocationItemsPage() {
                     </div>
                     <button
                       type="submit"
-                      className="w-full py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white font-bold rounded-xl"
+                      className="w-full py-3 bg-primary-blue text-white font-bold rounded-xl hover:bg-secondary-blue transition-colors"
                     >
                       Scrape Item
                     </button>
@@ -748,7 +748,7 @@ export default function LocationItemsPage() {
                     </div>
                     <button
                       type="submit"
-                      className="w-full py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white font-bold rounded-xl"
+                      className="w-full py-3 bg-primary-blue  text-white font-bold rounded-xl"
                     >
                       Generate Item
                     </button>
@@ -762,7 +762,7 @@ export default function LocationItemsPage() {
         {/* Edit Item Modal */}
         {showEditModal && editingItem && (
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[80vh] overflow-y-auto">
               <div className="p-6">
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="text-2xl font-bold text-charcoal">
