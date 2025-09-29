@@ -1,9 +1,9 @@
-import { privateAxios } from '../axios';
+import { privateAxios } from "../axios";
 
 // Create a new storeroom
 export const createStoreroom = async (storeroomData) => {
   try {
-    const response = await privateAxios.post('/storerooms', storeroomData);
+    const response = await privateAxios.post("/storerooms", storeroomData);
     return response.data;
   } catch (error) {
     throw error.response?.data || error.message;
@@ -13,7 +13,7 @@ export const createStoreroom = async (storeroomData) => {
 // Get user's stormerooms
 export const getUserStorerooms = async (params = {}) => {
   try {
-    const response = await privateAxios.get('/storerooms', { params });
+    const response = await privateAxios.get("/storerooms", { params });
     return response.data;
   } catch (error) {
     throw error.response?.data || error.message;
@@ -33,8 +33,11 @@ export const getStoreroomById = async (storeroomId) => {
 // Update storeroom
 export const updateStoreroom = async (storeroomId, updateData) => {
   try {
-    console.log("STOREID",storeroomId, updateData);
-    const response = await privateAxios.put(`/storerooms/${storeroomId}`, updateData);
+    console.log("STOREID", storeroomId, updateData);
+    const response = await privateAxios.put(
+      `/storerooms/${storeroomId}`,
+      updateData
+    );
     return response.data;
   } catch (error) {
     throw error.response?.data || error.message;
@@ -51,4 +54,14 @@ export const deleteStoreroom = async (storeroomId) => {
   }
 };
 
-// Get all storerooms for a workspace (you might want to add this backend endpoint)
+export const getStoreroomLocations = async (storeroomId, params = {}) => {
+  try {
+    const response = await privateAxios.get(
+      `/storerooms/${storeroomId}/locations`,
+      { params } // 👈 send query params properly
+    );
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};

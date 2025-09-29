@@ -89,11 +89,11 @@ export const toggleWorkspaceStatus = async (workspaceId) => {
   }
 };
 
-export const addUserToWorkspace = async (workspaceId, emails) => {
+export const addUserToWorkspace = async (workspaceId, emails, userRole) => {
   try {
     const response = await privateAxios.post(
       `/workspaces/${workspaceId}/invite`,
-      { emails }
+      { emails, userRole }
     );
     return response.data;
   } catch (error) {
@@ -131,6 +131,36 @@ export const removeInvitedMemberFromWorkspace = async (workspaceId, email) => {
       error.response?.data?.error ||
       error.response?.data?.message ||
       "Failed to remove invited member from workspace";
+    throw new Error(errorMessage);
+  }
+};
+
+export const getWorkspaceMembers = async (workspaceId) => {
+  try {
+    const response = await privateAxios.get(
+      `/workspaces/${workspaceId}/members`
+    );
+    return response.data;
+  } catch (error) {
+    const errorMessage =
+      error.response?.data?.error ||
+      error.response?.data?.message ||
+      "Failed to get workspace members";
+    throw new Error(errorMessage);
+  }
+};
+
+export const getWorkspaceStorerooms = async (workspaceId) => {
+  try {
+    const response = await privateAxios.get(
+      `/workspaces/${workspaceId}/storerooms`
+    );
+    return response.data;
+  } catch (error) {
+    const errorMessage =
+      error.response?.data?.error ||
+      error.response?.data?.message ||
+      "Failed to get workspace storerooms";
     throw new Error(errorMessage);
   }
 };

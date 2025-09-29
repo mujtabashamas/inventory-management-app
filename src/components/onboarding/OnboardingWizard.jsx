@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import useUserStore from "@/store/userStore";
 import { createWorkspace } from "@/lib/api-clients/workspace";
+import { createStoreroom } from "@/lib/api-clients/storeroom";
 import toast from "react-hot-toast";
 
 const OnboardingWizard = () => {
@@ -21,6 +22,7 @@ const OnboardingWizard = () => {
 
   const [currentStep, setCurrentStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [workspaceId, setWorkspaceId] = useState(null);
   const [setupData, setSetupData] = useState({
     // Company Information
     companyInfo: {
@@ -36,8 +38,9 @@ const OnboardingWizard = () => {
     storeroom: {
       defaultStoreroom: "",
       createNew: false,
-      newStoreroomName: "",
-      location: "",
+      storeroomName: "",
+
+      // location: "",
     },
     // Preferences
     preferences: {
@@ -57,17 +60,25 @@ const OnboardingWizard = () => {
     },
   });
 
+  console.log("storeroom", setupData.storeroom);
   const totalSteps = 3;
 
-
   const availableStorerooms = [
-    { id: "main-warehouse", name: "Main Warehouse", location: "Building A" },
+    {
+      id: "main-warehouse",
+      name: "Main Warehouse",
+      // , location: "Building A"
+    },
     {
       id: "stockroom-b2",
       name: "Stockroom B2",
-      location: "Building B, Floor 2",
+      // location: "Building B, Floor 2",
     },
-    { id: "mobile-storage", name: "Mobile Storage", location: "Truck 001" },
+    {
+      id: "mobile-storage",
+      name: "Mobile Storage",
+      // location: "Truck 001"
+    },
   ];
 
   const quickActionOptions = [
@@ -211,6 +222,8 @@ const OnboardingWizard = () => {
         // Call createWorkspace API
         const response = await createWorkspace(workspaceData);
 
+        setWorkspaceId(response.data.id);
+
         toast.success("Workspace created successfully!");
 
         // Continue to next step
@@ -221,6 +234,22 @@ const OnboardingWizard = () => {
         }
       } catch (error) {
         toast.error(error?.message || "Failed to create workspace");
+      } finally {
+        setIsLoading(false);
+      }
+    } else if (currentStep === 2) {
+      try {
+        setIsLoading(true);
+        console.log("storeroom name", setupData.storeroom.storeroomName);
+        const response = await createStoreroom(
+          setupData.storeroom.storeroomName,
+          workspaceId
+        );
+        console.log(response);
+        toast.success("Storeroom created successfully!");
+        setCurrentStep(currentStep + 1);
+      } catch (error) {
+        toast.error(error?.message || "Failed to create storeroom");
       } finally {
         setIsLoading(false);
       }
@@ -261,9 +290,7 @@ const OnboardingWizard = () => {
       }
 
       // ✅ Show toast
-      toast.success(
-        `Onboarding completed!`
-      );
+      toast.success(`Onboarding completed!`);
 
       // Redirect to dashboard with success
       router.push("/dashboard?onboarding=completed");
@@ -284,9 +311,7 @@ const OnboardingWizard = () => {
               <h2 className="text-2xl font-bold text-charcoal mb-4">
                 Company Information
               </h2>
-              <p className="text-secondary-gray">
-                Set up your company details
-              </p>
+              <p className="text-secondary-gray">Set up your company details</p>
             </div>
 
             <div className="space-y-4">
@@ -412,7 +437,6 @@ const OnboardingWizard = () => {
                 />
               </div>
             </div>
-
           </div>
         );
 
@@ -435,33 +459,36 @@ const OnboardingWizard = () => {
               {availableStorerooms.map((storeroom) => (
                 <div
                   key={storeroom.id}
-                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${setupData.storeroom.defaultStoreroom === storeroom.id
-                    ? "border-primary-blue bg-primary-blue/5"
-                    : "border-light-gray hover:border-primary-blue/50"
-                    }`}
-                  onClick={() =>
-                    handleChange("storeroom", "defaultStoreroom", storeroom.id)
-                  }
+                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    setupData.storeroom.defaultStoreroom === storeroom.id
+                      ? "border-primary-blue bg-primary-blue/5"
+                      : "border-light-gray hover:border-primary-blue/50"
+                  }`}
+                  onClick={() => {
+                    handleChange("storeroom", "defaultStoreroom", storeroom.id);
+                    handleChange("storeroom", "storeroomName", storeroom.name);
+                  }}
                 >
                   <div className="flex items-center justify-between">
                     <div>
                       <h4 className="font-semibold text-charcoal">
                         {storeroom.name}
                       </h4>
-                      <p className="text-secondary-gray text-sm">
+                      {/* <p className="text-secondary-gray text-sm">
                         {storeroom.location}
-                      </p>
+                      </p> */}
                     </div>
                     <div
-                      className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${setupData.storeroom.defaultStoreroom === storeroom.id
-                        ? "border-primary-blue bg-primary-blue"
-                        : "border-light-gray"
-                        }`}
+                      className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
+                        setupData.storeroom.defaultStoreroom === storeroom.id
+                          ? "border-primary-blue bg-primary-blue"
+                          : "border-light-gray"
+                      }`}
                     >
                       {setupData.storeroom.defaultStoreroom ===
                         storeroom.id && (
-                          <div className="w-2 h-2 bg-white rounded-full"></div>
-                        )}
+                        <div className="w-2 h-2 bg-white rounded-full"></div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -473,9 +500,11 @@ const OnboardingWizard = () => {
                 <input
                   type="checkbox"
                   checked={setupData.storeroom.createNew}
-                  onChange={(e) =>
-                    handleChange("storeroom", "createNew", e.target.checked)
-                  }
+                  onChange={(e) => {
+                    handleChange("storeroom", "createNew", e.target.checked);
+                    handleChange("storeroom", "storeroomName", "");
+                    handleChange("storeroom", "defaultStoreroom", "");
+                  }}
                   className="h-4 w-4 text-primary-blue focus:ring-primary-blue border-light-gray rounded"
                 />
                 <label className="text-sm font-medium text-charcoal">
@@ -491,11 +520,11 @@ const OnboardingWizard = () => {
                     </label>
                     <input
                       type="text"
-                      value={setupData.storeroom.newStoreroomName}
+                      value={setupData.storeroom.storeroomName}
                       onChange={(e) =>
                         handleChange(
                           "storeroom",
-                          "newStoreroomName",
+                          "storeroomName",
                           e.target.value
                         )
                       }
@@ -504,10 +533,10 @@ const OnboardingWizard = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-charcoal mb-2">
+                    {/* <label className="block text-sm font-medium text-charcoal mb-2">
                       Location
-                    </label>
-                    <input
+                    </label> */}
+                    {/* <input
                       type="text"
                       value={setupData.storeroom.location}
                       onChange={(e) =>
@@ -515,7 +544,7 @@ const OnboardingWizard = () => {
                       }
                       className="w-full px-4 py-3 border border-light-gray rounded-lg focus:outline-none text-gray-800 focus:ring-2 focus:ring-primary-blue"
                       placeholder="Building, floor, room"
-                    />
+                    /> */}
                   </div>
                 </div>
               )}
@@ -592,10 +621,11 @@ const OnboardingWizard = () => {
                   {quickActionOptions.map((action) => (
                     <div
                       key={action.id}
-                      className={`p-3 border-2 rounded-lg cursor-pointer transition-all text-center ${setupData.preferences.quickActions.includes(action.id)
-                        ? "border-primary-blue bg-primary-blue/5"
-                        : "border-light-gray hover:border-primary-blue/50"
-                        }`}
+                      className={`p-3 border-2 rounded-lg cursor-pointer transition-all text-center ${
+                        setupData.preferences.quickActions.includes(action.id)
+                          ? "border-primary-blue bg-primary-blue/5"
+                          : "border-light-gray hover:border-primary-blue/50"
+                      }`}
                       onClick={() => {
                         const isSelected =
                           setupData.preferences.quickActions.includes(
