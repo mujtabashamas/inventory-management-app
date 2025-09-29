@@ -38,6 +38,8 @@ export default function LocationItemsPage() {
 
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
+  const [previewMode, setPreviewMode] = useState(false); // if true → show editable preview
+
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -475,18 +477,18 @@ export default function LocationItemsPage() {
                         <label className="block text-sm font-medium text-charcoal mb-2">
                           Item Name *
                         </label>
-                      <input
-                        type="text"
-                        value={formData.name}
-                        onChange={(e) =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            name: e.target.value,
-                          }))
-                        }
-                        className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
-                        placeholder="Enter item name"
-                        required
+                        <input
+                          type="text"
+                          value={formData.name}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              name: e.target.value,
+                            }))
+                          }
+                          className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
+                          placeholder="Enter item name"
+                          required
                         />
                       </div>
 
@@ -494,17 +496,17 @@ export default function LocationItemsPage() {
                         <label className="block text-sm font-medium text-charcoal mb-2">
                           Description
                         </label>
-                      <textarea
-                        value={formData.description}
-                        onChange={(e) =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            description: e.target.value,
-                          }))
-                        }
-                        className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
-                        placeholder="Enter item description"
-                        rows={3}
+                        <textarea
+                          value={formData.description}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              description: e.target.value,
+                            }))
+                          }
+                          className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
+                          placeholder="Enter item description"
+                          rows={3}
                         />
                       </div>
                     </div>
@@ -662,7 +664,7 @@ export default function LocationItemsPage() {
                 )}
 
                 {/* Scraper Form */}
-                {activeTab === "scraper" && (
+                {activeTab === "scraper" && !previewMode && (
                   <form
                     onSubmit={async (e) => {
                       e.preventDefault();
@@ -671,12 +673,16 @@ export default function LocationItemsPage() {
                           formData.url,
                           locationId
                         );
-                        toast.success("Item scraped successfully!");
-                        setShowAddModal(false);
-                        fetchData();
+                        if (res?.data) {
+                          setFormData(res.data);
+                          setPreviewMode(true);
+                          toast.success("Scraped item preview ready!");
+                        }
                       } catch (err) {
                         console.error(err);
-                        toast.error("Scraping failed");
+                        toast.error(
+                          err.response?.data?.error || "Scraping failed"
+                        );
                       }
                     }}
                     className="space-y-4"
@@ -703,13 +709,13 @@ export default function LocationItemsPage() {
                       type="submit"
                       className="w-full py-3 bg-primary-blue text-white font-bold rounded-xl hover:bg-secondary-blue transition-colors"
                     >
-                      Scrape Item
+                      Scrape Preview
                     </button>
                   </form>
                 )}
 
                 {/* AI Generate Form */}
-                {activeTab === "ai" && (
+                {activeTab === "ai" && !previewMode && (
                   <form
                     onSubmit={async (e) => {
                       e.preventDefault();
@@ -718,12 +724,16 @@ export default function LocationItemsPage() {
                           formData.descriptionPrompt,
                           locationId
                         );
-                        toast.success("Item generated by AI!");
-                        setShowAddModal(false);
-                        fetchData();
+                        if (res?.data) {
+                          setFormData(res.data); // prefill formData
+                          setPreviewMode(true); // switch to preview editable form
+                          toast.success("AI generated item preview ready!");
+                        }
                       } catch (err) {
                         console.error(err);
-                        toast.error("AI generation failed");
+                        toast.error(
+                          err.response?.data?.error || "AI generation failed"
+                        );
                       }
                     }}
                     className="space-y-4"
@@ -748,10 +758,223 @@ export default function LocationItemsPage() {
                     </div>
                     <button
                       type="submit"
-                      className="w-full py-3 bg-primary-blue  text-white font-bold rounded-xl"
+                      className="w-full py-3 bg-primary-blue text-white font-bold rounded-xl"
                     >
-                      Generate Item
+                      Generate Preview
                     </button>
+                  </form>
+                )}
+                {previewMode && (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      try {
+                        await createItem(locationId, formData);
+                        toast.success("Item approved & saved!");
+                        setShowAddModal(false);
+                        setPreviewMode(false);
+                        setFormData({
+                          name: "",
+                          description: "",
+                          category: "",
+                          brand: "",
+                          quantity: "",
+                          unit: "",
+                          price: "",
+                          currency: "",
+                          image: "",
+                          url: "",
+                          descriptionPrompt: "",
+                        });
+                        fetchData();
+                      } catch (err) {
+                        console.error(err);
+                        toast.error("Failed to save item");
+                      }
+                    }}
+                    className="space-y-6"
+                  >
+                    {/* Reuse same inputs as manual form */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-sm font-medium text-charcoal mb-2">
+                          Item Name *
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.name}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              name: e.target.value,
+                            }))
+                          }
+                          className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-charcoal mb-2">
+                          Description
+                        </label>
+                        <textarea
+                          value={formData.description}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              description: e.target.value,
+                            }))
+                          }
+                          className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal"
+                          rows={3}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Category, Brand */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-sm font-medium text-charcoal mb-2">
+                          Category
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.category}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              category: e.target.value,
+                            }))
+                          }
+                          className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-charcoal mb-2">
+                          Brand
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.brand}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              brand: e.target.value,
+                            }))
+                          }
+                          className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Quantity, Unit */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium text-charcoal mb-2">
+                          Quantity
+                        </label>
+                        <input
+                          type="number"
+                          value={formData.quantity}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              quantity: e.target.value,
+                            }))
+                          }
+                          className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-charcoal mb-2">
+                          Unit
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.unit}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              unit: e.target.value,
+                            }))
+                          }
+                          className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Price, Currency */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium text-charcoal mb-2">
+                          Price
+                        </label>
+                        <input
+                          type="number"
+                          value={formData.price}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              price: e.target.value,
+                            }))
+                          }
+                          className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-charcoal mb-2">
+                          Currency
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.currency}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              currency: e.target.value,
+                            }))
+                          }
+                          className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Image */}
+                    <div>
+                      <label className="block text-sm font-medium text-charcoal mb-2">
+                        Item Image
+                      </label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageUpload}
+                        className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal"
+                      />
+                      {formData.image && (
+                        <img
+                          src={formData.image}
+                          alt="Preview"
+                          className="mt-2 w-32 h-32 object-cover rounded-lg"
+                        />
+                      )}
+                    </div>
+
+                    {/* Buttons */}
+                    <div className="flex space-x-3 pt-6">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewMode(false)}
+                        className="flex-1 px-4 py-3 bg-light-gray text-charcoal rounded-xl hover:bg-gray-200"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        className="flex-1 px-4 py-3 bg-primary-blue text-white rounded-xl hover:bg-secondary-blue"
+                      >
+                        Approve & Save
+                      </button>
+                    </div>
                   </form>
                 )}
               </div>
