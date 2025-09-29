@@ -176,11 +176,11 @@ export default function StoreroomPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+      <div className="min-h-screen bg-page flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-primary-blue border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-blue mx-auto mb-4"></div>
           <p className="font-bold text-xl text-charcoal">
-            Loading Storeroom...
+            Loading Locations...
           </p>
         </div>
       </div>
@@ -189,7 +189,7 @@ export default function StoreroomPage() {
 
   if (!storeroom) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+      <div className="min-h-screen bg-page flex items-center justify-center">
         <p className="text-red-600 font-semibold text-lg">
           Storeroom not found
         </p>
@@ -211,9 +211,9 @@ export default function StoreroomPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-100 relative">
+    <div className="min-h-screen bg-page relative">
       {/* Gaming UI Elements */}
-      <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary-blue via-teal-accent to-safety-yellow"></div>
+      <div className="absolute top-0 left-0 w-full h-2 bg-[#1E3A5F]"></div>
 
       {/* Header Section */}
       <div className="relative pt-8 px-6">
@@ -229,7 +229,7 @@ export default function StoreroomPage() {
             )}
 
             {/* Background Pattern */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-l from-primary-blue/5 to-transparent rounded-full -translate-y-32 translate-x-32"></div>
+            <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-l from-primary-blue/10 to-transparent rounded-full -translate-y-32 translate-x-32"></div>
 
             <div className="relative z-10">
               <div className="flex items-start justify-between">
@@ -321,7 +321,7 @@ export default function StoreroomPage() {
                     placeholder="Search locations..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-12 pr-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal placeholder-secondary-gray focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-all"
+                    className="w-full pl-12 pr-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal placeholder-secondary-gray focus:ring-2 focus:ring-teal-accent focus:border-transparent transition-all"
                   />
                 </div>
               </div>
@@ -331,7 +331,7 @@ export default function StoreroomPage() {
                 <select
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value)}
-                  className="px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-all"
+                  className="px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent transition-all"
                 >
                   <option value="">All Types</option>
                   <option value="shelf">📚 Shelf</option>
@@ -350,7 +350,7 @@ export default function StoreroomPage() {
                     });
                     setEditingLoc(null);
                   }}
-                  className="flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
+                  className="flex items-center gap-3 px-6 py-3 bg-primary-blue text-white font-bold rounded-xl shadow-lg hover:bg-secondary-blue hover:shadow-xl hover:scale-105 transition-all duration-200"
                 >
                   <FaPlus className="text-lg" />
                   <span>Add Location</span>
@@ -415,7 +415,7 @@ export default function StoreroomPage() {
                     className={`group rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden flex flex-col border ${typeStyles.headerBg}`}
                   >
                     {/* Location Image/Icon */}
-                    <div className="relative h-48 bg-gradient-to-br from-light-gray to-gray-100 flex items-center justify-center overflow-hidden">
+                    <div className="relative h-48 bg-light-gray flex items-center justify-center overflow-hidden">
                       {loc.image ? (
                         <img
                           src={loc.image}
@@ -527,7 +527,7 @@ export default function StoreroomPage() {
               {!(searchTerm || typeFilter) && (
                 <button
                   onClick={() => setShowForm(true)}
-                  className="px-8 py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
+                  className="px-8 py-3 bg-primary-blue text-white font-bold rounded-xl shadow-lg hover:bg-secondary-blue hover:shadow-xl hover:scale-105 transition-all duration-200"
                 >
                   Create First Location
                 </button>
@@ -577,7 +577,7 @@ export default function StoreroomPage() {
                     onChange={(e) =>
                       setFormData((prev) => ({ ...prev, name: e.target.value }))
                     }
-                    className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                    className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
                     placeholder="Enter location name"
                     required
                   />
@@ -595,7 +595,7 @@ export default function StoreroomPage() {
                         description: e.target.value,
                       }))
                     }
-                    className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                    className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
                     placeholder="Enter location description"
                     rows={3}
                   />
@@ -610,7 +610,7 @@ export default function StoreroomPage() {
                     onChange={(e) =>
                       setFormData((prev) => ({ ...prev, type: e.target.value }))
                     }
-                    className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal focus:ring-2 focus:ring-primary-blue focus:border-transparent"
+                    className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
                     required
                   >
                     <option value="">Select type</option>
@@ -629,7 +629,7 @@ export default function StoreroomPage() {
                       type="file"
                       accept="image/*"
                       onChange={handleLocationImageUpload}
-                      className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary-blue file:text-white hover:file:bg-secondary-blue"
+                      className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary-blue file:text-white hover:file:bg-secondary-blue"
                     />
                     {formData.image && (
                       <div className="mt-3">
@@ -669,7 +669,7 @@ export default function StoreroomPage() {
                       setEditingLoc(null);
                     }}
                     disabled={submitting}
-                    className="flex-1 px-4 py-3 bg-light-gray text-charcoal rounded-xl hover:bg-gray-200 transition-colors font-medium"
+                    className="flex-1 px-4 py-3 bg-white border border-light-gray text-charcoal rounded-xl hover:bg-light-gray transition-colors font-medium"
                   >
                     Cancel
                   </button>
@@ -678,7 +678,7 @@ export default function StoreroomPage() {
                     disabled={
                       submitting || !formData.name.trim() || !formData.type
                     }
-                    className="flex-1 px-4 py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white rounded-xl hover:shadow-lg transition-all font-medium disabled:opacity-50"
+                    className="flex-1 px-4 py-3 bg-primary-blue text-white rounded-xl hover:bg-secondary-blue hover:shadow-lg transition-all font-medium disabled:opacity-50"
                   >
                     {submitting
                       ? "Saving..."

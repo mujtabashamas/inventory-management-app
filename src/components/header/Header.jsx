@@ -245,11 +245,11 @@ export default function Header() {
                 <div className='relative'>
                   <div className='h-10 w-10 bg-safety-yellow rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform'>
                     <Image
-                      src='/images/logo.png'
+                      src='/images/simlogo.png'
                       alt='INVENTORY Logo'
                       width={24}
                       height={24}
-                      className='h-6 w-6 object-contain'
+                      className='h-8 w-8 object-contain'
                     />
                   </div>
                 </div>
