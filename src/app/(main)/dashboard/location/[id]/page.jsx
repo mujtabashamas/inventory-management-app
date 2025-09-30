@@ -187,7 +187,7 @@ export default function LocationItemsPage() {
       <div className="absolute inset-0 bg-white/70 backdrop-blur-sm z-0"></div>
       <div className="relative z-10">
         {/* Gaming UI Elements */}
-        <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary-blue via-teal-accent to-safety-yellow"></div>
+        <div className="absolute top-0 left-0 w-full h-2 bg-primary-blue"></div>
         {/* Header Section */}
         <div className="relative pt-8 px-6">
           <div className="max-w-7xl mx-auto">
@@ -294,7 +294,7 @@ export default function LocationItemsPage() {
                       });
                       setShowAddModal(true);
                     }}
-                    className="flex items-center gap-3 px-6 py-3 bg-primary-blue text-white font-bold rounded-xl shadow-lg hover:bg-secondary-blue hover:shadow-xl hover:scale-105 transition-all duration-200"
+                    className="flex items-center gap-3 px-6 py-3 cursor-pointer bg-primary-blue text-white font-bold rounded-xl shadow-lg hover:bg-secondary-blue hover:shadow-xl hover:scale-105 transition-all duration-200"
                   >
                     <FaPlus className="text-lg" />
                     <span>Add Item</span>
@@ -344,13 +344,13 @@ export default function LocationItemsPage() {
                             setFormData(item);
                             setShowEditModal(true);
                           }}
-                          className="p-2 rounded-lg bg-primary-blue text-white hover:text-primary-blue hover:bg-white border border-primary-blue transition-colors"
+                          className="p-2 rounded-lg bg-primary-blue  text-white hover:text-primary-blue hover:bg-white border border-primary-blue cursor-pointer transition-colors"
                         >
                           <FaEdit className="text-sm" />
                         </button>
                         <button
                           onClick={() => handleDeleteItem(item.id)}
-                          className="p-2 rounded-lg bg-red-500 text-white hover:text-red-500 hover:bg-white border border-red-500 transition-colors"
+                          className="p-2 rounded-lg bg-red-500 cursor-pointer text-white hover:text-red-500 hover:bg-white border border-red-500 transition-colors"
                         >
                           <FaTrash className="text-sm" />
                         </button>
@@ -404,7 +404,7 @@ export default function LocationItemsPage() {
                           )}
                         </div>
 
-                        <button className="px-4 py-2 bg-light-gray text-charcoal rounded-lg bhover:g-primary-blue hover:text-white transition-colors text-sm font-medium">
+                        <button className="px-4 py-2 bg-light-gray text-charcoal rounded-lg hover:bg-primary-blue hover:text-white transition-colors text-sm font-medium">
                           View
                         </button>
                       </div>
@@ -436,7 +436,7 @@ export default function LocationItemsPage() {
         </div>
         {/* Add Item Modal */}
         {showAddModal && (
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 mt-10">
             <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[85vh] overflow-y-auto">
               <div className="p-6">
                 {/* Header */}
@@ -1177,7 +1177,7 @@ export default function LocationItemsPage() {
                       type="file"
                       accept="image/*"
                       onChange={handleImageUpload}
-                      className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary-blue file:text-white hover:file:bg-secondary-blue"
+                      className="w-full px-4 py-3 bg-light-gray border border-gray-300 rounded-xl text-charcoal file:mr-4 file:py-2  file:px-4 file:rounded-lg file:cursor-pointer file:border-0 file:text-sm file:font-medium file:bg-primary-blue file:text-white hover:file:bg-secondary-blue"
                     />
                   </div>
 
@@ -1194,7 +1194,8 @@ export default function LocationItemsPage() {
                     </button>
                     <button
                       type="submit"
-                      className="flex-1 px-4 py-3 bg-gradient-to-r from-primary-blue to-teal-accent text-white rounded-xl hover:shadow-lg transition-all font-medium"
+                      className="flex-1 px-4 py-3 bg-primary-blue
+                      cursor-pointer text-white rounded-xl hover:shadow-lg transition-all font-medium"
                     >
                       Update Item
                     </button>

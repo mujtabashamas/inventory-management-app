@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 import {
   getStoreroomById,
@@ -39,6 +40,7 @@ export default function StoreroomPage() {
     type: "",
   });
 
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
 
@@ -321,7 +323,7 @@ export default function StoreroomPage() {
                     placeholder="Search locations..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-12 pr-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal placeholder-secondary-gray focus:ring-2 focus:ring-teal-accent focus:border-transparent transition-all"
+                    className="w-full pl-12 pr-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal placeholder-secondary-gray focus:ring-2 focus:ring-primary-blue focus:border-transparent transition-all"
                   />
                 </div>
               </div>
@@ -331,7 +333,8 @@ export default function StoreroomPage() {
                 <select
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value)}
-                  className="px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent transition-all"
+                  className="px-4 py-3 bg-white border border-light-gray  rounded-xl text-charcoal
+                  cursor-pointer focus:ring-2 focus:ring-teal-accent focus:border-transparent transition-all"
                 >
                   <option value="">All Types</option>
                   <option value="shelf">📚 Shelf</option>
@@ -441,10 +444,7 @@ export default function StoreroomPage() {
                       <div className="absolute top-10 right-3 flex flex-col space-y-2">
                         <button
                           onClick={() =>
-                            window.open(
-                              `/dashboard/location/${loc.id}`,
-                              "_blank"
-                            )
+                            router.push(`/dashboard/location/${loc.id}`)
                           }
                           className="p-2 bg-white/90 backdrop-blur-sm rounded-lg text-primary-blue hover:bg-primary-blue hover:text-white transition-colors"
                           title="View Location"
@@ -577,7 +577,7 @@ export default function StoreroomPage() {
                     onChange={(e) =>
                       setFormData((prev) => ({ ...prev, name: e.target.value }))
                     }
-                    className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
+                    className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl cursor-text text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
                     placeholder="Enter location name"
                     required
                   />
@@ -595,7 +595,7 @@ export default function StoreroomPage() {
                         description: e.target.value,
                       }))
                     }
-                    className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
+                    className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl cursor-text text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
                     placeholder="Enter location description"
                     rows={3}
                   />
@@ -610,7 +610,7 @@ export default function StoreroomPage() {
                     onChange={(e) =>
                       setFormData((prev) => ({ ...prev, type: e.target.value }))
                     }
-                    className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
+                    className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl cursor-pointer text-charcoal focus:ring-2 focus:ring-teal-accent focus:border-transparent"
                     required
                   >
                     <option value="">Select type</option>
@@ -629,7 +629,7 @@ export default function StoreroomPage() {
                       type="file"
                       accept="image/*"
                       onChange={handleLocationImageUpload}
-                      className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl text-charcoal file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary-blue file:text-white hover:file:bg-secondary-blue"
+                      className="w-full px-4 py-3 bg-white border border-light-gray rounded-xl file:cursor-pointer text-charcoal file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary-blue file:text-white hover:file:bg-secondary-blue"
                     />
                     {formData.image && (
                       <div className="mt-3">
@@ -669,7 +669,7 @@ export default function StoreroomPage() {
                       setEditingLoc(null);
                     }}
                     disabled={submitting}
-                    className="flex-1 px-4 py-3 bg-white border border-light-gray text-charcoal rounded-xl hover:bg-light-gray transition-colors font-medium"
+                    className="flex-1 px-4 py-3 bg-white border border-light-gray text-charcoal cursor-pointer rounded-xl hover:bg-light-gray transition-colors font-medium"
                   >
                     Cancel
                   </button>
@@ -678,7 +678,7 @@ export default function StoreroomPage() {
                     disabled={
                       submitting || !formData.name.trim() || !formData.type
                     }
-                    className="flex-1 px-4 py-3 bg-primary-blue text-white rounded-xl hover:bg-secondary-blue hover:shadow-lg transition-all font-medium disabled:opacity-50"
+                    className="flex-1 px-4 py-3 bg-primary-blue text-white rounded-xl hover:bg-secondary-blue hover:shadow-lg cursor-pointer transition-all font-medium disabled:opacity-50"
                   >
                     {submitting
                       ? "Saving..."
