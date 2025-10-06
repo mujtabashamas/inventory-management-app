@@ -17,9 +17,3 @@ export default async function StoreDashboardPage() {
 
 
 
-
-// import OnboardingWizard from '@/components/onboarding/OnboardingWizard';
-
-// export default function OnboardingPage() {
-//   return <OnboardingWizard />;
-// }

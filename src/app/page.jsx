@@ -12,6 +12,7 @@ import Banner from '@/components/home/Banner';
 const Homepage = () => {
   return (
     <div className='flex-1'>
+    
       <HeroSection />
       <ProblemSection />
       <SolutionSection />
